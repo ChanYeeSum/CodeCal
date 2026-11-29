@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29 05:12:45",
+  "last_updated": "2026-11-29 10:28:35",
   "contests": [
     {
       "platform": "AtCoder",
@@ -133,6 +133,13 @@
       "start_time": "2026-11-29 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-530"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "AtCoder Beginner Contest 486",
+      "start_time": "2026-11-28 20:00:00",
+      "duration": "1小时40分钟",
+      "url": "https://atcoder.jp/contests/abc486"
     },
     {
       "platform": "luogu",
@@ -336,13 +343,6 @@
       "start_time": "2026-11-14 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc484"
-    },
-    {
-      "platform": "luogu",
-      "name": "【LGR-314】洛谷 NOIP 2026 模拟赛",
-      "start_time": "2026-11-14 08:30:00",
-      "duration": "4小时30分钟",
-      "url": "https://www.luogu.com.cn/contest/370700"
     }
   ]
 }
