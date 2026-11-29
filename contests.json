@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29 18:53:57",
+  "last_updated": "2026-11-30 03:29:03",
   "contests": [
     {
       "platform": "AtCoder",
@@ -14,6 +14,13 @@
       "start_time": "2026-12-20 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
+    },
+    {
+      "platform": "Codeforces",
+      "name": "Educational Codeforces Round 197 (Rated for Div. 2)",
+      "start_time": "2026-12-14 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2293"
     },
     {
       "platform": "AtCoder",
@@ -98,6 +105,13 @@
       "start_time": "2026-12-01 22:30:00",
       "duration": "168小时0分钟",
       "url": "https://codeforces.com/contest/2286"
+    },
+    {
+      "platform": "luogu",
+      "name": "NOIP.zip",
+      "start_time": "2026-11-29 22:15:00",
+      "duration": "141小时45分钟",
+      "url": "https://www.luogu.com.cn/contest/376966"
     },
     {
       "platform": "NowCoder",
@@ -336,13 +350,6 @@
       "start_time": "2026-11-15 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-528"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "AtCoder Beginner Contest 484",
-      "start_time": "2026-11-14 20:00:00",
-      "duration": "1小时40分钟",
-      "url": "https://atcoder.jp/contests/abc484"
     }
   ]
 }
