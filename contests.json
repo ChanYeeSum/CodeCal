@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29 10:28:35",
+  "last_updated": "2026-11-29 18:53:57",
   "contests": [
     {
       "platform": "AtCoder",
@@ -35,6 +35,13 @@
       "start_time": "2026-12-12 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc488"
+    },
+    {
+      "platform": "luogu",
+      "name": "【LGR-321-Div.2】洛谷 12 月月赛 II & ICerOI R2",
+      "start_time": "2026-12-12 14:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/301310"
     },
     {
       "platform": "Codeforces",
@@ -100,16 +107,9 @@
       "url": "https://ac.nowcoder.com/acm/contest/144191?from=acm_calendar"
     },
     {
-      "platform": "AtCoder",
-      "name": "AtCoder Heuristic Contest 075",
-      "start_time": "2026-11-29 18:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://atcoder.jp/contests/ahc075"
-    },
-    {
       "platform": "NowCoder",
       "name": "2026 年广东工业大学新生赛（同步赛）",
-      "start_time": "2026-11-29 13:30:00",
+      "start_time": "2026-11-29 13:35:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/143460?from=acm_calendar"
     },
