@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-30 09:34:55",
+  "last_updated": "2026-11-30 20:03:32",
   "contests": [
     {
       "platform": "AtCoder",
@@ -35,6 +35,13 @@
       "start_time": "2026-12-13 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/372249"
+    },
+    {
+      "platform": "LeetCode",
+      "name": "Weekly Contest 532",
+      "start_time": "2026-12-13 10:30:00",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/weekly-contest-532"
     },
     {
       "platform": "AtCoder",
@@ -119,6 +126,13 @@
       "start_time": "2026-11-29 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/144191?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "河南工大2026新生程序设计周赛第（四）场",
+      "start_time": "2026-11-29 19:00:00",
+      "duration": "3小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144690?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
@@ -322,34 +336,6 @@
       "start_time": "2026-11-19 13:00:00",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/372198"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 170",
-      "start_time": "2026-11-15 19:00:00",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143406?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "河南工大2026新生程序设计周赛第（二）场",
-      "start_time": "2026-11-15 19:00:00",
-      "duration": "3小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144001?from=acm_calendar"
-    },
-    {
-      "platform": "luogu",
-      "name": "【LGR-315-Div.3】洛谷基础赛 #42 & IXOI Round 4",
-      "start_time": "2026-11-15 14:00:00",
-      "duration": "3小时30分钟",
-      "url": "https://www.luogu.com.cn/contest/311136"
-    },
-    {
-      "platform": "LeetCode",
-      "name": "Weekly Contest 528",
-      "start_time": "2026-11-15 10:30:00",
-      "duration": "1小时30分钟",
-      "url": "https://leetcode.com/contest/weekly-contest-528"
     }
   ]
 }
