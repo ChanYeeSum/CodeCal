@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-30 20:03:32",
+  "last_updated": "2026-12-01 10:54:31",
   "contests": [
     {
       "platform": "AtCoder",
@@ -16,7 +16,21 @@
       "url": "https://atcoder.jp/contests/abc489"
     },
     {
+      "platform": "NowCoder",
+      "name": "牛客小白月赛142",
+      "start_time": "2026-12-18 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145170?from=acm_calendar"
+    },
+    {
       "platform": "Codeforces",
+      "name": "Educational Codeforces Round 197 (Rated for Div. 2)",
+      "start_time": "2026-12-14 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2293"
+    },
+    {
+      "platform": "NowCoder",
       "name": "Educational Codeforces Round 197 (Rated for Div. 2)",
       "start_time": "2026-12-14 22:35:00",
       "duration": "2小时0分钟",
@@ -58,6 +72,20 @@
       "url": "https://www.luogu.com.cn/contest/301310"
     },
     {
+      "platform": "NowCoder",
+      "name": "【小茵杯】Concerine Cup 1",
+      "start_time": "2026-12-11 19:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144502?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客练习赛161",
+      "start_time": "2026-12-11 19:00:00",
+      "duration": "2小时30分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145169?from=acm_calendar"
+    },
+    {
       "platform": "Codeforces",
       "name": "Kotlin Heroes: Episode 15",
       "start_time": "2026-12-08 22:35:00",
@@ -72,6 +100,20 @@
       "url": "https://codeforces.com/contest/2291"
     },
     {
+      "platform": "NowCoder",
+      "name": "Codeforces Round 1139 (Div. 2)",
+      "start_time": "2026-12-06 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2294"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客周赛 Round 173",
+      "start_time": "2026-12-06 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145137?from=acm_calendar"
+    },
+    {
       "platform": "luogu",
       "name": "【LGR-320-Div.3】洛谷基础赛 #43 & Kobe OI Round Ⅰ",
       "start_time": "2026-12-06 14:00:00",
@@ -84,6 +126,13 @@
       "start_time": "2026-12-06 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-531"
+    },
+    {
+      "platform": "Codeforces",
+      "name": "Codeforces Round 1139 (Div. 2)",
+      "start_time": "2026-12-05 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2294"
     },
     {
       "platform": "LeetCode",
@@ -107,53 +156,46 @@
       "url": "https://www.luogu.com.cn/contest/362596"
     },
     {
+      "platform": "NowCoder",
+      "name": "湖南师范大学2026新生赛决赛（同步赛）",
+      "start_time": "2026-12-05 13:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144833?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "2026年浙江工商大学程序设计竞赛新生赛（同步赛）",
+      "start_time": "2026-12-05 13:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144890?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "2026年山东大学（威海）校队冬季选拔赛（同步赛）",
+      "start_time": "2026-12-05 13:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145054?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "2026 年西北多校联合新生赛",
+      "start_time": "2026-12-05 13:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145126?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客小白月赛141",
+      "start_time": "2026-12-04 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144700?from=acm_calendar"
+    },
+    {
       "platform": "Codeforces",
       "name": "Kotlin Heroes: Practice 15",
       "start_time": "2026-12-01 22:30:00",
       "duration": "168小时0分钟",
       "url": "https://codeforces.com/contest/2286"
-    },
-    {
-      "platform": "luogu",
-      "name": "NOIP.zip",
-      "start_time": "2026-11-29 22:15:00",
-      "duration": "141小时45分钟",
-      "url": "https://www.luogu.com.cn/contest/376966"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 172",
-      "start_time": "2026-11-29 19:00:00",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144191?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "河南工大2026新生程序设计周赛第（四）场",
-      "start_time": "2026-11-29 19:00:00",
-      "duration": "3小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144690?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026 年广东工业大学新生赛（同步赛）",
-      "start_time": "2026-11-29 13:35:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143460?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026河南大学ACM程序设计新生赛（校外同步赛）",
-      "start_time": "2026-11-29 13:30:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144937?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026年CCPC新疆维吾尔自治区大学生程序设计竞赛",
-      "start_time": "2026-11-29 12:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/142934?from=acm_calendar"
     },
     {
       "platform": "LeetCode",
@@ -163,39 +205,11 @@
       "url": "https://leetcode.com/contest/weekly-contest-530"
     },
     {
-      "platform": "NowCoder",
-      "name": "AtCoder Beginner Contest 486",
-      "start_time": "2026-11-28 20:00:00",
-      "duration": "1小时40分钟",
-      "url": "https://atcoder.jp/contests/abc486"
-    },
-    {
       "platform": "luogu",
       "name": "NOIP 2026 自测（民间数据）",
       "start_time": "2026-11-28 13:30:00",
       "duration": "168小时0分钟",
       "url": "https://www.luogu.com.cn/contest/376524"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026年武汉轻工大学新生赛（同步赛）",
-      "start_time": "2026-11-28 13:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144200?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026盐城工学院程序设计竞赛（同步赛）",
-      "start_time": "2026-11-28 12:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144267?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客练习赛160",
-      "start_time": "2026-11-27 19:00:00",
-      "duration": "2小时30分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143482?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -219,41 +233,6 @@
       "url": "https://www.luogu.com.cn/contest/372200"
     },
     {
-      "platform": "NowCoder",
-      "name": "北京信息科技大学第十八届程序设计竞赛（校外同步赛）",
-      "start_time": "2026-11-25 13:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/142975?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "AtCoder Regular Contest++ 234",
-      "start_time": "2026-11-22 20:00:00",
-      "duration": "2小时30分钟",
-      "url": "https://atcoder.jp/contests/arc234"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 171",
-      "start_time": "2026-11-22 19:00:00",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144189?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "河南工大2026新生程序设计周赛第（三）场",
-      "start_time": "2026-11-22 19:00:00",
-      "duration": "3小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144492?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026年海南大学程序设计竞赛（同步赛）",
-      "start_time": "2026-11-22 14:30:00",
-      "duration": "4小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/142288?from=acm_calendar"
-    },
-    {
       "platform": "luogu",
       "name": "[CPOI] Round 1",
       "start_time": "2026-11-22 14:00:00",
@@ -261,32 +240,11 @@
       "url": "https://www.luogu.com.cn/contest/321119"
     },
     {
-      "platform": "NowCoder",
-      "name": "2026年广东工业大学揭阳校区新生赛（同步赛）",
-      "start_time": "2026-11-22 13:30:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143633?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026泉州信息工程学院程序设计竞赛(同步赛)",
-      "start_time": "2026-11-22 13:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144264?from=acm_calendar"
-    },
-    {
       "platform": "LeetCode",
       "name": "Weekly Contest 529",
       "start_time": "2026-11-22 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-529"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "DNUI &amp; DUE高校算法友谊赛",
-      "start_time": "2026-11-22 10:05:00",
-      "duration": "3小时30分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144393?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -303,32 +261,11 @@
       "url": "https://leetcode.com/contest/biweekly-contest-196"
     },
     {
-      "platform": "NowCoder",
-      "name": "AtCoder Beginner Contest 485",
-      "start_time": "2026-11-21 20:00:00",
-      "duration": "1小时40分钟",
-      "url": "https://atcoder.jp/contests/abc485"
-    },
-    {
       "platform": "luogu",
       "name": "【LGR-317-Div.2】洛谷 11 月月赛 II & P.A.TASKS S1",
       "start_time": "2026-11-21 14:00:00",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/365827"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026年广州大学程序设计竞赛新生赛（同步赛）",
-      "start_time": "2026-11-21 13:30:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144178?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客挑战赛94",
-      "start_time": "2026-11-20 19:00:00",
-      "duration": "3小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143407?from=acm_calendar"
     },
     {
       "platform": "luogu",
