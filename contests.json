@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-01 10:54:31",
+  "last_updated": "2026-12-02 05:48:39",
   "contests": [
     {
       "platform": "AtCoder",
@@ -49,6 +49,13 @@
       "start_time": "2026-12-13 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/372249"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "2026年大连海事大学程序设计竞赛(同步赛)",
+      "start_time": "2026-12-13 13:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145205?from=acm_calendar"
     },
     {
       "platform": "LeetCode",
@@ -182,6 +189,13 @@
       "start_time": "2026-12-05 13:00:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145126?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "第二十三届浙大宁波理工学院程序设计大赛（同步赛）",
+      "start_time": "2026-12-05 12:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145097?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
