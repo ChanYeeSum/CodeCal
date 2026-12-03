@@ -1,6 +1,13 @@
 {
-  "last_updated": "2026-12-03 01:43:03",
+  "last_updated": "2026-12-04 03:49:27",
   "contests": [
+    {
+      "platform": "AtCoder",
+      "name": "AtCoder Beginner Contest 491",
+      "start_time": "2027-01-02 20:00:00",
+      "duration": "1小时40分钟",
+      "url": "https://atcoder.jp/contests/abc491"
+    },
     {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 081",
@@ -241,9 +248,9 @@
     },
     {
       "platform": "luogu",
-      "name": "NOIP 2026 自测（民间数据）",
+      "name": "NOIP 2026 自测（官方数据）",
       "start_time": "2026-11-28 13:30:00",
-      "duration": "168小时0分钟",
+      "duration": "288小时0分钟",
       "url": "https://www.luogu.com.cn/contest/376524"
     },
     {
