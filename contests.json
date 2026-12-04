@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04 18:23:22",
+  "last_updated": "2026-12-05 03:20:36",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2026-12-20 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
+    },
+    {
+      "platform": "LeetCode",
+      "name": "Biweekly Contest 198",
+      "start_time": "2026-12-19 22:30:00",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/biweekly-contest-198"
     },
     {
       "platform": "luogu",
