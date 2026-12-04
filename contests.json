@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04 03:49:27",
+  "last_updated": "2026-12-04 18:23:22",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2026-12-20 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
+    },
+    {
+      "platform": "luogu",
+      "name": "2026 年 WHFPC 武汉地区联合新生赛（重现赛）",
+      "start_time": "2026-12-19 13:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/376336"
     },
     {
       "platform": "NowCoder",
@@ -308,13 +315,6 @@
       "start_time": "2026-11-21 14:00:00",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/365827"
-    },
-    {
-      "platform": "luogu",
-      "name": "[ICPC2026 Nanchang I] ICPC 2026 邀请赛南昌站重现赛",
-      "start_time": "2026-11-19 13:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/372198"
     }
   ]
 }
