@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-05 09:58:58",
+  "last_updated": "2026-12-05 19:01:10",
   "contests": [
     {
       "platform": "AtCoder",
@@ -235,7 +235,7 @@
     {
       "platform": "NowCoder",
       "name": "第二十三届浙大宁波理工学院程序设计大赛（同步赛）",
-      "start_time": "2026-12-05 12:00:00",
+      "start_time": "2026-12-05 12:15:00",
       "duration": "4小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145097?from=acm_calendar"
     },
