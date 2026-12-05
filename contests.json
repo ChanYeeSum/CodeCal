@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-05 19:01:10",
+  "last_updated": "2026-12-06 03:27:06",
   "contests": [
     {
       "platform": "AtCoder",
@@ -114,6 +114,13 @@
       "url": "https://www.luogu.com.cn/contest/301310"
     },
     {
+      "platform": "Codeforces",
+      "name": "Codeforces Round (Div. 3)",
+      "start_time": "2026-12-11 22:35:00",
+      "duration": "2小时15分钟",
+      "url": "https://codeforces.com/contest/2295"
+    },
+    {
       "platform": "NowCoder",
       "name": "【小茵杯】Concerine Cup 1",
       "start_time": "2026-12-11 19:00:00",
@@ -170,13 +177,6 @@
       "url": "https://leetcode.com/contest/weekly-contest-531"
     },
     {
-      "platform": "Codeforces",
-      "name": "Codeforces Round 1139 (Div. 2)",
-      "start_time": "2026-12-05 22:35:00",
-      "duration": "2小时0分钟",
-      "url": "https://codeforces.com/contest/2294"
-    },
-    {
       "platform": "NowCoder",
       "name": "Codeforces Round 1139 (Div. 2)",
       "start_time": "2026-12-05 22:35:00",
@@ -189,13 +189,6 @@
       "start_time": "2026-12-05 22:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-197"
-    },
-    {
-      "platform": "AtCoder",
-      "name": "AtCoder Beginner Contest 487",
-      "start_time": "2026-12-05 20:00:00",
-      "duration": "1小时40分钟",
-      "url": "https://atcoder.jp/contests/abc487"
     },
     {
       "platform": "luogu",
