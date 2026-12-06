@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-06 17:15:58",
+  "last_updated": "2026-12-07 02:05:05",
   "contests": [
     {
       "platform": "AtCoder",
@@ -86,6 +86,13 @@
       "url": "https://ac.nowcoder.com/acm/contest/145255?from=acm_calendar"
     },
     {
+      "platform": "Codeforces",
+      "name": "2026-2027 ICPC, NERC, Northern Eurasia Finals (Unrated, Online Mirror, ICPC Rules, Teams Preferred)",
+      "start_time": "2026-12-13 16:05:00",
+      "duration": "5小时0分钟",
+      "url": "https://codeforces.com/contest/2296"
+    },
+    {
       "platform": "luogu",
       "name": "第二届“⌬杯”蓝桥杯省赛模拟赛",
       "start_time": "2026-12-13 14:00:00",
@@ -112,13 +119,6 @@
       "start_time": "2026-12-12 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc488"
-    },
-    {
-      "platform": "luogu",
-      "name": "XHBOI Round 2",
-      "start_time": "2026-12-12 19:00:00",
-      "duration": "3小时30分钟",
-      "url": "https://www.luogu.com.cn/contest/339988"
     },
     {
       "platform": "luogu",
@@ -322,13 +322,6 @@
       "start_time": "2026-11-22 08:00:00",
       "duration": "4小时30分钟",
       "url": "https://www.luogu.com.cn/contest/372048"
-    },
-    {
-      "platform": "LeetCode",
-      "name": "Biweekly Contest 196",
-      "start_time": "2026-11-21 22:30:00",
-      "duration": "1小时30分钟",
-      "url": "https://leetcode.com/contest/biweekly-contest-196"
     }
   ]
 }
