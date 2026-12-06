@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-06 09:07:32",
+  "last_updated": "2026-12-06 17:15:58",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2026-12-20 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
+    },
+    {
+      "platform": "luogu",
+      "name": "【LGR-319-Div.2】洛谷 12 月月赛 III & CZOI Round 9",
+      "start_time": "2026-12-20 14:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/294730"
     },
     {
       "platform": "LeetCode",
@@ -105,6 +112,13 @@
       "start_time": "2026-12-12 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc488"
+    },
+    {
+      "platform": "luogu",
+      "name": "XHBOI Round 2",
+      "start_time": "2026-12-12 19:00:00",
+      "duration": "3小时30分钟",
+      "url": "https://www.luogu.com.cn/contest/339988"
     },
     {
       "platform": "luogu",
@@ -189,6 +203,13 @@
       "start_time": "2026-12-05 22:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-197"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "AtCoder Beginner Contest 487",
+      "start_time": "2026-12-05 20:00:00",
+      "duration": "1小时40分钟",
+      "url": "https://atcoder.jp/contests/abc487"
     },
     {
       "platform": "luogu",
@@ -308,13 +329,6 @@
       "start_time": "2026-11-21 22:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-196"
-    },
-    {
-      "platform": "luogu",
-      "name": "【LGR-317-Div.2】洛谷 11 月月赛 II & P.A.TASKS S1",
-      "start_time": "2026-11-21 14:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/365827"
     }
   ]
 }
