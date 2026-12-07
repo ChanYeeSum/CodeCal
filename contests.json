@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-07 02:05:05",
+  "last_updated": "2026-12-07 08:30:09",
   "contests": [
     {
       "platform": "AtCoder",
@@ -315,13 +315,6 @@
       "start_time": "2026-11-22 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-529"
-    },
-    {
-      "platform": "luogu",
-      "name": "LXQ OI Round 2 && 胡桃杯 Round 1",
-      "start_time": "2026-11-22 08:00:00",
-      "duration": "4小时30分钟",
-      "url": "https://www.luogu.com.cn/contest/372048"
     }
   ]
 }
