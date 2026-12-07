@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-07 08:30:09",
+  "last_updated": "2026-12-07 16:51:15",
   "contests": [
     {
       "platform": "AtCoder",
@@ -301,20 +301,6 @@
       "start_time": "2026-11-26 13:00:00",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/372200"
-    },
-    {
-      "platform": "luogu",
-      "name": "[CPOI] Round 1",
-      "start_time": "2026-11-22 14:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/321119"
-    },
-    {
-      "platform": "LeetCode",
-      "name": "Weekly Contest 529",
-      "start_time": "2026-11-22 10:30:00",
-      "duration": "1小时30分钟",
-      "url": "https://leetcode.com/contest/weekly-contest-529"
     }
   ]
 }
