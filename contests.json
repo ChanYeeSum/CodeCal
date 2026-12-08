@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08 07:09:25",
+  "last_updated": "2026-12-08 16:27:16",
   "contests": [
     {
       "platform": "AtCoder",
@@ -35,6 +35,13 @@
       "start_time": "2026-12-20 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/294730"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "第二届环海岸程序设计竞赛（同步赛）",
+      "start_time": "2026-12-20 13:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145607?from=acm_calendar"
     },
     {
       "platform": "LeetCode",
