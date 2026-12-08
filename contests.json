@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-08 16:27:16",
+  "last_updated": "2026-12-09 04:46:03",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2026-12-20 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客周赛 Round 175",
+      "start_time": "2026-12-20 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145627?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -128,6 +135,13 @@
       "url": "https://leetcode.com/contest/weekly-contest-532"
     },
     {
+      "platform": "luogu",
+      "name": "华东理工大学 2026 年程序设计竞赛新生赛（重现赛）",
+      "start_time": "2026-12-13 09:30:00",
+      "duration": "4小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/378653"
+    },
+    {
       "platform": "AtCoder",
       "name": "AtCoder Beginner Contest 488",
       "start_time": "2026-12-12 20:00:00",
@@ -168,13 +182,6 @@
       "start_time": "2026-12-11 19:00:00",
       "duration": "2小时30分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145169?from=acm_calendar"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "Kotlin Heroes: Episode 15",
-      "start_time": "2026-12-08 22:35:00",
-      "duration": "2小时30分钟",
-      "url": "https://codeforces.com/contest/2282"
     },
     {
       "platform": "Codeforces",
@@ -280,13 +287,6 @@
       "start_time": "2026-12-04 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/144700?from=acm_calendar"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "Kotlin Heroes: Practice 15",
-      "start_time": "2026-12-01 22:30:00",
-      "duration": "168小时0分钟",
-      "url": "https://codeforces.com/contest/2286"
     },
     {
       "platform": "LeetCode",
