@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09 04:46:03",
+  "last_updated": "2026-12-09 13:59:54",
   "contests": [
     {
       "platform": "AtCoder",
@@ -77,6 +77,13 @@
       "start_time": "2026-12-15 22:35:00",
       "duration": "2小时0分钟",
       "url": "https://codeforces.com/contest/2297"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "湖南工业大学第十四届大学生程序设计竞赛（同步赛）",
+      "start_time": "2026-12-15 12:30:00",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145566?from=acm_calendar"
     },
     {
       "platform": "Codeforces",
