@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-10 05:31:09",
+  "last_updated": "2026-12-10 18:38:56",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2026-12-26 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://atcoder.jp/contests/ahc076"
+    },
+    {
+      "platform": "luogu",
+      "name": "Aboi Round 4 / 1225 欢乐赛！",
+      "start_time": "2026-12-25 17:00:00",
+      "duration": "45小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/377095"
     },
     {
       "platform": "AtCoder",
