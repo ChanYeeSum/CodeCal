@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-10 18:38:56",
+  "last_updated": "2026-12-11 12:35:44",
   "contests": [
     {
       "platform": "AtCoder",
@@ -87,6 +87,13 @@
     },
     {
       "platform": "Codeforces",
+      "name": "Codeforces Round (Div. 2)",
+      "start_time": "2026-12-15 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2297"
+    },
+    {
+      "platform": "NowCoder",
       "name": "Codeforces Round (Div. 2)",
       "start_time": "2026-12-15 22:35:00",
       "duration": "2小时0分钟",
@@ -184,6 +191,13 @@
       "url": "https://www.luogu.com.cn/contest/301310"
     },
     {
+      "platform": "AtCoder",
+      "name": "HACK TO THE FUTURE 2027 10回目記念特別本選 オープンコンテスト",
+      "start_time": "2026-12-12 09:30:00",
+      "duration": "6小时0分钟",
+      "url": "https://atcoder.jp/contests/future-contest-2027-final-open"
+    },
+    {
       "platform": "luogu",
       "name": "东北大学秦皇岛分校第十四届“图灵杯”程序设计竞赛",
       "start_time": "2026-12-12 09:00:00",
@@ -192,6 +206,13 @@
     },
     {
       "platform": "Codeforces",
+      "name": "Codeforces Round 1140 (Div. 3)",
+      "start_time": "2026-12-11 22:35:00",
+      "duration": "2小时15分钟",
+      "url": "https://codeforces.com/contest/2295"
+    },
+    {
+      "platform": "NowCoder",
       "name": "Codeforces Round 1140 (Div. 3)",
       "start_time": "2026-12-11 22:35:00",
       "duration": "2小时15分钟",
