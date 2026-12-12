@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-12 06:15:41",
+  "last_updated": "2026-12-12 19:55:45",
   "contests": [
     {
       "platform": "AtCoder",
@@ -56,6 +56,13 @@
       "start_time": "2026-12-20 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145627?from=acm_calendar"
+    },
+    {
+      "platform": "luogu",
+      "name": "【LGR-327-Div.4】洛谷入门赛 #55",
+      "start_time": "2026-12-20 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/379520"
     },
     {
       "platform": "luogu",
@@ -196,13 +203,6 @@
       "start_time": "2026-12-12 14:00:00",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/301310"
-    },
-    {
-      "platform": "AtCoder",
-      "name": "HACK TO THE FUTURE 2027 10回目記念特別本選 オープンコンテスト",
-      "start_time": "2026-12-12 09:30:00",
-      "duration": "6小时0分钟",
-      "url": "https://atcoder.jp/contests/future-contest-2027-final-open"
     },
     {
       "platform": "luogu",
@@ -350,20 +350,6 @@
       "start_time": "2026-11-28 13:30:00",
       "duration": "288小时0分钟",
       "url": "https://www.luogu.com.cn/contest/376524"
-    },
-    {
-      "platform": "luogu",
-      "name": "【LGR-323-Div.4】洛谷入门赛 #54",
-      "start_time": "2026-11-27 19:00:00",
-      "duration": "2小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/373991"
-    },
-    {
-      "platform": "luogu",
-      "name": "COCI 2026/2027 #2 Unofficial Mirror",
-      "start_time": "2026-11-27 14:00:00",
-      "duration": "3小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/375975"
     }
   ]
 }
