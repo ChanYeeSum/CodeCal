@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-14 17:03:31",
+  "last_updated": "2026-12-15 14:55:03",
   "contests": [
     {
       "platform": "AtCoder",
@@ -10,7 +10,14 @@
     },
     {
       "platform": "AtCoder",
-      "name": "AtCoder Beginner Contest 491",
+      "name": "AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)",
+      "start_time": "2027-01-09 20:00:00",
+      "duration": "1小时40分钟",
+      "url": "https://atcoder.jp/contests/abc492"
+    },
+    {
+      "platform": "AtCoder",
+      "name": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
       "start_time": "2027-01-02 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc491"
@@ -42,6 +49,13 @@
       "start_time": "2026-12-26 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://atcoder.jp/contests/ahc076"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "浙江机电职业技术大学第十一届程序设计竞赛",
+      "start_time": "2026-12-26 12:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/145877?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -77,6 +91,13 @@
       "start_time": "2026-12-20 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379520"
+    },
+    {
+      "platform": "Codeforces",
+      "name": "2026-2027 ICPC, SWERC (Unrated, Online Mirror, ICPC Rules, Teams Preferred)",
+      "start_time": "2026-12-20 17:05:00",
+      "duration": "5小时0分钟",
+      "url": "https://codeforces.com/contest/2299"
     },
     {
       "platform": "luogu",
@@ -140,13 +161,6 @@
       "start_time": "2026-12-15 12:30:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145566?from=acm_calendar"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "Educational Codeforces Round 197 (Rated for Div. 2)",
-      "start_time": "2026-12-14 22:35:00",
-      "duration": "2小时0分钟",
-      "url": "https://codeforces.com/contest/2293"
     },
     {
       "platform": "NowCoder",
