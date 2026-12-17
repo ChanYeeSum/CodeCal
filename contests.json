@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17 06:43:26",
+  "last_updated": "2026-12-17 11:25:27",
   "contests": [
     {
       "platform": "AtCoder",
@@ -21,6 +21,13 @@
       "start_time": "2027-01-02 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc491"
+    },
+    {
+      "platform": "luogu",
+      "name": "ケロシ生誕祭 2027",
+      "start_time": "2027-01-01 08:00:00",
+      "duration": "84小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/358657"
     },
     {
       "platform": "luogu",
