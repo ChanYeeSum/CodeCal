@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-18 22:13:50",
+  "last_updated": "2026-12-19 03:09:34",
   "contests": [
     {
       "platform": "AtCoder",
@@ -21,6 +21,13 @@
       "start_time": "2027-01-09 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc492"
+    },
+    {
+      "platform": "LeetCode",
+      "name": "Biweekly Contest 199",
+      "start_time": "2027-01-02 22:30:00",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/biweekly-contest-199"
     },
     {
       "platform": "AtCoder",
@@ -185,7 +192,7 @@
     },
     {
       "platform": "NowCoder",
-      "name": "第二届环海岸程序设计竞赛（同步赛）",
+      "name": "第二届环海岸线程序设计竞赛（同步赛）",
       "start_time": "2026-12-20 13:00:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145607?from=acm_calendar"
