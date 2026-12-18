@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-18 08:54:41",
+  "last_updated": "2026-12-18 14:59:14",
   "contests": [
     {
       "platform": "AtCoder",
@@ -81,7 +81,7 @@
     {
       "platform": "luogu",
       "name": "「MROI」Round 2",
-      "start_time": "2026-12-26 14:30:00",
+      "start_time": "2026-12-26 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/344674"
     },
