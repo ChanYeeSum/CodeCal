@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21 10:28:08",
+  "last_updated": "2026-12-21 17:30:56",
   "contests": [
     {
       "platform": "AtCoder",
@@ -79,11 +79,25 @@
       "url": "https://codeforces.com/contest/2301"
     },
     {
+      "platform": "NowCoder",
+      "name": "2026北京印刷学院新生赛（同步赛）",
+      "start_time": "2026-12-29 14:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146177?from=acm_calendar"
+    },
+    {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 081",
       "start_time": "2026-12-27 20:00:00",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc081"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客周赛 Round 176",
+      "start_time": "2026-12-27 19:00:00",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146164?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -147,6 +161,13 @@
       "start_time": "2026-12-26 12:00:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145877?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客挑战赛95",
+      "start_time": "2026-12-25 19:00:00",
+      "duration": "3小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146161?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -378,20 +399,6 @@
       "start_time": "2026-12-06 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145137?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2026年编程兔杯泉城大学生程序设计联赛（同步赛）",
-      "start_time": "2026-12-06 13:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/144740?from=acm_calendar"
-    },
-    {
-      "platform": "LeetCode",
-      "name": "Weekly Contest 531",
-      "start_time": "2026-12-06 10:30:00",
-      "duration": "1小时30分钟",
-      "url": "https://leetcode.com/contest/weekly-contest-531"
     }
   ]
 }
