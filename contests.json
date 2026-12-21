@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21 06:39:52",
+  "last_updated": "2026-12-21 10:28:08",
   "contests": [
     {
       "platform": "AtCoder",
@@ -189,6 +189,13 @@
       "start_time": "2026-12-22 22:35:00",
       "duration": "3小时0分钟",
       "url": "https://codeforces.com/contest/2304"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "ユニークビジョンプログラミングコンテスト2026 クリスマス（AtCoder Beginner Contest 489）",
+      "start_time": "2026-12-20 20:00:00",
+      "duration": "1小时40分钟",
+      "url": "https://atcoder.jp/contests/abc489"
     },
     {
       "platform": "NowCoder",
