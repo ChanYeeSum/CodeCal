@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21 17:30:56",
+  "last_updated": "2026-12-22 03:53:53",
   "contests": [
     {
       "platform": "AtCoder",
@@ -21,6 +21,13 @@
       "start_time": "2027-01-09 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc492"
+    },
+    {
+      "platform": "Codeforces",
+      "name": "Hello 2027",
+      "start_time": "2027-01-05 22:35:00",
+      "duration": "3小时0分钟",
+      "url": "https://codeforces.com/contest/2306"
     },
     {
       "platform": "LeetCode",
@@ -63,6 +70,13 @@
       "start_time": "2027-01-01 08:00:00",
       "duration": "84小时0分钟",
       "url": "https://www.luogu.com.cn/contest/358657"
+    },
+    {
+      "platform": "luogu",
+      "name": "【LGR-328-Div.1+2】洛谷 12 月月赛 V & FAOI Round 17：2026-2027 跨年赛",
+      "start_time": "2026-12-31 19:30:00",
+      "duration": "5小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/296481"
     },
     {
       "platform": "luogu",
@@ -359,13 +373,6 @@
       "url": "https://www.luogu.com.cn/contest/301310"
     },
     {
-      "platform": "luogu",
-      "name": "东北大学秦皇岛分校第十四届“图灵杯”程序设计竞赛",
-      "start_time": "2026-12-12 09:00:00",
-      "duration": "5小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/378730"
-    },
-    {
       "platform": "NowCoder",
       "name": "Codeforces Round 1140 (Div. 3)",
       "start_time": "2026-12-11 22:35:00",
@@ -392,13 +399,6 @@
       "start_time": "2026-12-08 19:00:00",
       "duration": "336小时0分钟",
       "url": "https://codeforces.com/contest/2291"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 173",
-      "start_time": "2026-12-06 19:00:00",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/145137?from=acm_calendar"
     }
   ]
 }
