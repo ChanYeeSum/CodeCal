@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22 10:18:53",
+  "last_updated": "2026-12-22 17:22:49",
   "contests": [
     {
       "platform": "AtCoder",
@@ -31,9 +31,16 @@
     },
     {
       "platform": "luogu",
+      "name": "中国矿业大学(北京)第十一届程序设计公开赛重现赛",
+      "start_time": "2027-01-03 13:00:00",
+      "duration": "4小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/379130"
+    },
+    {
+      "platform": "luogu",
       "name": "『ANIME』Round 3",
       "start_time": "2027-01-03 08:00:00",
-      "duration": "5小时0分钟",
+      "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/380213"
     },
     {
@@ -77,6 +84,13 @@
       "start_time": "2027-01-01 08:00:00",
       "duration": "84小时0分钟",
       "url": "https://www.luogu.com.cn/contest/358657"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客2026跨年场",
+      "start_time": "2026-12-31 21:00:00",
+      "duration": "3小时5分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/144751?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -338,13 +352,6 @@
       "url": "https://ac.nowcoder.com/acm/contest/145255?from=acm_calendar"
     },
     {
-      "platform": "luogu",
-      "name": "第二届“⌬杯”蓝桥杯省赛模拟赛",
-      "start_time": "2026-12-13 14:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/372249"
-    },
-    {
       "platform": "NowCoder",
       "name": "2026年大连海事大学程序设计竞赛(同步赛)",
       "start_time": "2026-12-13 13:00:00",
@@ -357,13 +364,6 @@
       "start_time": "2026-12-13 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-532"
-    },
-    {
-      "platform": "luogu",
-      "name": "华东理工大学 2026 年程序设计竞赛新生赛（重现赛）",
-      "start_time": "2026-12-13 09:30:00",
-      "duration": "4小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/378653"
     },
     {
       "platform": "NowCoder",
