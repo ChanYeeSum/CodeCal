@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22 17:22:49",
+  "last_updated": "2026-12-23 01:04:32",
   "contests": [
     {
       "platform": "AtCoder",
@@ -35,13 +35,6 @@
       "start_time": "2027-01-03 13:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379130"
-    },
-    {
-      "platform": "luogu",
-      "name": "『ANIME』Round 3",
-      "start_time": "2027-01-03 08:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/380213"
     },
     {
       "platform": "LeetCode",
@@ -95,8 +88,8 @@
     {
       "platform": "luogu",
       "name": "【LGR-328-Div.1+2】洛谷 12 月月赛 V & FAOI Round 17：2026-2027 跨年赛",
-      "start_time": "2026-12-31 19:30:00",
-      "duration": "5小时0分钟",
+      "start_time": "2026-12-31 19:00:00",
+      "duration": "5小时30分钟",
       "url": "https://www.luogu.com.cn/contest/296481"
     },
     {
@@ -196,6 +189,13 @@
       "start_time": "2026-12-26 12:00:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145877?from=acm_calendar"
+    },
+    {
+      "platform": "luogu",
+      "name": "2026 年中山大学程序设计竞赛（SYSUPC 2026）同步赛",
+      "start_time": "2026-12-26 10:00:00",
+      "duration": "5小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/378886"
     },
     {
       "platform": "NowCoder",
@@ -392,13 +392,6 @@
       "start_time": "2026-12-11 19:00:00",
       "duration": "2小时30分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145169?from=acm_calendar"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "ICPC 2026 Online Challenge 2 powered by Huawei",
-      "start_time": "2026-12-08 19:00:00",
-      "duration": "336小时0分钟",
-      "url": "https://codeforces.com/contest/2291"
     }
   ]
 }
