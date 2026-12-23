@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-23 18:40:59",
+  "last_updated": "2026-12-24 02:03:54",
   "contests": [
     {
       "platform": "AtCoder",
@@ -28,6 +28,13 @@
       "start_time": "2027-01-09 20:00:00",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc492"
+    },
+    {
+      "platform": "Codeforces",
+      "name": "Codeforces Round (Div. 2)",
+      "start_time": "2027-01-07 22:35:00",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2307"
     },
     {
       "platform": "Codeforces",
