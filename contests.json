@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-24 11:35:28",
+  "last_updated": "2026-12-24 19:50:05",
   "contests": [
     {
       "platform": "AtCoder",
@@ -199,6 +199,13 @@
     },
     {
       "platform": "NowCoder",
+      "name": "浙大城市学院第二十三届大学生程序设计竞赛（同步赛）",
+      "start_time": "2026-12-26 13:30:00",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146060?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
       "name": "浙江机电职业技术大学第十一届程序设计竞赛",
       "start_time": "2026-12-26 12:00:00",
       "duration": "5小时0分钟",
@@ -259,13 +266,6 @@
       "start_time": "2026-12-20 19:00:00",
       "duration": "2小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379520"
-    },
-    {
-      "platform": "luogu",
-      "name": "【LGR-319-Div.2】洛谷 12 月月赛 III & CZOI Round 9",
-      "start_time": "2026-12-20 14:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/294730"
     },
     {
       "platform": "NowCoder",
