@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-24 19:50:05",
+  "last_updated": "2026-12-25 03:06:03",
   "contests": [
     {
       "platform": "AtCoder",
@@ -231,13 +231,6 @@
       "start_time": "2026-12-25 17:00:00",
       "duration": "45小时0分钟",
       "url": "https://www.luogu.com.cn/contest/377095"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "Codeforces Round 1143 (Div. 3)",
-      "start_time": "2026-12-24 22:35:00",
-      "duration": "2小时30分钟",
-      "url": "https://codeforces.com/contest/2305"
     },
     {
       "platform": "luogu",
