@@ -1,6 +1,13 @@
 {
-  "last_updated": "2026-12-25 14:46:00",
+  "last_updated": "2026-12-25 23:00:39",
   "contests": [
+    {
+      "platform": "AtCoder",
+      "name": "AtCoder Grand Contest 083",
+      "start_time": "2027-01-24 20:00:00",
+      "duration": "3小时0分钟",
+      "url": "https://atcoder.jp/contests/agc083"
+    },
     {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 082",
@@ -63,6 +70,13 @@
       "start_time": "2027-01-03 13:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379130"
+    },
+    {
+      "platform": "LeetCode",
+      "name": "Weekly Contest 535",
+      "start_time": "2027-01-03 10:30:00",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/weekly-contest-535"
     },
     {
       "platform": "LeetCode",
