@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-26 23:05:15",
+  "last_updated": "2026-12-27 03:33:49",
   "contests": [
     {
       "platform": "AtCoder",
@@ -210,13 +210,6 @@
       "start_time": "2026-12-27 10:30:00",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-534"
-    },
-    {
-      "platform": "Codeforces",
-      "name": "Codeforces Round 1144 (Div. 2)",
-      "start_time": "2026-12-26 22:45:00",
-      "duration": "2小时0分钟",
-      "url": "https://codeforces.com/contest/2300"
     },
     {
       "platform": "luogu",
