@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-26 09:29:06",
+  "last_updated": "2026-12-26 15:44:59",
   "contests": [
     {
       "platform": "AtCoder",
@@ -193,7 +193,7 @@
     {
       "platform": "NowCoder",
       "name": "2026湖南大学新生赛（同步赛）",
-      "start_time": "2026-12-27 12:00:00",
+      "start_time": "2026-12-27 12:30:00",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145932?from=acm_calendar"
     },
@@ -224,13 +224,6 @@
       "start_time": "2026-12-26 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/344674"
-    },
-    {
-      "platform": "AtCoder",
-      "name": "AtCoder Heuristic Contest 076",
-      "start_time": "2026-12-26 14:00:00",
-      "duration": "4小时0分钟",
-      "url": "https://atcoder.jp/contests/ahc076"
     },
     {
       "platform": "NowCoder",
