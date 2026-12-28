@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeCal - Contest Calendar</title>
+  <title>CodeCal 2.0 - Contest Decision Workbench</title>
   <link rel="icon" type="image/png" href="../icons/icon.png">
 
   <!-- Fonts -->
@@ -356,8 +356,8 @@
     <div class="intro-container">
       <!-- Hero Section -->
       <section class="hero">
-        <h1 class="hero-title">CodeCal</h1>
-        <p class="hero-subtitle">A modern contest calendar that tracks competitions across major platforms</p>
+        <h1 class="hero-title">CodeCal <span class="version-badge">2.0</span></h1>
+        <p class="hero-subtitle">Contest decision workbench: track contests, get AI prep recommendations and subscribe in one place</p>
       </section>
 
       <!-- Navigation Buttons -->
@@ -366,7 +366,10 @@
           <span>📋</span> List View
         </a>
         <a href="calendar-modern.html" class="nav-btn">
-          <span></span> Calendar View
+          <span>📅</span> Calendar View
+        </a>
+        <a href="subscribe.html" class="nav-btn">
+          <span>📧</span> Subscribe
         </a>
         <a href="https://github.com/ChanYeeSum/CodeCal" target="_blank" class="nav-btn secondary">
           <span>⭐</span> GitHub Repo
@@ -378,48 +381,48 @@
         <h2 class="section-title">✨ Features</h2>
         <div class="feature-grid">
           <div class="feature-card">
-            <div class="feature-icon">🎨</div>
-            <h3 class="feature-title">Neo-brutalist Design</h3>
-            <p class="feature-desc">A distinctive hard-border shadow style that blends modern and retro looks, with light and dark theme support.</p>
+            <div class="feature-icon">✨</div>
+            <h3 class="feature-title">AI Prep Assistant</h3>
+            <p class="feature-desc">Connects to local Ollama or cloud models through any OpenAI-compatible /chat/completions endpoint, recommending contests and building prep plans based on your time and goals. The API key stays in sessionStorage only; without a configured endpoint it falls back to clearly labeled local rule-based filtering.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📱</div>
-            <h3 class="feature-title">Responsive Layout</h3>
-            <p class="feature-desc">Perfectly adapts to any device, from desktop to mobile, for the best experience.</p>
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">Decision Workbench</h3>
+            <p class="feature-desc">Overview stat cards for ongoing, today, next 7 days and favorites, plus time windows, platform and search filters, multiple sort orders, live countdowns and normalized durations.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">🔍</div>
-            <h3 class="feature-title">Platform Filters</h3>
-            <p class="feature-desc">Quickly filter contests by platform and view a specific platform in one click.</p>
+            <div class="feature-icon">⭐</div>
+            <h3 class="feature-title">Favorites &amp; Subscribe Sync</h3>
+            <p class="feature-desc">Favorite contests and see them consistently in the list, calendar and subscribe pages; import favorites into the subscribe selection and export .ics in one click.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📋</div>
-            <h3 class="feature-title">One-click Copy</h3>
-            <p class="feature-desc">Copy full contest details instantly, including name, time, platform and more.</p>
+            <div class="feature-icon">📅</div>
+            <h3 class="feature-title">Calendar &amp; Export</h3>
+            <p class="feature-desc">Plan with week/month/day views, star favorites and view favorites only; every card offers an Add to Google Calendar link and filtered .ics export.</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">📧</div>
-            <h3 class="feature-title">Email Reminders</h3>
-            <p class="feature-desc">GitHub Actions can send daily contest digests by email, so you never miss a contest.</p>
+            <h3 class="feature-title">Email &amp; Calendar Subscriptions</h3>
+            <p class="feature-desc">Per-platform .ics feeds and daily email digests through GitHub Actions keep you updated without opening the site.</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">⚡</div>
-            <h3 class="feature-title">Real-time Updates</h3>
-            <p class="feature-desc">Contest data refreshes automatically every 15 minutes to stay accurate and current.</p>
+            <h3 class="feature-title">Hourly Updates</h3>
+            <p class="feature-desc">Contest data refreshes every hour, paired with live status and countdown labels so information stays accurate.</p>
           </div>
         </div>
       </section>
 
       <!-- Views Section -->
       <section class="section">
-        <h2 class="section-title">🖼️ Two Views</h2>
+        <h2 class="section-title">🖼️ Three Views</h2>
         <div class="view-cards">
           <div class="view-card">
             <div class="view-card-header">
               <h3 class="view-card-title">📋 List View</h3>
             </div>
             <div class="view-card-body">
-              <p class="view-card-desc">A clean overview of all contests shown as cards, with platform filtering for quick browsing.</p>
+              <p class="view-card-desc">Stat cards, time windows, sorting and search in one place. Cards show countdowns, durations and Add to Google Calendar, and the AI assistant is one click away for recommendations and prep plans.</p>
               <a href="index.html" class="view-card-link">Open list view →</a>
             </div>
           </div>
@@ -428,8 +431,17 @@
               <h3 class="view-card-title">📅 Calendar View</h3>
             </div>
             <div class="view-card-body">
-              <p class="view-card-desc">A visual schedule of contests with week, day and month views, ideal for planning your contest calendar.</p>
+              <p class="view-card-desc">A visual schedule with week/day/month views, platform filters and favorite stars; switch to favorites only and toggle favorites right in the detail modal.</p>
               <a href="calendar-modern.html" class="view-card-link">Open calendar view →</a>
+            </div>
+          </div>
+          <div class="view-card">
+            <div class="view-card-header">
+              <h3 class="view-card-title">📧 Subscribe</h3>
+            </div>
+            <div class="view-card-body">
+              <p class="view-card-desc">Get per-platform .ics feed links, pick contests by platform, name and date range, import favorites, clear selection and export a custom-named calendar file.</p>
+              <a href="subscribe.html" class="view-card-link">Open subscribe page →</a>
             </div>
           </div>
         </div>
@@ -477,6 +489,7 @@
           <span class="tech-tag">Python</span>
           <span class="tech-tag">GitHub Actions</span>
           <span class="tech-tag">SMTP</span>
+          <span class="tech-tag">OpenAI-compatible API</span>
         </div>
       </section>
 

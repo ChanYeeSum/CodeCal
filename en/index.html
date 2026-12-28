@@ -9,12 +9,15 @@
     <script src="../main.js" defer></script>
     <script src="../contest-time.js"></script>
     <script src="../contest-favorites.js"></script>
+    <script src="../contest-core.js"></script>
+    <script src="../ai-assistant.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     <link rel="stylesheet" href="../calendar.css">
     <link rel="stylesheet" href="../index.css">
     <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../ai-assistant.css">
 </head>
 
 <body>
@@ -30,11 +33,14 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>Contest Calendar</h1>
+                <h1>Contest Calendar <span class="version-badge">2.0</span></h1>
                 <p class="header-subtitle">Upcoming coding contests from Codeforces, LeetCode, NowCoder, Luogu and AtCoder in one place</p>
             </div>
             <div class="header-actions">
-                <button class="action-btn" @click="exportCalendar" title="Export calendar file (.ics)">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI contest assistant">
+                    ✨ AI Assistant
+                </button>
+                <button class="action-btn" @click="exportCalendar" :disabled="filteredContests.length === 0" :title="filteredContests.length === 0 ? 'No contests to export' : 'Export current filtered results (.ics)'">
                     Export .ics
                 </button>
                 <button class="action-btn" onclick="location.href='../zh-CN/index.html'" title="中文">中</button>
@@ -64,7 +70,27 @@
             <a href="index.html" class="nav-link active">List View</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link">Subscribe</a>
+            <a href="intro.html" class="nav-link">About</a>
         </nav>
+
+        <div class="stats-overview" role="group" aria-label="Schedule overview">
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
+                <span class="stat-number">{{ stats.ongoing }}</span>
+                <span class="stat-label">Ongoing</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'today' }" :aria-pressed="timeRange === 'today'" @click="setTimeRange('today')">
+                <span class="stat-number">{{ stats.today }}</span>
+                <span class="stat-label">Today</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'week' }" :aria-pressed="timeRange === 'week'" @click="setTimeRange('week')">
+                <span class="stat-number">{{ stats.next7Days }}</span>
+                <span class="stat-label">Next 7 days</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span class="stat-number">{{ favorites.length }}</span>
+                <span class="stat-label">Favorites</span>
+            </button>
+        </div>
 
         <div class="filters" role="group" aria-label="Filter by platform">
             <button v-for="platform in platforms" :key="platform"
@@ -88,6 +114,27 @@
             <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
                 <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> Favorites ({{ favorites.length }})
             </button>
+        </div>
+
+        <div class="decision-toolbar">
+            <div class="time-range-group" role="group" aria-label="Filter by time range">
+                <button v-for="range in timeRanges" :key="range.value" type="button"
+                    class="filter-btn range-btn"
+                    :class="{ active: timeRange === range.value }"
+                    :aria-pressed="timeRange === range.value"
+                    @click="setTimeRange(range.value)">
+                    {{ range.label }}
+                </button>
+            </div>
+            <label class="sort-control">
+                <span>Sort</span>
+                <select v-model="sortBy" class="sort-select" aria-label="Sort contests">
+                    <option value="time">Start time</option>
+                    <option value="name">Name</option>
+                    <option value="platform">Platform</option>
+                    <option value="duration">Duration</option>
+                </select>
+            </label>
         </div>
 
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
@@ -121,7 +168,7 @@
         </div>
 
         <div class="contest-grid" v-else>
-            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing' }">
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing', ended: contestStatus(contest).kind === 'ended' }">
                 <div class="card-header">
                     <div :class="['platform-tag', contest.platform.toLowerCase()]">
                         {{ contest.platform }}
@@ -141,10 +188,14 @@
                 <div class="contest-name">{{ contest.name }}</div>
                 <div class="contest-meta-row">
                     <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
-                    <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                    <span v-if="countdown(contest).text" class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
                 </div>
-                <div class="contest-duration">Duration: {{ formatDuration(contest.duration) }}</div>
-                <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
+                <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                <div class="contest-duration">Duration: {{ formattedDuration(contest) }}</div>
+                <div class="card-footer-actions">
+                    <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
+                    <a v-if="googleCalendarUrl(contest)" :href="googleCalendarUrl(contest)" target="_blank" rel="noopener noreferrer" class="contest-link calendar-link">Add to calendar <span aria-hidden="true">📅</span></a>
+                </div>
             </div>
         </div>
 
@@ -184,6 +235,15 @@
                     searchText: '',
                     onlyFavorites: false,
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    timeRange: 'all',
+                    sortBy: 'time',
+                    timeRanges: [
+                        { value: 'all', label: 'All' },
+                        { value: 'today', label: 'Today' },
+                        { value: 'week', label: 'Next 7 days' },
+                        { value: 'month', label: 'Next 30 days' },
+                        { value: 'ongoing', label: 'Ongoing' }
+                    ]
                 }
             },
             computed: {
@@ -205,47 +265,43 @@
                     };
                     return titles[this.themeMode] || 'Toggle theme';
                 },
+                stats() {
+                    return CodeCalCore.getStats(this.contests, this.nowTs);
+                },
                 filteredContests() {
-                    let list = this.selectedPlatform === 'all'
-                        ? this.contests
-                        : this.contests.filter(c => c.platform === this.selectedPlatform);
-
-                    const query = this.searchText.trim().toLowerCase();
-                    if (query) {
-                        list = list.filter(c =>
-                            (c.name || '').toLowerCase().includes(query) ||
-                            (c.platform || '').toLowerCase().includes(query)
-                        );
-                    }
-
-                    if (this.onlyFavorites) {
-                        const favoriteSet = new Set(this.favorites);
-                        list = list.filter(c => favoriteSet.has(c.url));
-                    }
-
-                    return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
+                    return CodeCalCore.filterContests(this.contests, {
+                        platform: this.selectedPlatform,
+                        query: this.searchText,
+                        onlyFavorites: this.onlyFavorites,
+                        favorites: this.favorites,
+                        timeRange: this.timeRange,
+                        sortBy: this.sortBy,
+                        now: this.nowTs
+                    });
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
                         return this.contests.length === 0 ? 'No contest data' : 'No matching contests';
                     }
-                    
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
+                    if (!dates.length) {
+                        return `${this.filteredContests.length} contests`;
+                    }
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
-                    
                     const formatDate = (d) => CodeCalTime.formatDate(d);
-                    
                     const platformText = this.selectedPlatform === 'all' ? 'All platforms' : this.selectedPlatform;
-                    
+                    const range = this.timeRanges.find(r => r.value === this.timeRange);
+                    const rangeText = this.timeRange === 'all' ? '' : `${range ? range.label : ''} · `;
+                    const favoriteText = this.onlyFavorites ? ' · Favorites only' : '';
+
                     if (earliest.getTime() === latest.getTime()) {
-                        return `${platformText} · ${formatDate(earliest)} · ${this.filteredContests.length} contests`;
+                        return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} · ${this.filteredContests.length} contests`;
                     }
-                    
-                    return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
+                    return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
                 },
                 hasActiveFilters() {
-                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites;
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.timeRange !== 'all' || this.sortBy !== 'time';
                 }
             },
             watch: {
@@ -269,6 +325,14 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'en',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
             },
             beforeUnmount() {
                 if (this.clockTimer) clearInterval(this.clockTimer);
@@ -288,32 +352,34 @@
                     this.selectedPlatform = 'all';
                     this.searchText = '';
                     this.onlyFavorites = false;
+                    this.timeRange = 'all';
+                    this.sortBy = 'time';
                 },
-                dayDiff(targetKey, baseKey) {
-                    if (!targetKey || !baseKey) return null;
-                    const [ty, tm, td] = targetKey.split('-').map(Number);
-                    const [by, bm, bd] = baseKey.split('-').map(Number);
-                    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+                setTimeRange(range) {
+                    this.timeRange = range;
                 },
                 contestStatus(contest) {
-                    const start = CodeCalTime.parse(contest.start_time);
-                    if (!start) return { kind: 'unknown', label: '' };
-                    const now = this.nowTs;
-                    const end = start.getTime() + this.parseDuration(contest.duration);
-                    if (now >= start.getTime() && now < end) {
-                        return { kind: 'ongoing', label: 'Ongoing' };
-                    }
-                    if (now >= end) {
-                        return { kind: 'ended', label: 'Ended' };
-                    }
-                    const diff = this.dayDiff(
-                        CodeCalTime.getDateKey(start),
-                        CodeCalTime.getDateKey(new Date(now))
-                    );
-                    if (diff === null) return { kind: 'unknown', label: '' };
-                    if (diff <= 0) return { kind: 'today', label: 'Today' };
-                    if (diff === 1) return { kind: 'soon', label: 'Tomorrow' };
-                    return { kind: diff <= 7 ? 'soon' : 'later', label: `In ${diff} days` };
+                    const status = CodeCalCore.getStatus(contest, this.nowTs);
+                    const kindMap = {
+                        ongoing: 'ongoing',
+                        today: 'today',
+                        tomorrow: 'soon',
+                        upcoming: 'soon',
+                        ended: 'ended'
+                    };
+                    return {
+                        kind: kindMap[status.kind] || 'unknown',
+                        label: CodeCalCore.getStatusLabel(status, 'en')
+                    };
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'en');
+                },
+                formattedDuration(contest) {
+                    return CodeCalCore.formatDuration(contest.duration, 'en');
+                },
+                googleCalendarUrl(contest) {
+                    return CodeCalCore.buildGoogleCalendarUrl(contest, 'en');
                 },
                 copyContestInfo(contest) {
                     const text = `${contest.name}\nStart time: ${contest.start_time}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
@@ -353,7 +419,15 @@
                     localStorage.setItem('theme', effectiveTheme);
                 },
                 exportCalendar() {
-                    const icsContent = this.generateICS();
+                    if (this.filteredContests.length === 0) {
+                        showToast('No contests to export');
+                        return;
+                    }
+                    const icsContent = CodeCalCore.buildIcs(this.filteredContests, {
+                        lang: 'en',
+                        calendarName: 'CodeCal Contest Calendar',
+                        now: new Date(this.nowTs)
+                    });
                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
@@ -363,61 +437,7 @@
                     link.click();
                     document.body.removeChild(link);
                     URL.revokeObjectURL(url);
-                    showToast('Calendar file downloaded');
-                },
-                generateICS() {
-                    const lines = [
-                        'BEGIN:VCALENDAR',
-                        'VERSION:2.0',
-                        'PRODID:-//CodeCal//Contest Calendar//ZH-CN',
-                        'CALSCALE:GREGORIAN',
-                        'METHOD:PUBLISH',
-                        'X-WR-CALNAME:CodeCal Contest Calendar',
-                        'X-WR-TIMEZONE:Asia/Shanghai'
-                    ];
-                    
-                    this.contests.forEach(contest => {
-                        const startDate = this.parseContestStart(contest.start_time);
-                        const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
-                        const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
-                        
-                        lines.push('BEGIN:VEVENT');
-                        lines.push(`UID:${uid}`);
-                        lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
-                        lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
-                        lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
-                        lines.push(`DESCRIPTION:${this.escapeIcsText(`Platform: ${contest.platform}\nContest link: ${contest.url}`)}`);
-                        lines.push(`URL:${contest.url}`);
-                        lines.push('END:VEVENT');
-                    });
-                    
-                    lines.push('END:VCALENDAR');
-                    return lines.join('\r\n');
-                },
-                parseContestStart(timeStr) {
-                    return CodeCalTime.parse(timeStr);
-                },
-                escapeIcsText(value) {
-                    return String(value ?? '')
-                        .replace(/\\/g, '\\\\')
-                        .replace(/;/g, '\\;')
-                        .replace(/,/g, '\\,')
-                        .replace(/\r?\n/g, '\\n');
-                },
-                formatDuration(d) {
-                    return String(d).replace(/(\d+)\s*小时/g, '$1h ').replace(/(\d+)\s*分钟/g, '$1m').replace(/\s+/g, ' ').trim();
-                },
-                parseDuration(duration) {
-                    const hours = duration.match(/(\d+)小时/);
-                    const minutes = duration.match(/(\d+)分钟/);
-                    let ms = 0;
-                    if (hours) ms += parseInt(hours[1]) * 60 * 60 * 1000;
-                    if (minutes) ms += parseInt(minutes[1]) * 60 * 1000;
-                    return ms || 2 * 60 * 60 * 1000;
-                },
-                formatICSDate(date) {
-                    return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+                    showToast(`Exported ${this.filteredContests.length} contests`);
                 },
                 async fetchContests() {
                     this.loading = true;

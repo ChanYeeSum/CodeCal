@@ -1,12 +1,29 @@
-# CodeCal - 编程竞赛日历
+# CodeCal 2.0 - 编程竞赛决策工作台
 
 [**简体中文**](README.md)
 
-一个现代化的编程竞赛日历网页应用，帮助竞赛爱好者追踪各大平台的比赛信息。
+一个现代化的编程竞赛决策工作台，帮助竞赛爱好者追踪各大平台的比赛信息、用 AI 推荐比赛与规划备赛，并管理日历订阅。
 
-> 更新：新增邮件提醒系统，可通过 GitHub Actions 实现每日比赛信息推送。
+> 更新：2.0 新增 AI 备赛助手（OpenAI 兼容接口，本地/云端可选）、决策工作台（统计卡、时间窗口、排序、倒计时）、收藏与订阅联动。
 
 ## 特色功能
+
+### AI 备赛助手
+- 通过任意 OpenAI 兼容接口（`/chat/completions`）推荐比赛并生成备赛计划
+- 内置 Ollama（`http://localhost:11434/v1`，无需 Key）、OpenAI、DeepSeek、OpenRouter 预设，也可自定义地址与模型
+- API Key 仅保存在当前标签页的 `sessionStorage`，Base URL 与模型名保存在 `localStorage`
+- 未配置接口或请求失败时，降级为明确标注的本地规则筛选，不伪装成 AI
+
+### 决策工作台
+- 概览统计卡：进行中 / 今日开赛 / 近 7 天 / 收藏，点击即可筛选
+- 时间窗口（全部 / 今天 / 7 天内 / 30 天内 / 进行中）与排序（开始时间 / 名称 / 平台 / 时长）
+- 实时状态、倒计时、统一时长格式
+- 单场比赛加入 Google 日历，按当前筛选结果导出 `.ics`
+
+### 收藏与订阅联动
+- 列表页、日历页、订阅页共享收藏数据（`localStorage`）
+- 日历页支持事件星标、只看收藏、详情弹窗直接收藏
+- 订阅页支持从收藏导入、清空已选、搜索名称/平台、按 7 天内/30 天内筛选并导出 `.ics`
 
 ### 现代化界面
 - 新粗野主义设计风格
@@ -15,16 +32,10 @@
 - 流畅的动画和交互效果
 
 ### 多视图展示
-- **首页**：项目介绍和快速导航
-- **列表视图**：简洁清晰的比赛概览
-- **日历视图**：直观的时间安排，支持周/日/月视图切换
-- 平台快速筛选功能
-
-### 便捷操作
-- 一键复制比赛信息
-- 快速访问比赛详情
-- 智能时区适配
-- 多平台信息聚合
+- **列表视图**：概览统计、时间窗口、平台与搜索筛选、实时状态
+- **日历视图**：直观的时间安排，支持周/日/月视图切换与收藏过滤
+- **订阅视图**：多平台 `.ics` 订阅源、自定义导出
+- **关于页**：2.0 功能与使用说明
 
 ### 邮件提醒
 - 24小时比赛预告
@@ -79,7 +90,19 @@
      ```bash
      python tests/test_contest_fetcher.py -v
      python tests/test_mailer.py -v
+     python tests/test_generate_feeds.py -v
+     node tests/test_contest_core.js
+     node tests/test_ai_assistant.js
+     node tests/test_contest_favorites.js
      ```
+
+### AI 助手配置
+
+点击列表页头部“✨ AI 助手”打开面板，再点击设置按钮：
+
+- **本地 Ollama**：先运行 `ollama serve` 并拉取模型（如 `ollama pull qwen2.5:7b`），Base URL 保持 `http://localhost:11434/v1`，API Key 留空
+- **云端兼容服务**：选择 OpenAI / DeepSeek / OpenRouter 预设或自定义，填写 Base URL、模型名与 API Key
+- 配置保存在浏览器本地（Key 仅在 `sessionStorage`），不会提交到仓库；未配置时使用本地规则筛选并明确提示
 
 ### 配置邮件提醒
 
@@ -121,12 +144,12 @@
 
 ```
 CodeCal/
-├── index.html              # 语言跳转入口（按浏览器语言跳转至 zh-CN / en）
+├── index.html              # 语言跳转入口（标注 2.0，按浏览器语言跳转至 zh-CN / en）
 ├── zh-CN/                  # 中文页面
-│   ├── index.html          # 列表视图
+│   ├── index.html          # 列表视图 / 决策工作台
 │   ├── calendar-modern.html # 日历视图
 │   ├── subscribe.html      # 订阅/导出页面
-│   ├── intro.html          # 介绍页面
+│   ├── intro.html          # 关于页面
 │   └── calendar.html       # 旧版日历页（遗留）
 ├── en/                     # 英文页面（与 zh-CN 一一对应）
 │   ├── index.html
@@ -136,13 +159,18 @@ CodeCal/
 ├── index.css               # 列表样式
 ├── calendar-modern.css     # 日历样式
 ├── platform-tag.css        # 平台标签样式
+├── ai-assistant.css        # AI 助手抽屉样式
 ├── contests.json           # 比赛数据（根目录，供 Actions 更新）
 ├── requirements.txt        # Python 依赖清单
 ├── contest_fetcher.py      # 数据爬取脚本
 ├── contest-time.js         # 前端共享时间工具（北京时间统一）
+├── contest-core.js         # 2.0 共享核心（状态/倒计时/筛选/ICS）
+├── ai-assistant.js         # AI 备赛助手（OpenAI 兼容接口 + 本地降级）
+├── contest-favorites.js    # 收藏存储工具
 ├── scheduler.py            # 本地一键启动：web 服务 + 每 60 分钟定时爬取
+├── docs/                   # 2.0 PRD 与实施计划
 ├── README.md               # 中文文档
-├── tests/                  # 单元测试（抓取 + 邮件）
+├── tests/                  # 单元测试（抓取 + 邮件 + 前端核心/AI/收藏）
 ├── mailer/                 # 邮件模块
 │   ├── send_contest_email.py
 │   ├── templates.py

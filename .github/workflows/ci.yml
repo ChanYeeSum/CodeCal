@@ -32,6 +32,12 @@ jobs:
       - name: Run feed generator tests
         run: python tests/test_generate_feeds.py -v
 
+      - name: Run contest core tests
+        run: node tests/test_contest_core.js
+
+      - name: Run AI assistant tests
+        run: node tests/test_ai_assistant.js
+
       - name: Run favorites tests (if present)
         run: |
           if [ -f tests/test_contest_favorites.js ]; then

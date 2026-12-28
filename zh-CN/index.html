@@ -9,12 +9,15 @@
     <script src="../main.js" defer></script>
     <script src="../contest-time.js"></script>
     <script src="../contest-favorites.js"></script>
+    <script src="../contest-core.js"></script>
+    <script src="../ai-assistant.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     <link rel="stylesheet" href="../calendar.css">
     <link rel="stylesheet" href="../index.css">
     <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../ai-assistant.css">
 </head>
 
 <body>
@@ -30,11 +33,14 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>编程竞赛日历</h1>
+                <h1>编程竞赛日历 <span class="version-badge">2.0</span></h1>
                 <p class="header-subtitle">汇集 Codeforces、LeetCode、牛客、洛谷、AtCoder 等平台即将开始的比赛</p>
             </div>
             <div class="header-actions">
-                <button class="action-btn" @click="exportCalendar" title="导出日历文件 (.ics)">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI 备赛助手">
+                    ✨ AI 助手
+                </button>
+                <button class="action-btn" @click="exportCalendar" :disabled="filteredContests.length === 0" :title="filteredContests.length === 0 ? '当前没有可导出的比赛' : '导出当前筛选结果 (.ics)'">
                     导出 .ics
                 </button>
                 <button class="action-btn" onclick="location.href='../en/index.html'" title="English">EN</button>
@@ -64,7 +70,27 @@
             <a href="index.html" class="nav-link active">列表视图</a>
             <a href="calendar-modern.html" class="nav-link">日历视图</a>
             <a href="subscribe.html" class="nav-link">订阅日历</a>
+            <a href="intro.html" class="nav-link">关于</a>
         </nav>
+
+        <div class="stats-overview" role="group" aria-label="赛程概览">
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
+                <span class="stat-number">{{ stats.ongoing }}</span>
+                <span class="stat-label">进行中</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'today' }" :aria-pressed="timeRange === 'today'" @click="setTimeRange('today')">
+                <span class="stat-number">{{ stats.today }}</span>
+                <span class="stat-label">今日开赛</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'week' }" :aria-pressed="timeRange === 'week'" @click="setTimeRange('week')">
+                <span class="stat-number">{{ stats.next7Days }}</span>
+                <span class="stat-label">近 7 天</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span class="stat-number">{{ favorites.length }}</span>
+                <span class="stat-label">收藏</span>
+            </button>
+        </div>
 
         <div class="filters" role="group" aria-label="按平台筛选">
             <button v-for="platform in platforms" :key="platform"
@@ -88,6 +114,27 @@
             <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
                 <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> 收藏 ({{ favorites.length }})
             </button>
+        </div>
+
+        <div class="decision-toolbar">
+            <div class="time-range-group" role="group" aria-label="按时间窗口筛选">
+                <button v-for="range in timeRanges" :key="range.value" type="button"
+                    class="filter-btn range-btn"
+                    :class="{ active: timeRange === range.value }"
+                    :aria-pressed="timeRange === range.value"
+                    @click="setTimeRange(range.value)">
+                    {{ range.label }}
+                </button>
+            </div>
+            <label class="sort-control">
+                <span>排序</span>
+                <select v-model="sortBy" class="sort-select" aria-label="排序方式">
+                    <option value="time">开始时间</option>
+                    <option value="name">名称</option>
+                    <option value="platform">平台</option>
+                    <option value="duration">时长</option>
+                </select>
+            </label>
         </div>
 
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
@@ -121,7 +168,7 @@
         </div>
 
         <div class="contest-grid" v-else>
-            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing' }">
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing', ended: contestStatus(contest).kind === 'ended' }">
                 <div class="card-header">
                     <div :class="['platform-tag', contest.platform.toLowerCase()]">
                         {{ contest.platform }}
@@ -141,10 +188,14 @@
                 <div class="contest-name">{{ contest.name }}</div>
                 <div class="contest-meta-row">
                     <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
-                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                    <span v-if="countdown(contest).text" class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
                 </div>
-                <div class="contest-duration">持续时间：{{ contest.duration }}</div>
-                <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">查看详情 <span aria-hidden="true">→</span></a>
+                <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                <div class="contest-duration">持续时间：{{ formattedDuration(contest) }}</div>
+                <div class="card-footer-actions">
+                    <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">查看详情 <span aria-hidden="true">→</span></a>
+                    <a v-if="googleCalendarUrl(contest)" :href="googleCalendarUrl(contest)" target="_blank" rel="noopener noreferrer" class="contest-link calendar-link">加入日历 <span aria-hidden="true">📅</span></a>
+                </div>
             </div>
         </div>
 
@@ -184,6 +235,15 @@
                     searchText: '',
                     onlyFavorites: false,
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    timeRange: 'all',
+                    sortBy: 'time',
+                    timeRanges: [
+                        { value: 'all', label: '全部' },
+                        { value: 'today', label: '今天' },
+                        { value: 'week', label: '7 天内' },
+                        { value: 'month', label: '30 天内' },
+                        { value: 'ongoing', label: '进行中' }
+                    ]
                 }
             },
             computed: {
@@ -205,47 +265,43 @@
                     };
                     return titles[this.themeMode] || '切换主题';
                 },
+                stats() {
+                    return CodeCalCore.getStats(this.contests, this.nowTs);
+                },
                 filteredContests() {
-                    let list = this.selectedPlatform === 'all'
-                        ? this.contests
-                        : this.contests.filter(c => c.platform === this.selectedPlatform);
-
-                    const query = this.searchText.trim().toLowerCase();
-                    if (query) {
-                        list = list.filter(c =>
-                            (c.name || '').toLowerCase().includes(query) ||
-                            (c.platform || '').toLowerCase().includes(query)
-                        );
-                    }
-
-                    if (this.onlyFavorites) {
-                        const favoriteSet = new Set(this.favorites);
-                        list = list.filter(c => favoriteSet.has(c.url));
-                    }
-
-                    return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
+                    return CodeCalCore.filterContests(this.contests, {
+                        platform: this.selectedPlatform,
+                        query: this.searchText,
+                        onlyFavorites: this.onlyFavorites,
+                        favorites: this.favorites,
+                        timeRange: this.timeRange,
+                        sortBy: this.sortBy,
+                        now: this.nowTs
+                    });
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
                         return this.contests.length === 0 ? '暂无比赛数据' : '没有符合条件的比赛';
                     }
-                    
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
+                    if (!dates.length) {
+                        return `共 ${this.filteredContests.length} 场比赛`;
+                    }
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
-                    
                     const formatDate = (d) => CodeCalTime.formatDate(d);
-                    
                     const platformText = this.selectedPlatform === 'all' ? '所有平台' : this.selectedPlatform;
-                    
+                    const range = this.timeRanges.find(r => r.value === this.timeRange);
+                    const rangeText = this.timeRange === 'all' ? '' : `${range ? range.label : ''} · `;
+                    const favoriteText = this.onlyFavorites ? ' · 仅收藏' : '';
+
                     if (earliest.getTime() === latest.getTime()) {
-                        return `${platformText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
+                        return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
                     }
-                    
-                    return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
+                    return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
                 },
                 hasActiveFilters() {
-                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites;
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.timeRange !== 'all' || this.sortBy !== 'time';
                 }
             },
             watch: {
@@ -269,6 +325,14 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'zh',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
             },
             beforeUnmount() {
                 if (this.clockTimer) clearInterval(this.clockTimer);
@@ -288,32 +352,34 @@
                     this.selectedPlatform = 'all';
                     this.searchText = '';
                     this.onlyFavorites = false;
+                    this.timeRange = 'all';
+                    this.sortBy = 'time';
                 },
-                dayDiff(targetKey, baseKey) {
-                    if (!targetKey || !baseKey) return null;
-                    const [ty, tm, td] = targetKey.split('-').map(Number);
-                    const [by, bm, bd] = baseKey.split('-').map(Number);
-                    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+                setTimeRange(range) {
+                    this.timeRange = range;
                 },
                 contestStatus(contest) {
-                    const start = CodeCalTime.parse(contest.start_time);
-                    if (!start) return { kind: 'unknown', label: '' };
-                    const now = this.nowTs;
-                    const end = start.getTime() + this.parseDuration(contest.duration);
-                    if (now >= start.getTime() && now < end) {
-                        return { kind: 'ongoing', label: '进行中' };
-                    }
-                    if (now >= end) {
-                        return { kind: 'ended', label: '已结束' };
-                    }
-                    const diff = this.dayDiff(
-                        CodeCalTime.getDateKey(start),
-                        CodeCalTime.getDateKey(new Date(now))
-                    );
-                    if (diff === null) return { kind: 'unknown', label: '' };
-                    if (diff <= 0) return { kind: 'today', label: '今天' };
-                    if (diff === 1) return { kind: 'soon', label: '明天' };
-                    return { kind: diff <= 7 ? 'soon' : 'later', label: `${diff} 天后` };
+                    const status = CodeCalCore.getStatus(contest, this.nowTs);
+                    const kindMap = {
+                        ongoing: 'ongoing',
+                        today: 'today',
+                        tomorrow: 'soon',
+                        upcoming: 'soon',
+                        ended: 'ended'
+                    };
+                    return {
+                        kind: kindMap[status.kind] || 'unknown',
+                        label: CodeCalCore.getStatusLabel(status, 'zh')
+                    };
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'zh');
+                },
+                formattedDuration(contest) {
+                    return CodeCalCore.formatDuration(contest.duration, 'zh');
+                },
+                googleCalendarUrl(contest) {
+                    return CodeCalCore.buildGoogleCalendarUrl(contest, 'zh');
                 },
                 copyContestInfo(contest) {
                     const text = `${contest.name}\n开始时间：${contest.start_time}\n平台：${contest.platform}\n比赛链接：${contest.url}\n \n \n 来源：https://chanyeesum.github.io/CodeCal/zh-CN/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
@@ -353,7 +419,15 @@
                     localStorage.setItem('theme', effectiveTheme);
                 },
                 exportCalendar() {
-                    const icsContent = this.generateICS();
+                    if (this.filteredContests.length === 0) {
+                        showToast('当前没有可导出的比赛');
+                        return;
+                    }
+                    const icsContent = CodeCalCore.buildIcs(this.filteredContests, {
+                        lang: 'zh',
+                        calendarName: '编程竞赛日历',
+                        now: new Date(this.nowTs)
+                    });
                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
@@ -363,58 +437,7 @@
                     link.click();
                     document.body.removeChild(link);
                     URL.revokeObjectURL(url);
-                    showToast('日历文件已下载');
-                },
-                generateICS() {
-                    const lines = [
-                        'BEGIN:VCALENDAR',
-                        'VERSION:2.0',
-                        'PRODID:-//CodeCal//Contest Calendar//ZH-CN',
-                        'CALSCALE:GREGORIAN',
-                        'METHOD:PUBLISH',
-                        'X-WR-CALNAME:编程竞赛日历',
-                        'X-WR-TIMEZONE:Asia/Shanghai'
-                    ];
-                    
-                    this.contests.forEach(contest => {
-                        const startDate = this.parseContestStart(contest.start_time);
-                        const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
-                        const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
-                        
-                        lines.push('BEGIN:VEVENT');
-                        lines.push(`UID:${uid}`);
-                        lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
-                        lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
-                        lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
-                        lines.push(`DESCRIPTION:${this.escapeIcsText(`平台：${contest.platform}\n比赛链接：${contest.url}`)}`);
-                        lines.push(`URL:${contest.url}`);
-                        lines.push('END:VEVENT');
-                    });
-                    
-                    lines.push('END:VCALENDAR');
-                    return lines.join('\r\n');
-                },
-                parseContestStart(timeStr) {
-                    return CodeCalTime.parse(timeStr);
-                },
-                escapeIcsText(value) {
-                    return String(value ?? '')
-                        .replace(/\\/g, '\\\\')
-                        .replace(/;/g, '\\;')
-                        .replace(/,/g, '\\,')
-                        .replace(/\r?\n/g, '\\n');
-                },
-                parseDuration(duration) {
-                    const hours = duration.match(/(\d+)小时/);
-                    const minutes = duration.match(/(\d+)分钟/);
-                    let ms = 0;
-                    if (hours) ms += parseInt(hours[1]) * 60 * 60 * 1000;
-                    if (minutes) ms += parseInt(minutes[1]) * 60 * 1000;
-                    return ms || 2 * 60 * 60 * 1000;
-                },
-                formatICSDate(date) {
-                    return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+                    showToast(`已导出 ${this.filteredContests.length} 场比赛`);
                 },
                 async fetchContests() {
                     this.loading = true;

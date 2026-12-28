@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="../calendar-modern.css">
   <link rel="stylesheet" href="../platform-tag-modern.css">
   <script src="../contest-time.js"></script>
+  <script src="../contest-favorites.js"></script>
+  <script src="../contest-core.js"></script>
 </head>
 
 <body>
@@ -41,6 +43,7 @@
         <a href="index.html" class="nav-link">列表视图</a>
         <a href="calendar-modern.html" class="nav-link active">日历视图</a>
         <a href="subscribe.html" class="nav-link">订阅日历</a>
+        <a href="intro.html" class="nav-link">关于</a>
       </nav>
 
       <div class="top-actions">
@@ -71,6 +74,22 @@
           </div>
         </div>
 
+        <!-- 收藏筛选 -->
+        <div class="favorites-filter">
+          <div class="sidebar-title">我的收藏</div>
+          <button
+            type="button"
+            class="favorite-filter-btn"
+            :class="{ active: onlyFavorites }"
+            :aria-pressed="onlyFavorites"
+            @click="onlyFavorites = !onlyFavorites"
+          >
+            <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span>
+            <span>只看收藏 ({{ favorites.length }})</span>
+          </button>
+          <div class="favorite-legend"><span aria-hidden="true">★</span> 表示已收藏的比赛</div>
+        </div>
+
         <!-- 数据概览 -->
         <div class="data-summary" v-if="dateRangeText">
           <div class="sidebar-title">数据概览</div>
@@ -94,7 +113,10 @@
                 <span class="upcoming-month">{{ formatMonth(contest.start_time) }}</span>
               </div>
               <div class="upcoming-info">
-                <div class="upcoming-name">{{ contest.name }}</div>
+                <div class="upcoming-name">
+                  <span v-if="isFavorite(contest.url)" class="favorite-star" aria-label="已收藏">★</span>
+                  {{ contest.name }}
+                </div>
                 <div class="upcoming-platform">
                   <span :class="['event-platform', contest.platform.toLowerCase()]">{{ contest.platform }}</span>
                   {{ formatTime(contest.start_time) }}
@@ -104,7 +126,7 @@
           </div>
           <div v-else class="empty-state">
             <div class="empty-state-icon">📭</div>
-            <div class="empty-state-text">近期无比赛</div>
+            <div class="empty-state-text">{{ onlyFavorites ? '暂无符合条件的收藏比赛' : '近期无比赛' }}</div>
           </div>
         </div>
       </aside>
@@ -145,10 +167,19 @@
             <div class="modal-icon">⏱️</div>
             <div>
               <div class="modal-label">持续时间</div>
-              <div class="modal-value">{{ selectedContest.duration }}</div>
+              <div class="modal-value">{{ formatDuration(selectedContest.duration) }}</div>
             </div>
           </div>
-          <a :href="selectedContest.url" target="_blank" class="modal-link">
+          <button
+            type="button"
+            class="modal-favorite-btn"
+            :class="{ active: isFavorite(selectedContest.url) }"
+            :aria-pressed="isFavorite(selectedContest.url)"
+            @click="toggleFavoriteFromModal"
+          >
+            {{ isFavorite(selectedContest.url) ? '★ 已收藏（点击取消）' : '☆ 收藏这场比赛' }}
+          </button>
+          <a :href="selectedContest.url" target="_blank" rel="noopener noreferrer" class="modal-link">
             查看比赛详情 →
           </a>
         </div>
@@ -179,6 +210,8 @@
           theme: localStorage.getItem('theme') || 'light',
           selectedPlatform: 'all',
           selectedContest: null,
+          onlyFavorites: false,
+          favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
           sidebarExpanded: window.innerWidth > 1024,
           currentYear: new Date().getFullYear(),
           platforms: [
@@ -193,8 +226,15 @@
       },
       computed: {
         filteredContests() {
-          if (this.selectedPlatform === 'all') return this.contests;
-          return this.contests.filter(c => c.platform === this.selectedPlatform);
+          let list = this.contests;
+          if (this.selectedPlatform !== 'all') {
+            list = list.filter(c => c.platform === this.selectedPlatform);
+          }
+          if (this.onlyFavorites) {
+            const favoriteSet = new Set(this.favorites);
+            list = list.filter(c => favoriteSet.has(c.url));
+          }
+          return list;
         },
         upcomingContests() {
           const now = Date.now();
@@ -207,27 +247,33 @@
         },
         dateRangeText() {
           if (this.filteredContests.length === 0) {
-            return '暂无比赛数据';
+            return this.onlyFavorites && this.contests.length > 0 ? '暂无符合条件的收藏比赛' : '暂无比赛数据';
           }
-          
           const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
+          if (!dates.length) {
+            return `共 ${this.filteredContests.length} 场比赛`;
+          }
           const earliest = new Date(Math.min(...dates));
           const latest = new Date(Math.max(...dates));
-          
           const formatDate = (d) => CodeCalTime.formatDate(d);
-          
           const platform = this.platforms.find(p => p.id === this.selectedPlatform);
           const platformText = platform ? platform.name : '全部平台';
-          
+          const favoriteText = this.onlyFavorites ? ' · 仅收藏' : '';
+
           if (earliest.getTime() === latest.getTime()) {
-            return `${platformText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
+            return `${platformText}${favoriteText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
           }
-          
-          return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
+          return `${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
         }
       },
       watch: {
         selectedPlatform() {
+          this.refreshCalendar();
+        },
+        onlyFavorites() {
+          this.refreshCalendar();
+        },
+        favorites() {
           this.refreshCalendar();
         },
         sidebarExpanded() {
@@ -264,7 +310,7 @@
             const data = await response.json();
 
             // 日历页面显示全部历史比赛（不限制）
-            this.contests = data.contests;
+            this.contests = Array.isArray(data.contests) ? data.contests : [];
           } catch (error) {
             console.error('Error fetching contests:', error);
             this.showToast('加载比赛数据失败', 'error');
@@ -307,25 +353,9 @@
         },
 
         calculateEndTime(contest) {
-          // 解析时长字符串并计算结束时间
-          const duration = contest.duration;
-          const match = duration.match(/(\d+)小时|(\d+)分钟/g);
-          let totalMinutes = 0;
-
-          if (match) {
-            match.forEach(part => {
-              if (part.includes('小时')) {
-                totalMinutes += parseInt(part) * 60;
-              } else if (part.includes('分钟')) {
-                totalMinutes += parseInt(part);
-              }
-            });
-          }
-
-          const startTime = CodeCalTime.parse(contest.start_time);
+          const startTime = CodeCalCore.parseStart(contest.start_time);
           if (!startTime) return null;
-          startTime.setMinutes(startTime.getMinutes() + totalMinutes);
-          return startTime;
+          return new Date(startTime.getTime() + CodeCalCore.parseDurationMs(contest.duration));
         },
 
         getPlatformColor(platform) {
@@ -345,10 +375,12 @@
           const safePlatform = this.escapeHtml(platform);
           const safePlatformClass = this.escapeHtml(platform.toLowerCase());
           const safeTitle = this.escapeHtml(title);
+          const star = arg.event.extendedProps.isFavorite ? '<span class="event-favorite" aria-label="已收藏">★</span>' : '';
           return {
             html: `
               <div class="contest-event" style="border-left-color: ${this.getPlatformColor(platform)}">
                 <span class="event-platform ${safePlatformClass}">${safePlatform}</span>
+                ${star}
                 <span class="event-title">${safeTitle}</span>
               </div>
             `
@@ -385,7 +417,8 @@
             extendedProps: {
               platform: contest.platform,
               duration: contest.duration,
-              url: contest.url
+              url: contest.url,
+              isFavorite: this.isFavorite(contest.url)
             },
             backgroundColor: this.getPlatformColor(contest.platform),
             borderColor: 'transparent'
@@ -418,6 +451,21 @@
 
         closeModal() {
           this.selectedContest = null;
+        },
+
+        isFavorite(url) {
+          return this.favorites.includes(url);
+        },
+
+        toggleFavoriteFromModal() {
+          if (!this.selectedContest || !window.CodeCalFavorites) return;
+          const added = window.CodeCalFavorites.toggle(this.selectedContest.url);
+          this.favorites = window.CodeCalFavorites.list();
+          this.showToast(added ? '已收藏' : '已取消收藏');
+        },
+
+        formatDuration(duration) {
+          return CodeCalCore.formatDuration(duration, 'zh');
         },
 
         formatDay(dateStr) {

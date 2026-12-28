@@ -1002,3 +1002,135 @@ body {
     padding: 20px;
   }
 }
+
+/* ============================================
+   CodeCal 2.0 收藏联动
+   ============================================ */
+
+.favorites-filter {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 2px solid var(--border-color);
+  box-shadow: 5px 5px 0px var(--border-color);
+}
+
+.favorite-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 3px 3px 0px var(--border-color);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.favorite-filter-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--border-color);
+}
+
+.favorite-filter-btn.active {
+  background: var(--accent-color);
+  border-color: #000;
+  color: #fff;
+}
+
+.favorite-legend {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+}
+
+.favorite-legend span,
+.event-favorite {
+  color: #f59e0b;
+}
+
+.event-favorite {
+  margin-right: 3px;
+  font-size: 0.8em;
+  flex-shrink: 0;
+}
+
+.modal-favorite-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 4px 4px 0px var(--border-color);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.modal-favorite-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--border-color);
+}
+
+.modal-favorite-btn.active {
+  background: #f59e0b;
+  color: #1f2937;
+  border-color: #000;
+}
+
+.favorite-filter-btn:focus-visible,
+.modal-favorite-btn:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+@media (max-width: 992px) {
+  .sidebar {
+    flex-wrap: wrap;
+  }
+
+  .platform-filters {
+    flex: 1 1 300px;
+  }
+
+  .favorites-filter {
+    flex: 1 1 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .view-switcher {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .view-switcher .nav-link {
+    flex: 1 1 auto;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-filter-btn,
+  .favorite-filter-btn:hover,
+  .modal-favorite-btn,
+  .modal-favorite-btn:hover {
+    transition: none;
+    transform: none;
+  }
+}
