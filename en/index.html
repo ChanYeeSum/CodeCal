@@ -412,7 +412,7 @@
                     return journalStore ? journalStore.list() : {};
                 },
                 journalSummary() {
-                    return journalStore ? journalStore.getSummary(journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
+                    return window.CodeCalJournal ? window.CodeCalJournal.getSummary(this.journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
                 },
                 journalTotal() {
                     return this.journalSummary.total;

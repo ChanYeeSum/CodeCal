@@ -227,9 +227,9 @@
                     <span v-else-if="availabilityOf(contest) === 'unavailable'" class="availability-tag unavailable">✗ 不在可用时间</span>
                 </div>
                 <div v-if="journalNote(contest.url)" class="journal-note-display">{{ journalNote(contest.url) }}</div>
-                <details v-if="journalEditing === contest.url" class="journal-edit" open>
+                <details v-if="journalEditing === contest.url" class="journal-edit" :open="journalEditing === contest.url">
                     <summary class="journal-summary">备注</summary>
-                    <textarea class="journal-note-input" v-model="journalDraft(contest.url).note" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
+                    <textarea class="journal-note-input" :value="journalNoteValue(contest.url)" @input="setJournalNoteValue(contest.url, $event.target.value)" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
                     <div class="journal-actions">
                         <button class="action-btn" type="button" @click="saveJournalNote(contest)">保存</button>
                         <button class="action-btn" type="button" @click="journalEditing = null">取消</button>
@@ -412,7 +412,7 @@
                     return journalStore ? journalStore.list() : {};
                 },
                 journalSummary() {
-                    return journalStore ? journalStore.getSummary(journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
+                    return window.CodeCalJournal ? window.CodeCalJournal.getSummary(this.journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
                 },
                 journalTotal() {
                     return this.journalSummary.total;
@@ -423,7 +423,7 @@
                 journalFilterTitle() {
                     const titles = { all: '全部记录', planned: '计划参加', attended: '已参加', skipped: '已跳过' };
                     return titles[this.journalFilter] || '全部记录';
-                }
+                },
                 availabilityConfigured() {
                     return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
                 },
