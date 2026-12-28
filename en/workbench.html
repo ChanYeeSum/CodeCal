@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workbench · Contest Calendar</title>
+  <script src="../main.js" defer></script>
+  <script src="../contest-time.js"></script>
+  <script src="../contest-favorites.js"></script>
+  <script src="../contest-core.js"></script>
+  <script src="../contest-planner.js"></script>
+  <script src="../workbench-core.js"></script>
+  <script src="../ai-assistant.js"></script>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <link rel="stylesheet" href="../calendar.css">
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="../platform-tag.css">
+  <link rel="stylesheet" href="../ai-assistant.css">
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="header home-header">
+            <div class="header-title">
+                <h1>Workbench <span class="version-badge">2.0</span></h1>
+                <p class="header-subtitle">Today focus · week timeline · account analysis (all computed locally, nothing is uploaded)</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI contest assistant">✨ AI Assistant</button>
+                <button class="action-btn" @click="exportWeek" :disabled="weekContests.length === 0">Export week .ics</button>
+                <button class="action-btn" onclick="location.href='../zh-CN/workbench.html'" title="中文">中</button>
+                <div class="theme-dropdown">
+                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle" :aria-label="getThemeTitle" :aria-expanded="showThemeMenu">
+                        {{ getThemeIcon }}
+                    </button>
+                    <div class="theme-menu" v-if="showThemeMenu">
+                        <div class="theme-option" :class="{ active: themeMode === 'system' }" @click="setThemeMode('system')">
+                            <span class="theme-option-icon">S</span> System
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'light' }" @click="setThemeMode('light')">
+                            <span class="theme-option-icon">L</span> Light
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'dark' }" @click="setThemeMode('dark')">
+                            <span class="theme-option-icon">D</span> Dark
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'auto' }" @click="setThemeMode('auto')">
+                            <span class="theme-option-icon">A</span> Auto
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="view-switcher home-nav" aria-label="Pages">
+            <a href="index.html" class="nav-link">List</a>
+            <a href="workbench.html" class="nav-link active">Workbench</a>
+            <a href="calendar-modern.html" class="nav-link">Calendar</a>
+            <a href="subscribe.html" class="nav-link">Subscribe</a>
+            <a href="intro.html" class="nav-link">About</a>
+        </nav>
+
+        <div class="status-banner error" v-if="loadError" role="alert">
+            <span>Failed to load contest data. Check your connection and try again.</span>
+            <button class="action-btn" @click="fetchContests">Retry</button>
+        </div>
+
+        <!-- Today focus -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">Today Focus</h2>
+            <div class="conflict-strip" v-if="focus.conflictUrls.length">
+                <span class="conflict-badge">⚠ Conflict</span>
+                <span>{{ focus.conflictUrls.length }} favorited contests overlap in time — see the list page for details</span>
+            </div>
+            <div class="focus-cards" v-if="focus.ongoing.length || focus.today.length">
+                <div class="contest-card ongoing" v-for="contest in focus.ongoing" :key="contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status ongoing">Ongoing</span>
+                        <span class="contest-countdown ongoing">{{ countdown(contest).text }}</span>
+                    </div>
+                    <div class="contest-time">Start: {{ contest.start_time }}</div>
+                </div>
+                <div class="contest-card" v-for="contest in focus.today" :key="'t-' + contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status today">Today</span>
+                        <span class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
+                    </div>
+                    <div class="contest-time">Start: {{ contest.start_time }}</div>
+                </div>
+            </div>
+            <div class="empty-state home-empty" v-else role="status">
+                <div class="empty-icon" aria-hidden="true">📭</div>
+                <div class="empty-text">No contests today</div>
+            </div>
+        </section>
+
+        <!-- Week timeline -->
+        <section class="wb-section">
+            <div class="wb-section-head">
+                <h2 class="wb-section-title">Week Timeline</h2>
+                <label class="avail-filter">
+                    <input type="checkbox" v-model="onlyAvailable" v-show="availabilityConfigured">
+                    <span>Only fitting your availability</span>
+                </label>
+            </div>
+            <div class="timeline" v-if="timeline.totalBlocks">
+                <div class="timeline-day" v-for="day in timeline.days" :key="day.key">
+                    <div class="timeline-day-label">{{ dayLabel(day.key) }}</div>
+                    <div class="timeline-track">
+                        <div v-for="block in day.blocks" :key="block.url"
+                             class="timeline-block"
+                             :class="{ favorite: block.favorite, hidden: onlyAvailable && block.fit === 'unavailable' }"
+                             :data-platform="block.platform.toLowerCase()"
+                             :style="{ top: blockTop(block.startMs) + '%', height: blockHeight(block) + '%' }"
+                             :title="block.name + ' · ' + block.platform">
+                            <span class="timeline-block-name">{{ block.name }}</span>
+                            <span class="timeline-conflict-dot" v-if="hasConflict(block.url)" title="Time conflict with a favorited contest">⚠</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="empty-state home-empty" v-else role="status">
+                <div class="empty-icon" aria-hidden="true">📅</div>
+                <div class="empty-text">No contests this week</div>
+            </div>
+        </section>
+
+        <!-- Account analysis -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">Account Analysis <span class="wb-local-tag">local only</span></h2>
+
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>Favorites by platform</h3>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in profile.platformDist" :key="row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                        <p class="bar-empty" v-if="!profile.platformDist.length">No favorited contests yet</p>
+                    </div>
+                </div>
+                <div class="analysis-card">
+                    <h3>Participation rhythm (upcoming by weekday)</h3>
+                    <div class="weekday-row">
+                        <div class="weekday-cell" v-for="day in weekdayMeta" :key="day.key">
+                            <span class="weekday-label">{{ day.label }}</span>
+                            <span class="weekday-count">{{ profile.weekdayLoad[day.key] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note">Favorites vs availability: {{ profile.availabilityFit.available }} fit / {{ profile.availabilityFit.unavailable }} outside<span v-if="!availabilityConfigured"> (set availability on the list page)</span></p>
+                </div>
+                <div class="analysis-card">
+                    <h3>Conflict load</h3>
+                    <p class="analysis-big">{{ profile.conflictCount }} <small>conflicting pairs</small></p>
+                    <p class="analysis-note" v-if="profile.overlapMinutes">≈ {{ Math.round(profile.overlapMinutes / 60 * 10) / 10 }} h overlap total</p>
+                    <p class="analysis-note" v-else>No time overlaps among favorites</p>
+                </div>
+            </div>
+
+            <div class="history-import">
+                <h3>Import contest history (optional)</h3>
+                <p class="analysis-note">Paste a JSON array with entries like <code>{"platform": "Codeforces", "start_time": "2026-01-05 20:00:00", "duration": "2小时0分钟"}</code>. Kept in this browser only, used to study your habits.</p>
+                <textarea v-model="historyDraft" class="history-textarea" rows="4" placeholder='[{"platform":"Codeforces","start_time":"2026-01-05 20:00:00","duration":"2小时0分钟"}]'></textarea>
+                <div class="history-actions">
+                    <button class="action-btn" type="button" @click="saveHistory">Analyze history</button>
+                    <button class="action-btn" type="button" @click="clearHistory">Clear</button>
+                </div>
+                <div class="history-result" v-if="historyAnalysis">
+                    <p>{{ historyAnalysis.total }} contests · average {{ formattedAvgDuration }}</p>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in historyAnalysis.platformDist" :key="'h-' + row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill history" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note" v-if="historyAnalysis.hourPeak">Busiest start hour: around {{ historyAnalysis.hourPeak.hour }}:00 Beijing time ({{ historyAnalysis.hourPeak.count }} contests)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick actions -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">Quick Actions</h2>
+            <div class="quick-actions">
+                <label class="remind-control">
+                    <span>Reminder</span>
+                    <select v-model="exportReminder" class="sort-select" aria-label="Export reminder">
+                        <option :value="null">None</option>
+                        <option :value="0">At start</option>
+                        <option :value="10">10 min before</option>
+                        <option :value="60">1 hour before</option>
+                        <option :value="1440">1 day before</option>
+                    </select>
+                </label>
+                <button class="action-btn" @click="openAIPlan" type="button">Ask AI to plan this week</button>
+            </div>
+        </section>
+
+        <div class="update-time">Last updated: {{ updateTime }}</div>
+
+        <div id="toast-container" aria-live="polite"></div>
+
+        <footer class="footer">
+            <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    contests: [],
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    updateTime: '',
+                    loadError: false,
+                    loading: true,
+                    nowTs: Date.now(),
+                    clockTimer: null,
+                    theme: localStorage.getItem('theme') || 'light',
+                    themeMode: localStorage.getItem('themeMode') || 'system',
+                    showThemeMenu: false,
+                    currentYear: new Date().getFullYear(),
+                    onlyAvailable: false,
+                    exportReminder: null,
+                    availability: window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage).load() : null,
+                    historyDraft: '',
+                    historyEntries: [],
+                    weekdayMeta: [
+                        { key: '1', label: 'Mon' }, { key: '2', label: 'Tue' }, { key: '3', label: 'Wed' },
+                        { key: '4', label: 'Thu' }, { key: '5', label: 'Fri' }, { key: '6', label: 'Sat' }, { key: '0', label: 'Sun' }
+                    ]
+                }
+            },
+            computed: {
+                focus() {
+                    return window.CodeCalWorkbench.getTodayFocus(this.contests, this.favorites, this.nowTs);
+                },
+                timeline() {
+                    return window.CodeCalWorkbench.buildWeekTimeline(this.contests, this.favorites, this.nowTs, this.availability);
+                },
+                profile() {
+                    return window.CodeCalWorkbench.analyzeProfile(this.contests, this.favorites, this.availability, this.nowTs);
+                },
+                availabilityConfigured() {
+                    return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                weekContests() {
+                    return CodeCalCore.filterByDateRange(this.contests, { preset: 'week', now: this.nowTs });
+                },
+                historyAnalysis() {
+                    if (!this.historyEntries.length) return null;
+                    return window.CodeCalWorkbench.analyzeHistory(this.historyEntries);
+                },
+                formattedAvgDuration() {
+                    if (!this.historyAnalysis) return '';
+                    return CodeCalCore.formatDuration(this.historyAnalysis.avgDurationMs, 'en');
+                }
+            },
+            watch: {
+                themeMode: {
+                    handler() {
+                        localStorage.setItem('themeMode', this.themeMode);
+                        this.applyTheme();
+                    }
+                }
+            },
+            created() {
+                this.applyTheme();
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (this.themeMode === 'system') this.applyTheme();
+                });
+                try {
+                    this.historyDraft = localStorage.getItem('codecal_history_v1') || '';
+                    this.historyEntries = window.CodeCalWorkbench.normalizeHistory(this.historyDraft ? JSON.parse(this.historyDraft) : null);
+                    if (this.historyEntries.length) this.historyDraft = JSON.stringify(this.historyEntries.map(function (e) {
+                        return { platform: e.platform, start_time: e.start_time.toISOString ? e.start_time.toISOString() : e.start_time, duration: CodeCalCore.formatDuration(e.durationMs, 'en') };
+                    }));
+                } catch (e) {
+                    this._history = [];
+                }
+            },
+            mounted() {
+                this.fetchContests();
+                this.clockTimer = setInterval(() => { this.nowTs = Date.now(); }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'en',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
+            },
+            beforeUnmount() {
+                if (this.clockTimer) clearInterval(this.clockTimer);
+            },
+            methods: {
+                dayLabel(key) {
+                    var meta = this.weekdayMeta.find(function (d) { return d.key === String(new Date(key + 'T00:00:00+08:00').getUTCDay()); });
+                    return key.slice(5) + ' ' + (meta ? meta.label : '');
+                },
+                blockTop(startMs) {
+                    var parts = CodeCalCore.getParts(startMs);
+                    if (!parts) return 0;
+                    return ((parts.hour * 60 + parts.minute) / (24 * 60)) * 100;
+                },
+                blockHeight(block) {
+                    var hours = (block.endMs - block.startMs) / (60 * 60 * 1000);
+                    return Math.max(4, (hours / 24) * 100);
+                },
+                barWidth(count) {
+                    var max = 1;
+                    this.profile.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    if (this.historyAnalysis) {
+                        this.historyAnalysis.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    }
+                    return Math.max(6, (count / max) * 100) + '%';
+                },
+                hasConflict(url) {
+                    return this.focus.conflictUrls.indexOf(url) !== -1 ||
+                        this.timeline.conflicts.some(function (p) { return p.a === url || p.b === url; });
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'en');
+                },
+                isFavorite(url) {
+                    return this.favorites.indexOf(url) !== -1;
+                },
+                toggleFavorite(contest) {
+                    var added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? 'Added to favorites' : 'Removed from favorites');
+                },
+                saveHistory() {
+                    try {
+                        var parsed = JSON.parse(this.historyDraft);
+                        this.historyEntries = window.CodeCalWorkbench.normalizeHistory(parsed);
+                        if (!this.historyEntries.length) {
+                            showToast('No valid records to import');
+                            return;
+                        }
+                        localStorage.setItem('codecal_history_v1', JSON.stringify(this.historyEntries));
+                        showToast('Analyzed ' + this.historyEntries.length + ' history records');
+                    } catch (e) {
+                        showToast('Invalid JSON, please check');
+                    }
+                },
+                clearHistory() {
+                    this.historyEntries = [];
+                    this.historyDraft = '';
+                    localStorage.removeItem('codecal_history_v1');
+                    showToast('History cleared');
+                },
+                exportWeek() {
+                    var list = this.weekContests;
+                    if (!list.length) {
+                        showToast('No contests to export this week');
+                        return;
+                    }
+                    var ics = CodeCalCore.buildIcs(list, {
+                        lang: 'en',
+                        calendarName: 'CodeCal This Week',
+                        reminderMinutes: this.exportReminder === null ? null : Number(this.exportReminder),
+                        now: new Date(this.nowTs)
+                    });
+                    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'codecal-week.ics';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('Exported ' + list.length + ' contests');
+                },
+                openAIPlan() {
+                    if (!window.CodeCalAI) return;
+                    window.CodeCalAI.open();
+                    setTimeout(function () {
+                        var input = document.querySelector('#ai-input');
+                        if (input) input.value = 'Recommend this week plan based on my favorites and availability';
+                    }, 50);
+                },
+                setThemeMode(mode) {
+                    this.themeMode = mode;
+                    this.showThemeMenu = false;
+                },
+                applyTheme() {
+                    var effective = this.theme;
+                    if (this.themeMode === 'system') {
+                        effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    } else if (this.themeMode === 'auto') {
+                        var hour = new Date().getHours();
+                        effective = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+                    } else {
+                        effective = this.themeMode;
+                    }
+                    this.theme = effective;
+                    document.documentElement.setAttribute('data-theme', effective);
+                    localStorage.setItem('theme', effective);
+                },
+                async fetchContests() {
+                    this.loading = true;
+                    try {
+                        var response = await fetch('../contests.json');
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        var data = await response.json();
+                        var list = Array.isArray(data.contests) ? data.contests : [];
+                        var todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = list.filter(function (c) { return CodeCalTime.getDateKey(c.start_time) >= todayKey; });
+                        this.updateTime = data.last_updated || new Date().toLocaleString('en-US');
+                        this.loadError = false;
+                    } catch (error) {
+                        console.error('Error fetching contests:', error);
+                        this.loadError = true;
+                        this.updateTime = '—';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+
+</html>

@@ -55,3 +55,6 @@ jobs:
 
       - name: Run calendar insights tests
         run: node tests/test_calendar_insights.js
+
+      - name: Run workbench core tests
+        run: node tests/test_workbench_core.js

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作台 · 编程竞赛日历</title>
+  <script src="../main.js" defer></script>
+  <script src="../contest-time.js"></script>
+  <script src="../contest-favorites.js"></script>
+  <script src="../contest-core.js"></script>
+  <script src="../contest-planner.js"></script>
+  <script src="../workbench-core.js"></script>
+  <script src="../ai-assistant.js"></script>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <link rel="stylesheet" href="../calendar.css">
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="../platform-tag.css">
+  <link rel="stylesheet" href="../ai-assistant.css">
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="header home-header">
+            <div class="header-title">
+                <h1>工作台 <span class="version-badge">2.0</span></h1>
+                <p class="header-subtitle">今日聚焦 · 本周时间线 · 账户分析（全部本地计算，不上传任何数据）</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI 备赛助手">✨ AI 助手</button>
+                <button class="action-btn" @click="exportWeek" :disabled="weekContests.length === 0">导出本周 .ics</button>
+                <button class="action-btn" onclick="location.href='../en/workbench.html'" title="English">EN</button>
+                <div class="theme-dropdown">
+                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle" :aria-label="getThemeTitle" :aria-expanded="showThemeMenu">
+                        {{ getThemeIcon }}
+                    </button>
+                    <div class="theme-menu" v-if="showThemeMenu">
+                        <div class="theme-option" :class="{ active: themeMode === 'system' }" @click="setThemeMode('system')">
+                            <span class="theme-option-icon">系</span> 系统设置
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'light' }" @click="setThemeMode('light')">
+                            <span class="theme-option-icon">明</span> 浅色模式
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'dark' }" @click="setThemeMode('dark')">
+                            <span class="theme-option-icon">暗</span> 深色模式
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'auto' }" @click="setThemeMode('auto')">
+                            <span class="theme-option-icon">自</span> 自动切换
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="view-switcher home-nav" aria-label="页面视图">
+            <a href="index.html" class="nav-link">列表视图</a>
+            <a href="workbench.html" class="nav-link active">工作台</a>
+            <a href="calendar-modern.html" class="nav-link">日历视图</a>
+            <a href="subscribe.html" class="nav-link">订阅日历</a>
+            <a href="intro.html" class="nav-link">关于</a>
+        </nav>
+
+        <div class="status-banner error" v-if="loadError" role="alert">
+            <span>加载比赛数据失败，请检查网络后重试</span>
+            <button class="action-btn" @click="fetchContests">重试</button>
+        </div>
+
+        <!-- 今日聚焦 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">今日聚焦</h2>
+            <div class="conflict-strip" v-if="focus.conflictUrls.length">
+                <span class="conflict-badge">⚠ 冲突</span>
+                <span>{{ focus.conflictUrls.length }} 场收藏比赛之间存在时间重叠，去列表页可查看详情</span>
+            </div>
+            <div class="focus-cards" v-if="focus.ongoing.length || focus.today.length">
+                <div class="contest-card ongoing" v-for="contest in focus.ongoing" :key="contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status ongoing">进行中</span>
+                        <span class="contest-countdown ongoing">{{ countdown(contest).text }}</span>
+                    </div>
+                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                </div>
+                <div class="contest-card" v-for="contest in focus.today" :key="'t-' + contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status today">今天</span>
+                        <span class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
+                    </div>
+                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                </div>
+            </div>
+            <div class="empty-state home-empty" v-else role="status">
+                <div class="empty-icon" aria-hidden="true">📭</div>
+                <div class="empty-text">今天没有比赛</div>
+            </div>
+        </section>
+
+        <!-- 本周时间线 -->
+        <section class="wb-section">
+            <div class="wb-section-head">
+                <h2 class="wb-section-title">本周时间线</h2>
+                <label class="avail-filter">
+                    <input type="checkbox" v-model="onlyAvailable" v-show="availabilityConfigured">
+                    <span>只看符合可用时间</span>
+                </label>
+            </div>
+            <div class="timeline" v-if="timeline.totalBlocks">
+                <div class="timeline-day" v-for="day in timeline.days" :key="day.key">
+                    <div class="timeline-day-label">{{ dayLabel(day.key) }}</div>
+                    <div class="timeline-track">
+                        <div v-for="block in day.blocks" :key="block.url"
+                             class="timeline-block"
+                             :class="{ favorite: block.favorite, hidden: onlyAvailable && block.fit === 'unavailable' }"
+                             :data-platform="block.platform.toLowerCase()"
+                             :style="{ top: blockTop(block.startMs) + '%', height: blockHeight(block) + '%' }"
+                             :title="block.name + ' · ' + block.platform">
+                            <span class="timeline-block-name">{{ block.name }}</span>
+                            <span class="timeline-conflict-dot" v-if="hasConflict(block.url)" title="与收藏比赛时间冲突">⚠</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="empty-state home-empty" v-else role="status">
+                <div class="empty-icon" aria-hidden="true">📅</div>
+                <div class="empty-text">本周没有比赛</div>
+            </div>
+        </section>
+
+        <!-- 账户分析 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">账户分析 <span class="wb-local-tag">仅本地</span></h2>
+
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>收藏平台分布</h3>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in profile.platformDist" :key="row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                        <p class="bar-empty" v-if="!profile.platformDist.length">还没有收藏的比赛</p>
+                    </div>
+                </div>
+                <div class="analysis-card">
+                    <h3>参赛节奏（未来赛程按星期）</h3>
+                    <div class="weekday-row">
+                        <div class="weekday-cell" v-for="day in weekdayMeta" :key="day.key">
+                            <span class="weekday-label">{{ day.label }}</span>
+                            <span class="weekday-count">{{ profile.weekdayLoad[day.key] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note">收藏比赛与可用时间匹配：{{ profile.availabilityFit.available }} 场符合 / {{ profile.availabilityFit.unavailable }} 场不符<span v-if="!availabilityConfigured">（未配置可用时间，去列表页设置）</span></p>
+                </div>
+                <div class="analysis-card">
+                    <h3>冲突负载</h3>
+                    <p class="analysis-big">{{ profile.conflictCount }} <small>对冲突</small></p>
+                    <p class="analysis-note" v-if="profile.overlapMinutes">重叠合计约 {{ Math.round(profile.overlapMinutes / 60 * 10) / 10 }} 小时</p>
+                    <p class="analysis-note" v-else>收藏比赛暂无时间重叠</p>
+                </div>
+            </div>
+
+            <div class="history-import">
+                <h3>导入参赛历史（可选）</h3>
+                <p class="analysis-note">粘贴 JSON 数组，元素形如 <code>{"platform": "Codeforces", "start_time": "2026-01-05 20:00:00", "duration": "2小时0分钟"}</code>。数据仅保存在本机浏览器，用于分析你的参赛习惯。</p>
+                <textarea v-model="historyDraft" class="history-textarea" rows="4" placeholder='[{"platform":"Codeforces","start_time":"2026-01-05 20:00:00","duration":"2小时0分钟"}]'></textarea>
+                <div class="history-actions">
+                    <button class="action-btn" type="button" @click="saveHistory">分析历史</button>
+                    <button class="action-btn" type="button" @click="clearHistory">清空</button>
+                </div>
+                <div class="history-result" v-if="historyAnalysis">
+                    <p>共 {{ historyAnalysis.total }} 场 · 平均时长 {{ formattedAvgDuration }}</p>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in historyAnalysis.platformDist" :key="'h-' + row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill history" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note" v-if="historyAnalysis.hourPeak">最常开赛时段：北京时间 {{ historyAnalysis.hourPeak.hour }}:00 前后（{{ historyAnalysis.hourPeak.count }} 场）</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 快捷操作 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">快捷操作</h2>
+            <div class="quick-actions">
+                <label class="remind-control">
+                    <span>提醒</span>
+                    <select v-model="exportReminder" class="sort-select" aria-label="导出提醒">
+                        <option :value="null">不提醒</option>
+                        <option :value="0">开赛时</option>
+                        <option :value="10">提前 10 分钟</option>
+                        <option :value="60">提前 1 小时</option>
+                        <option :value="1440">提前 1 天</option>
+                    </select>
+                </label>
+                <button class="action-btn" @click="openAIPlan" type="button">让 AI 规划本周参赛安排</button>
+            </div>
+        </section>
+
+        <div class="update-time">最后更新时间：{{ updateTime }}</div>
+
+        <div id="toast-container" aria-live="polite"></div>
+
+        <footer class="footer">
+            <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    contests: [],
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    updateTime: '',
+                    loadError: false,
+                    loading: true,
+                    nowTs: Date.now(),
+                    clockTimer: null,
+                    theme: localStorage.getItem('theme') || 'light',
+                    themeMode: localStorage.getItem('themeMode') || 'system',
+                    showThemeMenu: false,
+                    currentYear: new Date().getFullYear(),
+                    onlyAvailable: false,
+                    exportReminder: null,
+                    availability: window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage).load() : null,
+                    historyDraft: '',
+                    historyEntries: [],
+                    weekdayMeta: [
+                        { key: '1', label: '一' }, { key: '2', label: '二' }, { key: '3', label: '三' },
+                        { key: '4', label: '四' }, { key: '5', label: '五' }, { key: '6', label: '六' }, { key: '0', label: '日' }
+                    ]
+                }
+            },
+            computed: {
+                focus() {
+                    return window.CodeCalWorkbench.getTodayFocus(this.contests, this.favorites, this.nowTs);
+                },
+                timeline() {
+                    return window.CodeCalWorkbench.buildWeekTimeline(this.contests, this.favorites, this.nowTs, this.availability);
+                },
+                profile() {
+                    return window.CodeCalWorkbench.analyzeProfile(this.contests, this.favorites, this.availability, this.nowTs);
+                },
+                availabilityConfigured() {
+                    return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                weekContests() {
+                    return CodeCalCore.filterByDateRange(this.contests, { preset: 'week', now: this.nowTs });
+                },
+                historyAnalysis() {
+                    if (!this.historyEntries.length) return null;
+                    return window.CodeCalWorkbench.analyzeHistory(this.historyEntries);
+                },
+                formattedAvgDuration() {
+                    if (!this.historyAnalysis) return '';
+                    return CodeCalCore.formatDuration(this.historyAnalysis.avgDurationMs, 'zh');
+                }
+            },
+            watch: {
+                themeMode: {
+                    handler() {
+                        localStorage.setItem('themeMode', this.themeMode);
+                        this.applyTheme();
+                    }
+                }
+            },
+            created() {
+                this.applyTheme();
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (this.themeMode === 'system') this.applyTheme();
+                });
+                try {
+                    this.historyDraft = localStorage.getItem('codecal_history_v1') || '';
+                    this.historyEntries = window.CodeCalWorkbench.normalizeHistory(this.historyDraft ? JSON.parse(this.historyDraft) : null);
+                    if (this.historyEntries.length) this.historyDraft = JSON.stringify(this.historyEntries.map(function (e) {
+                        return { platform: e.platform, start_time: e.start_time.toISOString ? e.start_time.toISOString() : e.start_time, duration: CodeCalCore.formatDuration(e.durationMs, 'zh') };
+                    }));
+                } catch (e) {
+                    this._history = [];
+                }
+            },
+            mounted() {
+                this.fetchContests();
+                this.clockTimer = setInterval(() => { this.nowTs = Date.now(); }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'zh',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
+            },
+            beforeUnmount() {
+                if (this.clockTimer) clearInterval(this.clockTimer);
+            },
+            methods: {
+                dayLabel(key) {
+                    var meta = this.weekdayMeta.find(function (d) { return d.key === String(new Date(key + 'T00:00:00+08:00').getUTCDay()); });
+                    return key.slice(5) + ' ' + (meta ? meta.label : '');
+                },
+                blockTop(startMs) {
+                    var parts = CodeCalCore.getParts(startMs);
+                    if (!parts) return 0;
+                    return ((parts.hour * 60 + parts.minute) / (24 * 60)) * 100;
+                },
+                blockHeight(block) {
+                    var hours = (block.endMs - block.startMs) / (60 * 60 * 1000);
+                    return Math.max(4, (hours / 24) * 100);
+                },
+                barWidth(count) {
+                    var max = 1;
+                    this.profile.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    if (this.historyAnalysis) {
+                        this.historyAnalysis.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    }
+                    return Math.max(6, (count / max) * 100) + '%';
+                },
+                hasConflict(url) {
+                    return this.focus.conflictUrls.indexOf(url) !== -1 ||
+                        this.timeline.conflicts.some(function (p) { return p.a === url || p.b === url; });
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'zh');
+                },
+                isFavorite(url) {
+                    return this.favorites.indexOf(url) !== -1;
+                },
+                toggleFavorite(contest) {
+                    var added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? '已收藏' : '已取消收藏');
+                },
+                saveHistory() {
+                    try {
+                        var parsed = JSON.parse(this.historyDraft);
+                        this.historyEntries = window.CodeCalWorkbench.normalizeHistory(parsed);
+                        if (!this.historyEntries.length) {
+                            showToast('没有可导入的有效记录');
+                            return;
+                        }
+                        localStorage.setItem('codecal_history_v1', JSON.stringify(this.historyEntries));
+                        showToast('已分析 ' + this.historyEntries.length + ' 条历史记录');
+                    } catch (e) {
+                        showToast('JSON 格式有误，请检查');
+                    }
+                },
+                clearHistory() {
+                    this.historyEntries = [];
+                    this.historyDraft = '';
+                    localStorage.removeItem('codecal_history_v1');
+                    showToast('已清空历史');
+                },
+                exportWeek() {
+                    var list = this.weekContests;
+                    if (!list.length) {
+                        showToast('本周没有可导出的比赛');
+                        return;
+                    }
+                    var ics = CodeCalCore.buildIcs(list, {
+                        lang: 'zh',
+                        calendarName: 'CodeCal 本周赛程',
+                        reminderMinutes: this.exportReminder === null ? null : Number(this.exportReminder),
+                        now: new Date(this.nowTs)
+                    });
+                    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'codecal-week.ics';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('已导出 ' + list.length + ' 场比赛');
+                },
+                openAIPlan() {
+                    if (!window.CodeCalAI) return;
+                    window.CodeCalAI.open();
+                    setTimeout(function () {
+                        var input = document.querySelector('#ai-input');
+                        if (input) input.value = '根据我的收藏和可用时间，推荐本周参赛安排';
+                    }, 50);
+                },
+                setThemeMode(mode) {
+                    this.themeMode = mode;
+                    this.showThemeMenu = false;
+                },
+                applyTheme() {
+                    var effective = this.theme;
+                    if (this.themeMode === 'system') {
+                        effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    } else if (this.themeMode === 'auto') {
+                        var hour = new Date().getHours();
+                        effective = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+                    } else {
+                        effective = this.themeMode;
+                    }
+                    this.theme = effective;
+                    document.documentElement.setAttribute('data-theme', effective);
+                    localStorage.setItem('theme', effective);
+                },
+                async fetchContests() {
+                    this.loading = true;
+                    try {
+                        var response = await fetch('../contests.json');
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        var data = await response.json();
+                        var list = Array.isArray(data.contests) ? data.contests : [];
+                        var todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = list.filter(function (c) { return CodeCalTime.getDateKey(c.start_time) >= todayKey; });
+                        this.updateTime = data.last_updated || new Date().toLocaleString('zh-CN');
+                        this.loadError = false;
+                    } catch (error) {
+                        console.error('Error fetching contests:', error);
+                        this.loadError = true;
+                        this.updateTime = '—';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+
+</html>
