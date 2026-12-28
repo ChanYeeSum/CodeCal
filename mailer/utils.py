@@ -8,8 +8,22 @@ SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
 
 
 def load_contests(path: str) -> Dict:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    """加载比赛数据，文件缺失或格式错误时返回空结构，不抛异常。"""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return {"contests": []}
+        return data
+    except FileNotFoundError:
+        print(f"Warning: contests file not found: {path}")
+        return {"contests": []}
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        print(f"Warning: failed to parse contests file {path}: {e}")
+        return {"contests": []}
+    except Exception as e:
+        print(f"Warning: unexpected error loading contests {path}: {e}")
+        return {"contests": []}
 
 
 def _now_shanghai() -> datetime:
@@ -19,19 +33,23 @@ def _now_shanghai() -> datetime:
 
 def filter_upcoming(contests: List[Dict], within_days: int = 3) -> List[Dict]:
     """Return contests within the next `within_days` days from now."""
-    now = _now_shanghai()
-    end = now + timedelta(days=within_days)
-    out = []
-    for c in contests:
-        try:
-            st = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
-            st = SHANGHAI_TZ.localize(st)
-        except Exception:
-            continue
-        if now <= st <= end:
-            out.append({**c, "start_dt": st})
-    out.sort(key=lambda x: x["start_dt"])
-    return out
+    try:
+        now = _now_shanghai()
+        end = now + timedelta(days=within_days)
+        out = []
+        for c in contests or []:
+            try:
+                st = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
+                st = SHANGHAI_TZ.localize(st)
+            except Exception:
+                continue
+            if now <= st <= end:
+                out.append({**c, "start_dt": st})
+        out.sort(key=lambda x: x["start_dt"])
+        return out
+    except Exception as e:
+        print(f"Warning: filter_upcoming failed: {e}")
+        return []
 
 
 def parse_duration(duration: str) -> timedelta:
@@ -52,31 +70,35 @@ def parse_duration(duration: str) -> timedelta:
 
 def filter_next_24h(contests: List[Dict]) -> List[Dict]:
     """筛选未来24小时内的且结束时间在当前时间之后的比赛"""
-    now = _now_shanghai()
-    end_window = now + timedelta(hours=24)
-    out = []
-    
-    for c in contests:
-        try:
-            start_time = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
-            start_time = SHANGHAI_TZ.localize(start_time)
-            duration = parse_duration(c["duration"])
-            end_time = start_time + duration
-            
-            # 比赛开始时间在 24 小时窗口内，且结束时间在当前时间之后
-            if start_time <= end_window and end_time > now:
-                out.append({
-                    **c,
-                    "start_dt": start_time,
-                    "end_dt": end_time
-                })
-        except Exception as e:
-            print(f"Warning: 无法解析比赛时间: {c.get('name')} - {str(e)}")
-            continue
-    
-    # 按开始时间排序
-    out.sort(key=lambda x: x["start_dt"])
-    return out
+    try:
+        now = _now_shanghai()
+        end_window = now + timedelta(hours=24)
+        out = []
+        
+        for c in contests or []:
+            try:
+                start_time = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
+                start_time = SHANGHAI_TZ.localize(start_time)
+                duration = parse_duration(c["duration"])
+                end_time = start_time + duration
+                
+                # 比赛开始时间在 24 小时窗口内，且结束时间在当前时间之后
+                if start_time <= end_window and end_time > now:
+                    out.append({
+                        **c,
+                        "start_dt": start_time,
+                        "end_dt": end_time
+                    })
+            except Exception as e:
+                print(f"Warning: 无法解析比赛时间: {c.get('name')} - {str(e)}")
+                continue
+        
+        # 按开始时间排序
+        out.sort(key=lambda x: x["start_dt"])
+        return out
+    except Exception as e:
+        print(f"Warning: filter_next_24h failed: {e}")
+        return []
 
 
 def format_contest(c: Dict) -> str:

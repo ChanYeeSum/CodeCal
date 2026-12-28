@@ -38,20 +38,24 @@ def generate_ics(contests: List[Dict]) -> str:
         'X-WR-TIMEZONE:Asia/Shanghai'
     ]
 
-    for c in contests:
-        start_dt = c["start_dt"]
-        end_dt = c["end_dt"]
-        uid = re.sub(r'[^a-zA-Z0-9]', '_', c.get("url", "")) + "@codecal"
+    for c in contests or []:
+        try:
+            start_dt = c["start_dt"]
+            end_dt = c["end_dt"]
+            uid = re.sub(r'[^a-zA-Z0-9]', '_', c.get("url", "")) + "@codecal"
 
-        lines.append('BEGIN:VEVENT')
-        lines.append(f'UID:{uid}')
-        lines.append(f'DTSTAMP:{start_dt.strftime("%Y%m%dT%H%M%S")}')
-        lines.append(f'DTSTART:{start_dt.strftime("%Y%m%dT%H%M%S")}')
-        lines.append(f'DTEND:{end_dt.strftime("%Y%m%dT%H%M%S")}')
-        lines.append(f'SUMMARY:{c.get("name", "")}')
-        lines.append(f'DESCRIPTION:平台：{c.get("platform", "")}\\n比赛链接：{c.get("url", "")}')
-        lines.append(f'URL:{c.get("url", "")}')
-        lines.append('END:VEVENT')
+            lines.append('BEGIN:VEVENT')
+            lines.append(f'UID:{uid}')
+            lines.append(f'DTSTAMP:{start_dt.strftime("%Y%m%dT%H%M%S")}')
+            lines.append(f'DTSTART:{start_dt.strftime("%Y%m%dT%H%M%S")}')
+            lines.append(f'DTEND:{end_dt.strftime("%Y%m%dT%H%M%S")}')
+            lines.append(f'SUMMARY:{c.get("name", "")}')
+            lines.append(f'DESCRIPTION:平台：{c.get("platform", "")}\\n比赛链接：{c.get("url", "")}')
+            lines.append(f'URL:{c.get("url", "")}')
+            lines.append('END:VEVENT')
+        except Exception as e:
+            print(f"Warning: skip contest in ics generation: {c.get('name')} - {e}")
+            continue
 
     lines.append('END:VCALENDAR')
     return "\r\n".join(lines)
@@ -112,41 +116,48 @@ def send_email(smtp_cfg: dict, subject: str, text_body: str, html_body: str, to_
 
 
 def main(contests_json_path: str = None, dry_run: bool = True):
-    base = Path(__file__).parent.parent
-    cj = base / "contests.json" if contests_json_path is None else Path(contests_json_path)
-    data = load_contests(str(cj))
-    upcoming = filter_next_24h(data.get("contests", []))
-    body = build_email_text(upcoming)
-    ics_content = generate_ics(upcoming) if upcoming else None
-    html_body = build_html_email(upcoming, ics_content=ics_content)
-    cnt = len(upcoming)
-    title="今天有{}场比赛".format(cnt) if cnt > 0 else "未来24小时内无比赛"
-    cfg = load_config()
-    smtp = cfg.get("smtp")
-    to_addrs = cfg.get("to", [])
-    subject = cfg.get("subject", f"[CodeCal比赛提醒]{title} -{datetime.now().strftime('%Y-%m-%d')}  ")
+    """主入口。任何内部异常都会被兜底，避免邮件发送失败导致整个 workflow 失败。"""
+    try:
+        base = Path(__file__).parent.parent
+        cj = base / "contests.json" if contests_json_path is None else Path(contests_json_path)
+        data = load_contests(str(cj))
+        upcoming = filter_next_24h(data.get("contests", []))
+        body = build_email_text(upcoming)
+        ics_content = generate_ics(upcoming) if upcoming else None
+        html_body = build_html_email(upcoming, ics_content=ics_content)
+        cnt = len(upcoming)
+        title = "今天有{}场比赛".format(cnt) if cnt > 0 else "未来24小时内无比赛"
+        cfg = load_config()
+        smtp = cfg.get("smtp")
+        to_addrs = cfg.get("to", [])
+        subject = cfg.get("subject", f"[CodeCal比赛提醒]{title} -{datetime.now().strftime('%Y-%m-%d')}  ")
 
-    if not smtp or not to_addrs:
-        print("[INFO] SMTP 配置或收件人未设置，进入 dry-run 模式，打印邮件内容：\n")
-        print("Subject:", subject)
-        print("Text Body:\n", body)
-        print("\nHTML Body 已生成（支持彩色标签和可点击链接）")
-        if ics_content:
-            print(f"\n.ics 附件内容已生成（{len(upcoming)} 场比赛）:")
-            print(ics_content[:200] + "..." if len(ics_content) > 200 else ics_content)
-        return
+        if not smtp or not to_addrs:
+            print("[INFO] SMTP 配置或收件人未设置，进入 dry-run 模式，打印邮件内容：\n")
+            print("Subject:", subject)
+            print("Text Body:\n", body)
+            print("\nHTML Body 已生成（支持彩色标签和可点击链接）")
+            if ics_content:
+                print(f"\n.ics 附件内容已生成（{len(upcoming)} 场比赛）:")
+                print(ics_content[:200] + "..." if len(ics_content) > 200 else ics_content)
+            return
 
-    if dry_run:
-        print("[DRY RUN] 未实际发送，邮件将发送到:", to_addrs)
-        print("Subject:", subject)
-        print("Text Body:\n", body)
-        print("\nHTML Body 已生成（支持彩色标签和可点击链接）")
-        if ics_content:
-            print(f"\n.ics 附件内容已生成（{len(upcoming)} 场比赛）:")
-        return
+        if dry_run:
+            print("[DRY RUN] 未实际发送，邮件将发送到:", to_addrs)
+            print("Subject:", subject)
+            print("Text Body:\n", body)
+            print("\nHTML Body 已生成（支持彩色标签和可点击链接）")
+            if ics_content:
+                print(f"\n.ics 附件内容已生成（{len(upcoming)} 场比赛）:")
+            return
 
-    send_email(smtp, subject, body, html_body, to_addrs, ics_content=ics_content)
-    print("邮件已发送（或尝试发送）。")
+        try:
+            send_email(smtp, subject, body, html_body, to_addrs, ics_content=ics_content)
+            print("邮件已发送（或尝试发送）。")
+        except Exception as e:
+            print(f"[ERROR] 邮件发送失败，但不阻塞后续流程: {e}")
+    except Exception as e:
+        print(f"[ERROR] mailer 主流程异常，已兜底: {e}")
 
 
 if __name__ == "__main__":

@@ -30,6 +30,11 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           TO_ADDRESSES: ${{ secrets.TO_ADDRESSES }}
         run: |
+          # 若未配置 SMTP Secrets，跳过配置，mailer 将自动进入 dry-run 模式
+          if [ -z "$SMTP_HOST" ] || [ -z "$TO_ADDRESSES" ]; then
+            echo "SMTP Secrets not fully configured, skipping config generation (mailer will run in dry-run)."
+            exit 0
+          fi
           mkdir -p mailer
           python - <<EOF
           import json
@@ -55,4 +60,4 @@ jobs:
         env:
           PYTHONUNBUFFERED: 1
         run: |
-          python -c "import mailer.send_contest_email as m; m.main(dry_run=False)"
+          python -c "import mailer.send_contest_email as m; m.main(dry_run=False)" || true

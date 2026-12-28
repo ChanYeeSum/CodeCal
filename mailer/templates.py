@@ -71,12 +71,16 @@ CONTEST_ITEM_TEMPLATE = """
 
 def format_contest_html(contest):
     """Format a single contest into HTML."""
+    start_dt = contest.get("start_dt")
+    end_dt = contest.get("end_dt")
+    start_time = start_dt.strftime("%Y-%m-%d %H:%M:%S") if start_dt else "未知"
+    end_time = end_dt.strftime("%Y-%m-%d %H:%M:%S") if end_dt else "未知"
     return CONTEST_ITEM_TEMPLATE.format(
-        platform=contest.get("platform", "Other"),
-        name=contest.get("name", ""),
-        start_time=contest["start_dt"].strftime("%Y-%m-%d %H:%M:%S"),
-        end_time=contest["end_dt"].strftime("%Y-%m-%d %H:%M:%S"),
-        duration=contest.get("duration", ""),
+        platform=contest.get("platform", "其他"),
+        name=contest.get("name", "未知比赛"),
+        start_time=start_time,
+        end_time=end_time,
+        duration=contest.get("duration", "未知"),
         url=contest.get("url", "#")
     )
 
