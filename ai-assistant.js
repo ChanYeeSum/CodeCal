@@ -411,7 +411,8 @@
         contests: options.contests,
         favorites: options.favorites,
         now: options.now,
-        lang: options.lang
+        lang: options.lang,
+        profile: options.profile
       }),
       temperature: options.temperature === undefined ? 0.3 : options.temperature,
       stream: false

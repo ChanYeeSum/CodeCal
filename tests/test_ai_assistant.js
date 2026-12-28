@@ -154,6 +154,34 @@ async function run() {
   assert.strictEqual(sentBody.messages[0].role, 'system');
   assert.strictEqual(sentBody.messages[sentBody.messages.length - 1].content, '推荐比赛');
 
+  // --- requestAI forwards profile into the request body ---
+  let profileFetch = mockFetch(async function () {
+    return jsonResponse(200, { choices: [{ message: { content: 'ok' } }] });
+  });
+  let withProfile = await ai.requestAI({
+    baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: 'sk-x',
+    question: '推荐比赛', contests: ALL, favorites: [], now: NOW, lang: 'zh',
+    profile: { level: '高手', goal: 'g', preferredPlatforms: ['Codeforces'], weeklyHours: 10, includeInRequests: true },
+    fetchImpl: profileFetch
+  });
+  assert.strictEqual(withProfile.ok, true);
+  let withProfileBody = JSON.parse(profileFetch.calls[0].init.body);
+  assert.ok(withProfileBody.messages[0].content.includes('备赛画像'));
+  assert.ok(withProfileBody.messages[0].content.includes('水平：高手'));
+
+  let offProfileFetch = mockFetch(async function () {
+    return jsonResponse(200, { choices: [{ message: { content: 'ok' } }] });
+  });
+  let offProfile = await ai.requestAI({
+    baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: 'sk-x',
+    question: '推荐比赛', contests: ALL, favorites: [], now: NOW, lang: 'zh',
+    profile: { level: '高手', goal: 'g', includeInRequests: false },
+    fetchImpl: offProfileFetch
+  });
+  assert.strictEqual(offProfile.ok, true);
+  let offProfileBody = JSON.parse(offProfileFetch.calls[0].init.body);
+  assert.ok(!offProfileBody.messages[0].content.includes('备赛画像'));
+
   // --- requestAI success (local ollama, no key) ---
   let localFetch = mockFetch(async function () {
     return jsonResponse(200, { choices: [{ message: { content: '本地推荐' } }] });
