@@ -10,6 +10,7 @@
     <script src="../contest-time.js"></script>
     <script src="../contest-favorites.js"></script>
     <script src="../contest-core.js"></script>
+    <script src="../contest-planner.js"></script>
     <script src="../ai-assistant.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -114,6 +115,9 @@
             <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
                 <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> Favorites ({{ favorites.length }})
             </button>
+            <button class="filter-btn conflict-toggle" :class="{ active: conflictOnly }" :aria-pressed="conflictOnly" @click="conflictOnly = !conflictOnly" :title="conflictCount === 0 ? 'No favorited contests overlap in time' : 'Show only favorited contests that overlap in time'">
+                <span aria-hidden="true">⏱</span> Conflicts only ({{ conflictCount }})
+            </button>
         </div>
 
         <div class="decision-toolbar">
@@ -136,6 +140,23 @@
                 </select>
             </label>
         </div>
+
+        <details class="availability-panel">
+            <summary class="availability-summary">🗓 Weekly availability <span class="availability-configured" v-if="availabilityConfigured">Configured</span></summary>
+            <div class="availability-grid">
+                <div class="availability-row" v-for="day in availabilityDays" :key="day.key">
+                    <span class="availability-day-label">{{ day.label }}</span>
+                    <input type="time" class="availability-time" v-model="availability.days[day.key].start" :aria-label="day.label + ' start'">
+                    <span class="availability-sep" aria-hidden="true">–</span>
+                    <input type="time" class="availability-time" v-model="availability.days[day.key].end" :aria-label="day.label + ' end'">
+                </div>
+            </div>
+            <p class="availability-hint">A contest counts as fitting only when it fully falls inside one of your slots. Saved in this browser only.</p>
+            <div class="availability-actions">
+                <button class="action-btn" type="button" @click="saveAvailability">Save</button>
+                <button class="action-btn" type="button" @click="clearAvailability">Clear</button>
+            </div>
+        </details>
 
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
@@ -189,6 +210,12 @@
                 <div class="contest-meta-row">
                     <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
                     <span v-if="countdown(contest).text" class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
+                    <span v-if="availabilityOf(contest) === 'available'" class="availability-tag available">✓ Fits your availability</span>
+                    <span v-else-if="availabilityOf(contest) === 'unavailable'" class="availability-tag unavailable">✗ Outside your availability</span>
+                </div>
+                <div v-if="conflictsOf(contest).length" class="conflict-block">
+                    <span class="conflict-badge">⚠ Time conflict</span>
+                    <span class="conflict-line">Overlaps with {{ conflictsOf(contest).length }} favorited contest(s): {{ conflictNames(contest) }}</span>
                 </div>
                 <div class="contest-time">Start time: {{ contest.start_time }}</div>
                 <div class="contest-duration">Duration: {{ formattedDuration(contest) }}</div>
@@ -217,6 +244,36 @@
 
     <script>
         const { createApp } = Vue
+        const plannerStore = (function () {
+            try {
+                return window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const emptyAvailabilityDraft = () => ({
+            days: {
+                monday: { start: '', end: '' },
+                tuesday: { start: '', end: '' },
+                wednesday: { start: '', end: '' },
+                thursday: { start: '', end: '' },
+                friday: { start: '', end: '' },
+                saturday: { start: '', end: '' },
+                sunday: { start: '', end: '' }
+            }
+        });
+        const draftOfAvailability = (normalized) => {
+            const draft = emptyAvailabilityDraft();
+            if (normalized && normalized.days) {
+                Object.keys(normalized.days).forEach(function (key) {
+                    if (draft.days[key]) {
+                        draft.days[key].start = normalized.days[key].start;
+                        draft.days[key].end = normalized.days[key].end;
+                    }
+                });
+            }
+            return draft;
+        };
         createApp({
             data() {
                 return {
@@ -234,7 +291,19 @@
                     currentYear: new Date().getFullYear(),
                     searchText: '',
                     onlyFavorites: false,
+                    conflictOnly: false,
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    plannerStore: plannerStore,
+                    availability: plannerStore ? draftOfAvailability(plannerStore.load()) : emptyAvailabilityDraft(),
+                    availabilityDays: [
+                        { key: 'monday', label: 'Monday' },
+                        { key: 'tuesday', label: 'Tuesday' },
+                        { key: 'wednesday', label: 'Wednesday' },
+                        { key: 'thursday', label: 'Thursday' },
+                        { key: 'friday', label: 'Friday' },
+                        { key: 'saturday', label: 'Saturday' },
+                        { key: 'sunday', label: 'Sunday' }
+                    ],
                     timeRange: 'all',
                     sortBy: 'time',
                     timeRanges: [
@@ -269,7 +338,7 @@
                     return CodeCalCore.getStats(this.contests, this.nowTs);
                 },
                 filteredContests() {
-                    return CodeCalCore.filterContests(this.contests, {
+                    let list = CodeCalCore.filterContests(this.contests, {
                         platform: this.selectedPlatform,
                         query: this.searchText,
                         onlyFavorites: this.onlyFavorites,
@@ -278,6 +347,38 @@
                         sortBy: this.sortBy,
                         now: this.nowTs
                     });
+                    if (this.conflictOnly) {
+                        const map = this.conflictMap;
+                        list = list.filter(function (contest) {
+                            return map[contest.url];
+                        });
+                    }
+                    return list;
+                },
+                conflictList() {
+                    if (!window.CodeCalPlanner || !this.favorites.length) return [];
+                    return window.CodeCalPlanner.findFavoriteConflicts(this.contests, this.favorites);
+                },
+                conflictMap() {
+                    const map = {};
+                    this.conflictList.forEach(function (item) {
+                        map[item.url] = item.conflicts;
+                    });
+                    return map;
+                },
+                conflictCount() {
+                    return this.conflictList.length;
+                },
+                availabilityConfigured() {
+                    return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                availabilityMap() {
+                    const map = {};
+                    if (!window.CodeCalPlanner || !this.availabilityConfigured) return map;
+                    this.contests.forEach(function (contest) {
+                        map[contest.url] = window.CodeCalPlanner.assessAvailability(contest, this.availability);
+                    }, this);
+                    return map;
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
@@ -301,7 +402,7 @@
                     return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
                 },
                 hasActiveFilters() {
-                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.timeRange !== 'all' || this.sortBy !== 'time';
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.conflictOnly || this.timeRange !== 'all' || this.sortBy !== 'time';
                 }
             },
             watch: {
@@ -352,6 +453,7 @@
                     this.selectedPlatform = 'all';
                     this.searchText = '';
                     this.onlyFavorites = false;
+                    this.conflictOnly = false;
                     this.timeRange = 'all';
                     this.sortBy = 'time';
                 },
@@ -392,6 +494,34 @@
                 },
                 isFavorite(url) {
                     return this.favorites.includes(url);
+                },
+                conflictsOf(contest) {
+                    return this.conflictMap[contest.url] || [];
+                },
+                conflictNames(contest) {
+                    return this.conflictsOf(contest).map(function (item) {
+                        return item.name;
+                    }).join(', ');
+                },
+                availabilityOf(contest) {
+                    return this.availabilityMap[contest.url] || 'unknown';
+                },
+                saveAvailability() {
+                    if (!this.plannerStore) return;
+                    const normalized = window.CodeCalPlanner.normalizeAvailability(this.availability);
+                    if (!normalized) {
+                        this.plannerStore.clear();
+                        this.availability = emptyAvailabilityDraft();
+                        showToast('Add at least one time slot first');
+                        return;
+                    }
+                    this.plannerStore.save(normalized);
+                    showToast('Weekly availability saved');
+                },
+                clearAvailability() {
+                    if (this.plannerStore) this.plannerStore.clear();
+                    this.availability = emptyAvailabilityDraft();
+                    showToast('Availability cleared');
                 },
                 toggleFavorite(contest) {
                     const added = window.CodeCalFavorites.toggle(contest.url);
