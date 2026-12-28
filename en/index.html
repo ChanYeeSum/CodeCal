@@ -17,6 +17,7 @@
     <script src="../contest-core.js"></script>
     <script src="../contest-planner.js"></script>
     <script src="../ai-assistant.js"></script>
+    <script src="../contest-journal.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -74,6 +75,7 @@
 
         <nav class="view-switcher home-nav" aria-label="Pages">
             <a href="index.html" class="nav-link active">List View</a>
+<a href="workbench.html" class="nav-link">Workbench</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link">Subscribe</a>
             <a href="intro.html" class="nav-link">About</a>
@@ -92,9 +94,9 @@
                 <span class="stat-number">{{ stats.next7Days }}</span>
                 <span class="stat-label">Next 7 days</span>
             </button>
-            <button type="button" class="stat-card" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
-                <span class="stat-number">{{ favorites.length }}</span>
-                <span class="stat-label">Favorites</span>
+            <button type="button" class="stat-card" :class="{ active: journalFilter !== 'all' }" :aria-pressed="journalFilter !== 'all'" @click="cycleJournalFilter" :title="journalFilterTitle">
+                <span class="stat-number">{{ journalAttended }}</span>
+                <span class="stat-label">Participation</span>
             </button>
         </div>
 
@@ -122,6 +124,9 @@
             </button>
             <button class="filter-btn conflict-toggle" :class="{ active: conflictOnly }" :aria-pressed="conflictOnly" @click="conflictOnly = !conflictOnly" :title="conflictCount === 0 ? 'No favorited contests overlap in time' : 'Show only favorited contests that overlap in time'">
                 <span aria-hidden="true">⏱</span> Conflicts only ({{ conflictCount }})
+            </button>
+            <button class="filter-btn journal-toggle" :class="{ active: journalFilter !== 'all' }" :aria-pressed="journalFilter !== 'all'" @click="cycleJournalFilter" :title="journalFilterTitle">
+                <span aria-hidden="true">📝</span> Records ({{ journalTotal }})
             </button>
         </div>
 
@@ -209,6 +214,9 @@
                             {{ isFavorite(contest.url) ? '★' : '☆' }}
                         </button>
                         <button class="icon-btn copy-btn" @click="copyContestInfo(contest)" title="Copy contest info" aria-label="Copy contest info">📋</button>
+                        <button class="icon-btn journal-btn" :class="['journal-status', journalStatusClass(contest.url)]" @click="cycleJournalStatus(contest)" :title="journalStatusTitle(contest.url)" :aria-label="journalStatusAria(contest.url)">
+                            {{ journalStatusIcon(contest.url) }}
+                        </button>
                     </div>
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
@@ -218,6 +226,15 @@
                     <span v-if="availabilityOf(contest) === 'available'" class="availability-tag available">✓ Fits your availability</span>
                     <span v-else-if="availabilityOf(contest) === 'unavailable'" class="availability-tag unavailable">✗ Outside your availability</span>
                 </div>
+                <div v-if="journalNote(contest.url)" class="journal-note-display">{{ journalNote(contest.url) }}</div>
+                <details v-if="journalEditing === contest.url" class="journal-edit" open>
+                    <summary class="journal-summary">Note</summary>
+                    <textarea class="journal-note-input" v-model="journalDraft(contest.url).note" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
+                    <div class="journal-actions">
+                        <button class="action-btn" type="button" @click="saveJournalNote(contest)">Save</button>
+                        <button class="action-btn" type="button" @click="journalEditing = null">Cancel</button>
+                    </div>
+                </details>
                 <div v-if="conflictsOf(contest).length" class="conflict-block">
                     <span class="conflict-badge">⚠ Time conflict</span>
                     <span class="conflict-line">Overlaps with {{ conflictsOf(contest).length }} favorited contest(s): {{ conflictNames(contest) }}</span>
@@ -252,6 +269,13 @@
         const plannerStore = (function () {
             try {
                 return window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const journalStore = (function () {
+            try {
+                return window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null;
             } catch (e) {
                 return null;
             }
@@ -311,6 +335,9 @@
                     ],
                     timeRange: 'all',
                     sortBy: 'time',
+                    journalFilter: 'all',
+                    journalEditing: null,
+                    journalDrafts: {},
                     timeRanges: [
                         { value: 'all', label: 'All' },
                         { value: 'today', label: 'Today' },
@@ -358,6 +385,13 @@
                             return map[contest.url];
                         });
                     }
+                    if (this.journalFilter !== 'all') {
+                        const entries = this.journalEntriesMap;
+                        list = list.filter(function (contest) {
+                            var entry = entries[contest.url];
+                            return entry && entry.status === this.journalFilter;
+                        }.bind(this));
+                    }
                     return list;
                 },
                 conflictList() {
@@ -373,6 +407,22 @@
                 },
                 conflictCount() {
                     return this.conflictList.length;
+                },
+                journalEntriesMap() {
+                    return journalStore ? journalStore.list() : {};
+                },
+                journalSummary() {
+                    return journalStore ? journalStore.getSummary(journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
+                },
+                journalTotal() {
+                    return this.journalSummary.total;
+                },
+                journalAttended() {
+                    return this.journalSummary.attended;
+                },
+                journalFilterTitle() {
+                    const titles = { all: 'All records', planned: 'Planned', attended: 'Attended', skipped: 'Skipped' };
+                    return titles[this.journalFilter] || 'All records';
                 },
                 availabilityConfigured() {
                     return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
@@ -459,6 +509,7 @@
                     this.searchText = '';
                     this.onlyFavorites = false;
                     this.conflictOnly = false;
+                    this.journalFilter = 'all';
                     this.timeRange = 'all';
                     this.sortBy = 'time';
                 },
@@ -532,6 +583,78 @@
                     const added = window.CodeCalFavorites.toggle(contest.url);
                     this.favorites = window.CodeCalFavorites.list();
                     showToast(added ? 'Added to favorites' : 'Removed from favorites');
+                },
+                journalStatus(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry ? entry.status : null;
+                },
+                journalStatusIcon(url) {
+                    var icons = { planned: '📋', attended: '✅', skipped: '⏭' };
+                    return icons[this.journalStatus(url)] || '—';
+                },
+                journalStatusClass(url) {
+                    var s = this.journalStatus(url);
+                    return s ? 'journal-status-' + s : 'journal-status-none';
+                },
+                journalStatusTitle(url) {
+                    var titles = { planned: 'Mark as planned', attended: 'Mark as attended', skipped: 'Mark as skipped' };
+                    var s = this.journalStatus(url);
+                    return titles[s] || 'Mark participation status';
+                },
+                journalStatusAria(url) {
+                    var labels = { planned: 'Planned', attended: 'Attended', skipped: 'Skipped' };
+                    var s = this.journalStatus(url);
+                    return (s ? labels[s] : 'Not recorded') + ', click to change participation status';
+                },
+                journalNote(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry && entry.note ? entry.note : '';
+                },
+                journalHasNote(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry && entry.note && entry.note.trim().length > 0;
+                },
+                journalPlaceholder(url) {
+                    return this.journalHasNote(url) ? 'Edit note (up to 500 characters)' : 'Add a note (up to 500 characters)';
+                },
+                journalNoteAria(url) {
+                    return this.journalHasNote(url) ? 'Edit contest note' : 'Add contest note';
+                },
+                journalDraft(url) {
+                    if (!this.journalDrafts[url]) {
+                        this.journalDrafts[url] = { note: this.journalNote(url) };
+                    }
+                    return this.journalDrafts[url];
+                },
+                cycleJournalStatus(contest) {
+                    var current = this.journalStatus(contest.url);
+                    var order = ['planned', 'attended', 'skipped'];
+                    var idx = current ? order.indexOf(current) : -1;
+                    var next = order[(idx + 1) % order.length];
+                    this.setJournalStatus(contest.url, next);
+                },
+                setJournalStatus(url, status) {
+                    if (!journalStore) return;
+                    var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
+                    journalStore.set(url, { status: status, note: entry.note });
+                    this.journalDrafts[url] = { note: entry.note };
+                    showToast(status === 'attended' ? 'Marked as attended' : status === 'skipped' ? 'Marked as skipped' : 'Marked as planned');
+                },
+                saveJournalNote(contest) {
+                    if (!journalStore) return;
+                    var url = contest.url;
+                    var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
+                    var note = this.journalDraft(url).note;
+                    if (note.length > 500) note = note.slice(0, 500);
+                    journalStore.set(url, { status: entry.status, note: note });
+                    this.journalEditing = null;
+                    showToast('Note saved');
+                },
+                cycleJournalFilter() {
+                    var order = ['all', 'planned', 'attended', 'skipped'];
+                    var idx = order.indexOf(this.journalFilter);
+                    this.journalFilter = order[(idx + 1) % order.length];
+                    showToast(this.journalFilterTitle);
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
