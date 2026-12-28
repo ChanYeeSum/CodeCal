@@ -94,7 +94,7 @@ def format_contest_html(contest):
         url=url
     )
 
-def build_html_email(contests, title="比赛提醒", ics_content=None):
+def build_html_email(contests, title="比赛提醒", ics_content=None, label="未来24小时内"):
     """Build full HTML email content."""
     cta_section = ""
     calendar_note = ""
@@ -119,7 +119,7 @@ def build_html_email(contests, title="比赛提醒", ics_content=None):
         return HTML_TEMPLATE.format(
             style=CSS,
             title=title,
-            subtitle="未来24小时内没有检测到新的比赛。",
+            subtitle=f"{label}没有检测到新的比赛。",
             cta_section="",
             contests="",
             calendar_note=""
@@ -129,7 +129,7 @@ def build_html_email(contests, title="比赛提醒", ics_content=None):
     return HTML_TEMPLATE.format(
         style=CSS,
         title=title,
-        subtitle="以下为未来24小时内的比赛日程：",
+        subtitle=f"以下为{label}的比赛日程：",
         cta_section=cta_section,
         contests=contests_html,
         calendar_note=calendar_note

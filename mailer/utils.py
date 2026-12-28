@@ -68,11 +68,20 @@ def parse_duration(duration: str) -> timedelta:
     except (ValueError, AttributeError):
         return timedelta(hours=2)  # 默认时长 2 小时
 
-def filter_next_24h(contests: List[Dict]) -> List[Dict]:
-    """筛选未来24小时内的且结束时间在当前时间之后的比赛"""
+def window_label(hours: int) -> str:
+    """把小时数转成邮件里使用的中文窗口描述。"""
+    if hours == 24:
+        return "未来24小时内"
+    if hours % 24 == 0:
+        return f"未来{hours // 24}天内"
+    return f"未来{hours}小时内"
+
+
+def filter_next_hours(contests: List[Dict], hours: int = 24) -> List[Dict]:
+    """筛选未来 hours 小时内的且结束时间在当前时间之后的比赛"""
     try:
         now = _now_shanghai()
-        end_window = now + timedelta(hours=24)
+        end_window = now + timedelta(hours=hours)
         out = []
         
         for c in contests or []:
@@ -82,7 +91,7 @@ def filter_next_24h(contests: List[Dict]) -> List[Dict]:
                 duration = parse_duration(c["duration"])
                 end_time = start_time + duration
                 
-                # 比赛开始时间在 24 小时窗口内，且结束时间在当前时间之后
+                # 比赛开始时间在窗口内，且结束时间在当前时间之后
                 if start_time <= end_window and end_time > now:
                     out.append({
                         **c,
@@ -97,8 +106,13 @@ def filter_next_24h(contests: List[Dict]) -> List[Dict]:
         out.sort(key=lambda x: x["start_dt"])
         return out
     except Exception as e:
-        print(f"Warning: filter_next_24h failed: {e}")
+        print(f"Warning: filter_next_hours failed: {e}")
         return []
+
+
+def filter_next_24h(contests: List[Dict]) -> List[Dict]:
+    """筛选未来 24 小时内的比赛（兼容旧接口）。"""
+    return filter_next_hours(contests, 24)
 
 
 def format_contest(c: Dict) -> str:
@@ -113,10 +127,10 @@ def format_contest(c: Dict) -> str:
     return "\n".join(lines)
 
 
-def build_email_text(contests: List[Dict]) -> str:
+def build_email_text(contests: List[Dict], label: str = "未来24小时内") -> str:
     if not contests:
-        return "未来24小时内没有检测到新的比赛。"
-    parts = ["以下为未来24小时内的比赛日程：\n"]
+        return f"{label}没有检测到新的比赛。"
+    parts = [f"以下为{label}的比赛日程：\n"]
     for i, c in enumerate(contests, 1):
         parts.append(f"{i}. {c.get('name')} ({c.get('platform')})")
         parts.append(f"   开始: {c.get('start_dt').strftime('%Y-%m-%d %H:%M:%S')}")

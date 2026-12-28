@@ -12,7 +12,13 @@ from datetime import datetime, timezone
 import re
 import argparse
 
-from .utils import load_contests, filter_next_24h, build_email_text, SHANGHAI_TZ
+from .utils import (
+    load_contests,
+    filter_next_hours,
+    build_email_text,
+    window_label,
+    SHANGHAI_TZ,
+)
 from .templates import build_html_email
 
 
@@ -140,23 +146,33 @@ def send_email(smtp_cfg: dict, subject: str, text_body: str, html_body: str, to_
                 pass  # 忽略关闭连接时的错误
 
 
-def main(contests_json_path: str = None, dry_run: bool = True):
+def main(contests_json_path: str = None, dry_run: bool = True,
+         hours: int = 24, subject_template: str = None):
     """主入口。任何内部异常都会被兜底，避免邮件发送失败导致整个 workflow 失败。"""
     try:
+        hours = int(hours)
+        if hours <= 0:
+            hours = 24
+        label = window_label(hours)
         base = Path(__file__).parent.parent
         cj = base / "contests.json" if contests_json_path is None else Path(contests_json_path)
         data = load_contests(str(cj))
-        upcoming = filter_next_24h(data.get("contests", []))
-        body = build_email_text(upcoming)
+        upcoming = filter_next_hours(data.get("contests", []), hours)
+        body = build_email_text(upcoming, label=label)
         ics_content = generate_ics(upcoming) if upcoming else None
-        html_body = build_html_email(upcoming, ics_content=ics_content)
+        html_body = build_html_email(upcoming, ics_content=ics_content, label=label)
         cnt = len(upcoming)
-        title = "今天有{}场比赛".format(cnt) if cnt > 0 else "未来24小时内无比赛"
+        if hours == 24:
+            title = "今天有{}场比赛".format(cnt) if cnt > 0 else "未来24小时内无比赛"
+        else:
+            scope = label[2:] if label.startswith("未来") else label
+            title = f"{scope}有{cnt}场比赛" if cnt > 0 else f"{label}无比赛"
         cfg = load_config()
         smtp = cfg.get("smtp")
         to_addrs = cfg.get("to", [])
         default_subject = f"[CodeCal比赛提醒]{title} -{datetime.now(SHANGHAI_TZ).strftime('%Y-%m-%d')}  "
-        subject = format_subject(cfg.get("subject", default_subject))
+        subject_tmpl = subject_template if subject_template is not None else cfg.get("subject", default_subject)
+        subject = format_subject(subject_tmpl)
 
         if not smtp or not to_addrs:
             print("[INFO] SMTP 配置或收件人未设置，进入 dry-run 模式，打印邮件内容：\n")
@@ -190,5 +206,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--contests", help="contests.json path", default=None)
     parser.add_argument("--send", action="store_true", help="Actually send emails. If not provided runs dry-run")
+    parser.add_argument("--hours", type=int, default=24, help="Look-ahead window in hours (default 24; weekly = 168)")
+    parser.add_argument("--subject", default=None, help="Subject template override; supports {{date}}")
     args = parser.parse_args()
-    main(contests_json_path=args.contests, dry_run=not args.send)
+    main(
+        contests_json_path=args.contests,
+        dry_run=not args.send,
+        hours=args.hours,
+        subject_template=args.subject,
+    )
