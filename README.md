@@ -78,7 +78,7 @@
 
 4. 数据更新（`scheduler.py` 仅用于本地）：
    - 启动时立即抓取一次，之后每 60 分钟自动更新 `contests.json`，`Ctrl+C` 停止
-   - 线上 GitHub Pages 由 GitHub Actions 每 15 分钟自动刷新，不依赖此脚本
+   - 线上 GitHub Pages 由 GitHub Actions 每小时自动刷新，不依赖此脚本
    - 手动单次抓取：`python contest_fetcher.py`
 
 ### 配置邮件提醒
@@ -112,9 +112,8 @@
 - **GitHub Actions**：自动化部署
 
 ### 自动化流程
-- 每 15 分钟自动更新比赛数据
+- 每小时自动更新比赛数据（GitHub Actions 定时任务）
 - 智能缓存机制确保离线可用
-- 失败自动重试（最多 3 次）
 - 每日定时发送邮件提醒
 
 ## 项目结构

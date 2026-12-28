@@ -1,11 +1,3 @@
-function showMenu(e) {
-  e.preventDefault();
-  const menus = contextMenu.getInstance();
-  menus.style.top = `${e.clientY}px`;
-  menus.style.left = `${e.clientX}px`;
-  menus.classList.remove("hidden");
-}
-
 function showToast(message) {
             console.log("do")
             duration = 3000;
@@ -20,14 +12,6 @@ function showToast(message) {
             }, duration + 500); // 延迟移除，确保动画完成
 }
   
-function hideMenu(event) {
-  const menus = contextMenu.getInstance();
-  menus.classList.add("hidden");
-}
-
-document.removeEventListener("contextmenu", showMenu);
-document.removeEventListener("click", hideMenu);
-
 // 整合现有复制功能
 function copyToClipboard() {
   const selected = window.getSelection().toString().trim();
@@ -107,11 +91,18 @@ function initPageStats() {
     
     // 获取统计数据
     const today = getTodayStr();
-    let stats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-        totalPV: 0,
-        totalUV: [],
-        dailyStats: {}
-    };
+    let stats = null;
+    try {
+        stats = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (e) {
+        console.warn('Invalid stats data, resetting:', e);
+    }
+    if (!stats || typeof stats !== 'object') {
+        stats = { totalPV: 0, totalUV: [], dailyStats: {} };
+    }
+    stats.totalPV = Number(stats.totalPV) || 0;
+    if (!Array.isArray(stats.totalUV)) stats.totalUV = [];
+    if (!stats.dailyStats || typeof stats.dailyStats !== 'object') stats.dailyStats = {};
     
     // 更新PV (页面浏览量 - 每次访问都+1)
     stats.totalPV++;
@@ -125,6 +116,7 @@ function initPageStats() {
     if (!stats.dailyStats[today]) {
         stats.dailyStats[today] = { pv: 0, uv: [] };
     }
+    if (!Array.isArray(stats.dailyStats[today].uv)) stats.dailyStats[today].uv = [];
     stats.dailyStats[today].pv++;
     if (!stats.dailyStats[today].uv.includes(visitorId)) {
         stats.dailyStats[today].uv.push(visitorId);
@@ -141,7 +133,11 @@ function initPageStats() {
     });
     
     // 保存统计数据
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    } catch (e) {
+        console.warn('Failed to save stats:', e);
+    }
     
     // 获取最近7天的历史记录
     const getRecentHistory = () => {
@@ -286,7 +282,7 @@ function printConsoleStats(stats) {
 }
 
 // 页面加载后立即显示时间，并每秒更新一次
-window.onload = function() {
+window.addEventListener('load', function() {
     updateTitleTime(); // 立即执行一次
     setInterval(updateTitleTime, 1000); // 每秒更新
     
@@ -295,7 +291,7 @@ window.onload = function() {
     
     // 在控制台显示统计数据和字符图表
     printConsoleStats(pageStats);
-};
+});
 
 const shareBtn = document.getElementById('shareBtn');
 if (shareBtn) {

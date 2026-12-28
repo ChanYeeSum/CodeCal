@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contest Calendar</title>
-    <script src="../main.js"></script>
+    <script src="../main.js" defer></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -72,8 +72,10 @@
             {{ dateRangeText }}
         </div>
 
+        <div class="date-range-info" v-if="loadError">Failed to load contest data. Please refresh and try again.</div>
+
         <div class="contest-grid">
-            <div v-for="contest in filteredContests.slice().reverse()" :key="contest.url" class="contest-card">
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card">
                 <div :class="['platform-tag', contest.platform.toLowerCase()]">
                     {{ contest.platform }}
                 </div>
@@ -110,6 +112,7 @@
                     selectedPlatform: 'all',
                     platforms: ['all', 'Codeforces', 'LeetCode', 'NowCoder', 'luogu', 'AtCoder'],
                     updateTime: '',
+                    loadError: false,
                     theme: localStorage.getItem('theme') || 'light',
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
@@ -136,12 +139,10 @@
                     return titles[this.themeMode] || 'Toggle theme';
                 },
                 filteredContests() {
-                    if (this.selectedPlatform === 'all') {
-                        return this.contests.sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
-                    }
-                    return this.contests.filter(contest =>
-                        contest.platform === this.selectedPlatform
-                    ).sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+                    const list = this.selectedPlatform === 'all'
+                        ? this.contests
+                        : this.contests.filter(c => c.platform === this.selectedPlatform);
+                    return [...list].sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
@@ -196,7 +197,10 @@
                     const text = `${contest.name}\nStart time: ${contest.start_time}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
                     navigator.clipboard.writeText(text)
                         .then(() => showToast('Contest info copied'))
-                        .catch(err => console.error('Copy failed:', err));
+                        .catch(err => {
+                            console.error('Copy failed:', err);
+                            showToast('Copy failed. Please copy manually.');
+                        });
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
@@ -243,7 +247,7 @@
                     ];
                     
                     this.contests.forEach(contest => {
-                        const startDate = new Date(contest.start_time.replace(/-/g, '/'));
+                        const startDate = this.parseContestStart(contest.start_time);
                         const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
                         const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
                         
@@ -252,14 +256,24 @@
                         lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
                         lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
                         lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${contest.name}`);
-                        lines.push(`DESCRIPTION:Platform: ${contest.platform}\\nContest link: ${contest.url}`);
+                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
+                        lines.push(`DESCRIPTION:${this.escapeIcsText(`Platform: ${contest.platform}\nContest link: ${contest.url}`)}`);
                         lines.push(`URL:${contest.url}`);
                         lines.push('END:VEVENT');
                     });
                     
                     lines.push('END:VCALENDAR');
                     return lines.join('\r\n');
+                },
+                parseContestStart(timeStr) {
+                    return new Date(String(timeStr).replace(' ', 'T') + '+08:00');
+                },
+                escapeIcsText(value) {
+                    return String(value ?? '')
+                        .replace(/\\/g, '\\\\')
+                        .replace(/;/g, '\\;')
+                        .replace(/,/g, '\\,')
+                        .replace(/\r?\n/g, '\\n');
                 },
                 formatDuration(d) {
                     return String(d).replace(/(\d+)\s*小时/g, '$1h ').replace(/(\d+)\s*分钟/g, '$1m').replace(/\s+/g, ' ').trim();
@@ -277,20 +291,19 @@
                 },
                 async fetchContests() {
                     try {
-                        const response = await fetch('../contests.json')
-                        const data = await response.json()
-                        const today = new Date()
-                        today.setHours(0, 0, 0, 0) // set time to today midnight
-                        
-                        // only keep contests that start today or later
-                        this.contests = data.contests.filter(contest => {
-                            const contestDate = new Date(contest.start_time)
-                            return contestDate >= today
-                        })
-                        
-                        this.updateTime = new Date().toLocaleString('en-US')
+                        const response = await fetch('../contests.json');
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        const data = await response.json();
+                        const list = Array.isArray(data.contests) ? data.contests : [];
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        this.contests = list.filter(c => new Date(c.start_time) >= today);
+                        this.updateTime = data.last_updated || new Date().toLocaleString('en-US');
+                        this.loadError = false;
                     } catch (error) {
-                        console.error('Error fetching contests:', error)
+                        console.error('Error fetching contests:', error);
+                        this.loadError = true;
+                        this.updateTime = '—';
                     }
                 }
             }
