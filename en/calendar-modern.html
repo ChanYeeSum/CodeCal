@@ -21,6 +21,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="../calendar-modern.css">
   <link rel="stylesheet" href="../platform-tag-modern.css">
+  <script src="../contest-time.js"></script>
 </head>
 
 <body>
@@ -198,7 +199,7 @@
         upcomingContests() {
           const now = Date.now();
           return this.filteredContests
-            .map(c => ({ ...c, _date: new Date(c.start_time).getTime() }))
+            .map(c => ({ ...c, _date: (CodeCalTime.parse(c.start_time) || new Date(0)).getTime() }))
             .filter(c => c._date > now)
             .sort((a, b) => a._date - b._date)
             .slice(0, 5)
@@ -209,13 +210,11 @@
             return 'No contest data';
           }
           
-          const dates = this.filteredContests.map(c => new Date(c.start_time));
+          const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
           const earliest = new Date(Math.min(...dates));
           const latest = new Date(Math.max(...dates));
           
-          const formatDate = (d) => {
-            return `${d.getFullYear()}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`;
-          };
+          const formatDate = (d) => CodeCalTime.formatDate(d);
           
           const platform = this.platforms.find(p => p.id === this.selectedPlatform);
           const platformText = platform ? platform.name : 'All Platforms';
@@ -277,6 +276,7 @@
 
           this.calendar = new FullCalendar.Calendar(calendarEl, {
             locale: 'en',
+            timeZone: 'Asia/Shanghai',
             initialView: 'dayGridMonth',
             headerToolbar: {
               left: 'prev,next today',
@@ -322,7 +322,8 @@
             });
           }
 
-          const startTime = new Date(contest.start_time);
+          const startTime = CodeCalTime.parse(contest.start_time);
+          if (!startTime) return null;
           startTime.setMinutes(startTime.getMinutes() + totalMinutes);
           return startTime;
         },
@@ -379,7 +380,7 @@
           return contests.map(contest => ({
             id: contest.url,
             title: contest.name,
-            start: contest.start_time,
+            start: CodeCalTime.toIso(contest.start_time),
             end: this.calculateEndTime(contest),
             extendedProps: {
               platform: contest.platform,
@@ -420,23 +421,22 @@
         },
 
         formatDay(dateStr) {
-          return new Date(dateStr).getDate();
+          const p = CodeCalTime.getParts(dateStr);
+          return p ? p.day : '';
         },
 
         formatMonth(dateStr) {
           const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          return months[new Date(dateStr).getMonth()];
+          const p = CodeCalTime.getParts(dateStr);
+          return p ? months[p.month - 1] : '';
         },
 
         formatTime(dateStr) {
-          const date = new Date(dateStr);
-          return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+          return CodeCalTime.formatTime(dateStr);
         },
 
         formatDateTime(date) {
-          if (!date) return '';
-          const d = new Date(date);
-          return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
+          return CodeCalTime.formatDateTime(date);
         },
 
         formatDuration(d) {

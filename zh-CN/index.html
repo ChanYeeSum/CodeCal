@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>编程竞赛日历</title>
     <script src="../main.js" defer></script>
+    <script src="../contest-time.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -142,20 +143,18 @@
                     const list = this.selectedPlatform === 'all'
                         ? this.contests
                         : this.contests.filter(c => c.platform === this.selectedPlatform);
-                    return [...list].sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+                    return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
                         return '暂无比赛数据';
                     }
                     
-                    const dates = this.filteredContests.map(c => new Date(c.start_time));
+                    const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
                     
-                    const formatDate = (d) => {
-                        return `${d.getFullYear()}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`;
-                    };
+                    const formatDate = (d) => CodeCalTime.formatDate(d);
                     
                     const platformText = this.selectedPlatform === 'all' ? '所有平台' : this.selectedPlatform;
                     
@@ -266,7 +265,7 @@
                     return lines.join('\r\n');
                 },
                 parseContestStart(timeStr) {
-                    return new Date(String(timeStr).replace(' ', 'T') + '+08:00');
+                    return CodeCalTime.parse(timeStr);
                 },
                 escapeIcsText(value) {
                     return String(value ?? '')
@@ -292,9 +291,8 @@
                         if (!response.ok) throw new Error(`HTTP ${response.status}`);
                         const data = await response.json();
                         const list = Array.isArray(data.contests) ? data.contests : [];
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        this.contests = list.filter(c => new Date(c.start_time) >= today);
+                        const todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = list.filter(c => CodeCalTime.getDateKey(c.start_time) >= todayKey);
                         this.updateTime = data.last_updated || new Date().toLocaleString('zh-CN');
                         this.loadError = false;
                     } catch (error) {
