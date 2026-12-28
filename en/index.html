@@ -8,6 +8,7 @@
     <title>Contest Calendar</title>
     <script src="../main.js" defer></script>
     <script src="../contest-time.js"></script>
+    <script src="../contest-favorites.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -69,6 +70,13 @@
             </button>
         </div>
 
+        <div class="favorites-toolbar">
+            <input type="search" v-model="searchText" class="search-input" placeholder="Search contests or platforms...">
+            <button class="filter-btn" :class="{ active: onlyFavorites }" @click="onlyFavorites = !onlyFavorites">
+                ★ Favorites ({{ favorites.length }})
+            </button>
+        </div>
+
         <div class="date-range-info" v-if="dateRangeText">
             {{ dateRangeText }}
         </div>
@@ -82,6 +90,12 @@
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
                 <button class="copy-btn" @click="copyContestInfo(contest)" title="Copy contest info">📋</button>
+                <button class="favorite-btn"
+                        :class="{ active: isFavorite(contest.url) }"
+                        @click="toggleFavorite(contest)"
+                        :title="isFavorite(contest.url) ? 'Remove from favorites' : 'Add to favorites'">
+                    {{ isFavorite(contest.url) ? '★' : '☆' }}
+                </button>
                 <div class="contest-time">Start time: {{ contest.start_time }}</div>
                 <div class="contest-duration">Duration: {{ formatDuration(contest.duration) }}</div>
                 <a :href="contest.url" target="_blank" class="contest-link">View details →</a>
@@ -117,7 +131,10 @@
                     theme: localStorage.getItem('theme') || 'light',
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
-                    currentYear: new Date().getFullYear()
+                    currentYear: new Date().getFullYear(),
+                    searchText: '',
+                    onlyFavorites: false,
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                 }
             },
             computed: {
@@ -140,14 +157,28 @@
                     return titles[this.themeMode] || 'Toggle theme';
                 },
                 filteredContests() {
-                    const list = this.selectedPlatform === 'all'
+                    let list = this.selectedPlatform === 'all'
                         ? this.contests
                         : this.contests.filter(c => c.platform === this.selectedPlatform);
+
+                    const query = this.searchText.trim().toLowerCase();
+                    if (query) {
+                        list = list.filter(c =>
+                            (c.name || '').toLowerCase().includes(query) ||
+                            (c.platform || '').toLowerCase().includes(query)
+                        );
+                    }
+
+                    if (this.onlyFavorites) {
+                        const favoriteSet = new Set(this.favorites);
+                        list = list.filter(c => favoriteSet.has(c.url));
+                    }
+
                     return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
-                        return 'No contest data';
+                        return this.contests.length === 0 ? 'No contest data' : 'No matching contests';
                     }
                     
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
@@ -200,6 +231,14 @@
                             console.error('Copy failed:', err);
                             showToast('Copy failed. Please copy manually.');
                         });
+                },
+                isFavorite(url) {
+                    return this.favorites.includes(url);
+                },
+                toggleFavorite(contest) {
+                    const added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? 'Added to favorites' : 'Removed from favorites');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;

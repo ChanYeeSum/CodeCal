@@ -232,6 +232,41 @@ body {
     box-shadow: 1px 1px 0px #000;
 }
 
+.favorites-toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.favorites-toolbar .search-input {
+    flex: 1 1 260px;
+    margin-bottom: 0;
+}
+
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 48px;
+    background: var(--card-background);
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    padding: 5px 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--text-color);
+}
+
+.favorite-btn:hover {
+    background: #f0f0f0;
+    transform: scale(1.05);
+}
+
+.favorite-btn.active {
+    color: #f59e0b;
+}
+
  .contest-grid {
      display: grid;
      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

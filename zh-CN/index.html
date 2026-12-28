@@ -8,6 +8,7 @@
     <title>编程竞赛日历</title>
     <script src="../main.js" defer></script>
     <script src="../contest-time.js"></script>
+    <script src="../contest-favorites.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -69,6 +70,13 @@
             </button>
         </div>
 
+        <div class="favorites-toolbar">
+            <input type="search" v-model="searchText" class="search-input" placeholder="搜索比赛名称或平台...">
+            <button class="filter-btn" :class="{ active: onlyFavorites }" @click="onlyFavorites = !onlyFavorites">
+                ★ 收藏 ({{ favorites.length }})
+            </button>
+        </div>
+
         <div class="date-range-info" v-if="dateRangeText">
             {{ dateRangeText }}
         </div>
@@ -82,6 +90,12 @@
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
                 <button class="copy-btn" @click="copyContestInfo(contest)" title="复制比赛信息">📋</button>
+                <button class="favorite-btn"
+                        :class="{ active: isFavorite(contest.url) }"
+                        @click="toggleFavorite(contest)"
+                        :title="isFavorite(contest.url) ? '取消收藏' : '收藏'">
+                    {{ isFavorite(contest.url) ? '★' : '☆' }}
+                </button>
                 <div class="contest-time">开始时间：{{ contest.start_time }}</div>
                 <div class="contest-duration">持续时间：{{ contest.duration }}</div>
                 <a :href="contest.url" target="_blank" class="contest-link">查看详情 →</a>
@@ -117,7 +131,10 @@
                     theme: localStorage.getItem('theme') || 'light',
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
-                    currentYear: new Date().getFullYear()
+                    currentYear: new Date().getFullYear(),
+                    searchText: '',
+                    onlyFavorites: false,
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                 }
             },
             computed: {
@@ -140,14 +157,28 @@
                     return titles[this.themeMode] || '切换主题';
                 },
                 filteredContests() {
-                    const list = this.selectedPlatform === 'all'
+                    let list = this.selectedPlatform === 'all'
                         ? this.contests
                         : this.contests.filter(c => c.platform === this.selectedPlatform);
+
+                    const query = this.searchText.trim().toLowerCase();
+                    if (query) {
+                        list = list.filter(c =>
+                            (c.name || '').toLowerCase().includes(query) ||
+                            (c.platform || '').toLowerCase().includes(query)
+                        );
+                    }
+
+                    if (this.onlyFavorites) {
+                        const favoriteSet = new Set(this.favorites);
+                        list = list.filter(c => favoriteSet.has(c.url));
+                    }
+
                     return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
-                        return '暂无比赛数据';
+                        return this.contests.length === 0 ? '暂无比赛数据' : '没有符合条件的比赛';
                     }
                     
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
@@ -200,6 +231,14 @@
                             console.error('复制失败:', err);
                             showToast('复制失败，请手动复制');
                         });
+                },
+                isFavorite(url) {
+                    return this.favorites.includes(url);
+                },
+                toggleFavorite(contest) {
+                    const added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? '已收藏' : '已取消收藏');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
