@@ -1,8 +1,20 @@
 # CodeCal - 编程竞赛日历
 
+[**简体中文**](README.md) | [English](README.en.md)
+
 一个现代化的编程竞赛日历网页应用，帮助竞赛爱好者追踪各大平台的比赛信息。
 
 > 更新：新增邮件提醒系统，可通过 GitHub Actions 实现每日比赛信息推送。
+
+## 界面预览
+
+**列表视图**
+
+![列表视图](screenshots/list-view-zh.png)
+
+**日历视图**
+
+![日历视图](screenshots/calendar-view-zh.png)
 
 ## 特色功能
 
@@ -121,12 +133,15 @@ CodeCal/
 │   ├── calendar-modern.html
 │   ├── subscribe.html
 │   └── intro.html
+├── screenshots/            # README 界面截图
 ├── index.css               # 列表样式
 ├── calendar-modern.css     # 日历样式
 ├── platform-tag.css        # 平台标签样式
 ├── contests.json           # 比赛数据（根目录，供 Actions 更新）
 ├── contest_fetcher.py      # 数据爬取脚本
 ├── scheduler.py            # 本地一键启动：web 服务 + 每 60 分钟定时爬取
+├── README.md               # 中文文档
+├── README.en.md            # 英文文档
 ├── mailer/                 # 邮件模块
 │   ├── send_contest_email.py
 │   ├── templates.py
