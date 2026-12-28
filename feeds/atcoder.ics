@@ -1,0 +1,73 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CodeCal//Contest Feeds//ZH-CN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CodeCal AtCoder 比赛
+X-WR-TIMEZONE:Asia/Shanghai
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_abc491@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270102T120000Z
+DTEND:20270102T134000Z
+SUMMARY:AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/abc491
+URL:https://atcoder.jp/contests/abc491
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_ahc077@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270109T060000Z
+DTEND:20270109T100000Z
+SUMMARY:AtCoder Heuristic Contest 077
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/ahc077
+URL:https://atcoder.jp/contests/ahc077
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_abc492@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270109T120000Z
+DTEND:20270109T134000Z
+SUMMARY:AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/abc492
+URL:https://atcoder.jp/contests/abc492
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_arc235@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270110T120000Z
+DTEND:20270110T140000Z
+SUMMARY:ALGO ARTIS Programming Contest 2027 January（AtCoder Regular Contest-- 235）
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/arc235
+URL:https://atcoder.jp/contests/arc235
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_aalc002@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270111T040000Z
+DTEND:20270111T100000Z
+SUMMARY:AAL Contest 002: Interactive 24
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/aalc002
+URL:https://atcoder.jp/contests/aalc002
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_agc082@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270117T120000Z
+DTEND:20270117T150000Z
+SUMMARY:AtCoder Grand Contest 082
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/agc082
+URL:https://atcoder.jp/contests/agc082
+END:VEVENT
+BEGIN:VEVENT
+UID:https___atcoder_jp_contests_agc083@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270124T120000Z
+DTEND:20270124T150000Z
+SUMMARY:AtCoder Grand Contest 083
+DESCRIPTION:平台：AtCoder\n比赛链接：https://atcoder.jp/contests/agc083
+URL:https://atcoder.jp/contests/agc083
+END:VEVENT
+END:VCALENDAR

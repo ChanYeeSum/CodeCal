@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CodeCal//Contest Feeds//ZH-CN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CodeCal LeetCode 比赛
+X-WR-TIMEZONE:Asia/Shanghai
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+BEGIN:VEVENT
+UID:https___leetcode_com_contest_biweekly_contest_199@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270102T143000Z
+DTEND:20270102T160000Z
+SUMMARY:Biweekly Contest 199
+DESCRIPTION:平台：LeetCode\n比赛链接：https://leetcode.com/contest/biweekly-contest-199
+URL:https://leetcode.com/contest/biweekly-contest-199
+END:VEVENT
+BEGIN:VEVENT
+UID:https___leetcode_com_contest_weekly_contest_535@codecal
+DTSTAMP:20261228T145626Z
+DTSTART:20270103T023000Z
+DTEND:20270103T040000Z
+SUMMARY:Weekly Contest 535
+DESCRIPTION:平台：LeetCode\n比赛链接：https://leetcode.com/contest/weekly-contest-535
+URL:https://leetcode.com/contest/weekly-contest-535
+END:VEVENT
+END:VCALENDAR

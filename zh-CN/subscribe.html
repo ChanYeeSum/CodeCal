@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../calendar.css">
     <link rel="stylesheet" href="../index.css">
     <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../feeds.css">
 </head>
 
 <body>
@@ -49,6 +50,16 @@
         </nav>
 
         <div class="subscribe-container">
+            <div class="feed-subscribe">
+                <h2>固定订阅链接（自动更新）</h2>
+                <p>把下面任意链接添加到日历应用，比赛数据随网站每小时更新，无需手动导出。</p>
+                <div class="feed-link-row" v-for="feed in feedItems" :key="feed.file">
+                    <span class="feed-label">{{ feed.label }}</span>
+                    <input class="feed-url" type="text" :value="feedUrl(feed.file)" readonly @focus="$event.target.select()">
+                    <button class="feed-copy-btn" @click="copyFeedUrl(feed.file)">复制</button>
+                </div>
+            </div>
+
             <div class="subscribe-info">
                 <h2> 导出比赛到日历</h2>
                 <p>选择要订阅的平台和比赛，生成 .ics 日历文件</p>
@@ -159,7 +170,15 @@
                     showThemeMenu: false,
                     dateFilter: 'all',
                     dateFrom: '',
-                    dateTo: ''
+                    dateTo: '',
+                    feedItems: [
+                        { label: '全部平台', file: 'all.ics' },
+                        { label: 'Codeforces', file: 'codeforces.ics' },
+                        { label: 'LeetCode', file: 'leetcode.ics' },
+                        { label: 'NowCoder', file: 'nowcoder.ics' },
+                        { label: 'luogu', file: 'luogu.ics' },
+                        { label: 'AtCoder', file: 'atcoder.ics' }
+                    ]
                 }
             },
             computed: {
@@ -281,6 +300,19 @@
                 }
             },
             methods: {
+                feedUrl(file) {
+                    return new URL('../feeds/' + file, window.location.href).href;
+                },
+                copyFeedUrl(file) {
+                    const url = this.feedUrl(file);
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url)
+                            .then(() => showToast('已复制订阅链接'))
+                            .catch(() => showToast('复制失败，请手动复制'));
+                    } else {
+                        showToast('复制失败，请手动复制');
+                    }
+                },
                 getSelectedContestItems() {
                     return this.contests
                         .filter(contest => this.selectedContests.includes(contest.url))

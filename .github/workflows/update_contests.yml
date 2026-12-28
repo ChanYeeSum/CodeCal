@@ -33,11 +33,14 @@ jobs:
       - name: Run contest fetcher
         run: python contest_fetcher.py
 
+      - name: Generate ICS feeds
+        run: python generate_feeds.py
+
       - name: Commit and push if changed
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add contests.json
+          git add contests.json feeds
           git diff --quiet && git diff --staged --quiet || git commit -m "Update contest data: $(date +'%Y-%m-%d')"
           git push
 
