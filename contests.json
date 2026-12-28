@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-28 07:07:23",
+  "last_updated": "2026-12-28 11:05:51",
   "contests": [
     {
       "platform": "AtCoder",
@@ -175,6 +175,13 @@
       "start_time": "2026-12-29 14:00:00",
       "duration": "4小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/146177?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "AtCoder Grand Contest 081",
+      "start_time": "2026-12-27 20:00:00",
+      "duration": "3小时0分钟",
+      "url": "https://atcoder.jp/contests/agc081"
     },
     {
       "platform": "NowCoder",
@@ -357,13 +364,6 @@
       "start_time": "2026-12-13 13:00:00",
       "duration": "4小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145205?from=acm_calendar"
-    },
-    {
-      "platform": "LeetCode",
-      "name": "Weekly Contest 532",
-      "start_time": "2026-12-13 10:30:00",
-      "duration": "1小时30分钟",
-      "url": "https://leetcode.com/contest/weekly-contest-532"
     }
   ]
 }
