@@ -28,3 +28,12 @@ jobs:
 
       - name: Run mailer tests
         run: python tests/test_mailer.py -v
+
+      - name: Run feed generator tests
+        run: python tests/test_generate_feeds.py -v
+
+      - name: Run favorites tests (if present)
+        run: |
+          if [ -f tests/test_contest_favorites.js ]; then
+            node tests/test_contest_favorites.js
+          fi

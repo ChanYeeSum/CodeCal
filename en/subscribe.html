@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../calendar.css">
     <link rel="stylesheet" href="../index.css">
     <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../feeds.css">
 </head>
 
 <body>
@@ -49,6 +50,16 @@
         </nav>
 
         <div class="subscribe-container">
+            <div class="feed-subscribe">
+                <h2>Fixed subscription links (auto-updated)</h2>
+                <p>Add any link below to your calendar app. Contest data refreshes hourly with the website, no manual export needed.</p>
+                <div class="feed-link-row" v-for="feed in feedItems" :key="feed.file">
+                    <span class="feed-label">{{ feed.label }}</span>
+                    <input class="feed-url" type="text" :value="feedUrl(feed.file)" readonly @focus="$event.target.select()">
+                    <button class="feed-copy-btn" @click="copyFeedUrl(feed.file)">Copy</button>
+                </div>
+            </div>
+
             <div class="subscribe-info">
                 <h2> Export Contests to Calendar</h2>
                 <p>Pick the platforms and contests you want, then generate an .ics calendar file</p>
@@ -159,7 +170,15 @@
                     showThemeMenu: false,
                     dateFilter: 'all',
                     dateFrom: '',
-                    dateTo: ''
+                    dateTo: '',
+                    feedItems: [
+                        { label: 'All platforms', file: 'all.ics' },
+                        { label: 'Codeforces', file: 'codeforces.ics' },
+                        { label: 'LeetCode', file: 'leetcode.ics' },
+                        { label: 'NowCoder', file: 'nowcoder.ics' },
+                        { label: 'luogu', file: 'luogu.ics' },
+                        { label: 'AtCoder', file: 'atcoder.ics' }
+                    ]
                 }
             },
             computed: {
@@ -281,6 +300,19 @@
                 }
             },
             methods: {
+                feedUrl(file) {
+                    return new URL('../feeds/' + file, window.location.href).href;
+                },
+                copyFeedUrl(file) {
+                    const url = this.feedUrl(file);
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url)
+                            .then(() => showToast('Feed link copied'))
+                            .catch(() => showToast('Copy failed. Please copy manually.'));
+                    } else {
+                        showToast('Copy failed. Please copy manually.');
+                    }
+                },
                 getSelectedContestItems() {
                     return this.contests
                         .filter(contest => this.selectedContests.includes(contest.url))

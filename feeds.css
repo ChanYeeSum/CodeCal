@@ -1,0 +1,59 @@
+.feed-subscribe {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: var(--card-background);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--border-color);
+}
+
+.feed-subscribe h2 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+}
+
+.feed-subscribe p {
+    margin: 0 0 16px;
+    color: var(--secondary-text);
+    font-size: 0.9rem;
+}
+
+.feed-link-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.feed-label {
+    flex: 0 0 110px;
+    font-weight: 600;
+}
+
+.feed-url {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--background-color);
+    color: var(--text-color);
+    font-family: monospace;
+    font-size: 0.85rem;
+}
+
+.feed-copy-btn {
+    padding: 8px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--card-background);
+    color: var(--text-color);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--border-color);
+}
+
+.feed-copy-btn:hover {
+    background: var(--accent-color);
+    color: white;
+}
