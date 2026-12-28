@@ -117,6 +117,23 @@ assert.deepStrictEqual(names(core.filterByDateRange(ALL, { preset: 'custom', fro
 assert.deepStrictEqual(names(core.filterByDateRange(ALL, { preset: 'custom', from: '2026-01-08', to: '2026-01-08', now: NOW })), ['Later Contest']);
 assert.strictEqual(core.filterByDateRange(ALL, { preset: 'all', now: NOW }).length, 10);
 
+// --- 日历视图范围过滤 ---
+assert.deepStrictEqual(names(core.filterContestsByRange(
+  ALL, '2026-01-01T00:00:00+08:00', '2026-01-02T00:00:00+08:00'
+)), ['Ongoing Cup', 'Today Round']);
+assert.deepStrictEqual(names(core.filterContestsByRange(
+  ALL, Date.parse('2026-01-01T00:00:00+08:00'), new Date('2026-01-02T00:00:00+08:00')
+)), ['Ongoing Cup', 'Today Round']);
+assert.deepStrictEqual(names(core.filterContestsByRange(
+  ALL, '2026-01-01T22:00:00+08:00', '2026-01-02T09:30:00+08:00'
+)), []);
+assert.deepStrictEqual(names(core.filterContestsByRange(
+  ALL, '2026-01-30T00:00:00+08:00', '2026-01-31T00:00:00+08:00'
+)), ['Month Edge']);
+assert.deepStrictEqual(names(core.filterContestsByRange(ALL, 'bad', '2026-01-02T00:00:00+08:00')), []);
+assert.deepStrictEqual(names(core.filterContestsByRange(ALL, '2026-01-02T00:00:00+08:00', '2026-01-01T00:00:00+08:00')), []);
+assert.deepStrictEqual(names(core.filterContestsByRange([null, contest({ name: 'Bad', start_time: 'nope' })], NOW, '2026-02-01T00:00:00+08:00')), []);
+
 // --- ICS ---
 assert.strictEqual(core.escapeIcsText('a\\b;c,d\ne'), 'a\\\\b\\;c\\,d\\ne');
 const icsContest = contest({ name: 'A,B;C', platform: 'NowCoder', start_time: '2026-01-01 20:00:00', duration: '2小时0分钟' });
@@ -135,9 +152,41 @@ assert.ok(ics.includes('SUMMARY:A\\,B\\;C'));
 assert.ok(ics.includes('DESCRIPTION:平台：NowCoder\\n比赛链接：https://example.com/contest/sample'));
 assert.ok(ics.includes('UID:https___example_com_contest_sample@codecal'));
 assert.strictEqual((ics.match(/BEGIN:VEVENT/g) || []).length, 1);
+assert.ok(!ics.includes('BEGIN:VALARM'));
 const icsEn = core.buildIcs([icsContest], { lang: 'en', calendarName: 'My Cal', now: NOW });
 assert.ok(icsEn.includes('DESCRIPTION:Platform: NowCoder\\nContest link: https://example.com/contest/sample'));
 assert.ok(icsEn.includes('X-WR-CALNAME:My Cal'));
+assert.ok(!icsEn.includes('BEGIN:VALARM'));
+
+// --- ICS 提醒 ---
+[
+  [0, 'PT0M'],
+  [10, '-PT10M'],
+  [60, '-PT1H'],
+  [90, '-PT1H30M'],
+  [1440, '-P1D'],
+  [10080, '-P7D']
+].forEach(([minutes, trigger]) => {
+  const out = core.buildIcs([icsContest], { lang: 'zh', now: NOW, reminderMinutes: minutes });
+  assert.ok(out.includes(
+    'BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:' + trigger
+    + '\r\nDESCRIPTION:比赛提醒：A\\,B\\;C\r\nEND:VALARM\r\nEND:VEVENT'
+  ), `reminder ${minutes} should render ${trigger}`);
+});
+assert.ok(core.buildIcs([icsContest], { lang: 'en', now: NOW, reminderMinutes: 10 })
+  .includes('DESCRIPTION:Contest reminder: A\\,B\\;C'));
+[undefined, null, -1, 1.5, 10081, '10', true, NaN, Infinity].forEach(value => {
+  assert.ok(!core.buildIcs([icsContest], { now: NOW, reminderMinutes: value }).includes('BEGIN:VALARM'));
+});
+const multiReminder = core.buildIcs(
+  [icsContest, contest({ name: 'Second', url: 'https://example.com/second' })],
+  { now: NOW, reminderMinutes: 10 }
+);
+assert.strictEqual((multiReminder.match(/BEGIN:VALARM/g) || []).length, 2);
+multiReminder.split('BEGIN:VEVENT').slice(1).forEach(block => {
+  assert.strictEqual((block.match(/BEGIN:VALARM/g) || []).length, 1);
+  assert.ok(block.indexOf('BEGIN:VALARM') < block.indexOf('END:VEVENT'));
+});
 
 // --- Google 日历链接 ---
 const gurl = core.buildGoogleCalendarUrl(icsContest, 'zh');

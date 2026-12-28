@@ -269,6 +269,22 @@
     return sortContests(filtered, 'time');
   }
 
+  function filterContestsByRange(contests, rangeStart, rangeEnd) {
+    var fromDate = rangeStart === undefined || rangeStart === null ? null : parseStart(rangeStart);
+    var toDate = rangeEnd === undefined || rangeEnd === null ? null : parseStart(rangeEnd);
+    var fromMs = fromDate ? fromDate.getTime() : null;
+    var toMs = toDate ? toDate.getTime() : null;
+    if (fromMs === null || toMs === null || fromMs >= toMs) return [];
+    var filtered = (contests || []).filter(function (contest) {
+      if (!contest || typeof contest !== 'object') return false;
+      var startMs = startMsOf(contest);
+      if (startMs === null) return false;
+      var endMs = startMs + parseDurationMs(contest.duration);
+      return startMs < toMs && endMs > fromMs;
+    });
+    return sortContests(filtered, 'time');
+  }
+
   function filterContests(contests, options) {
     options = options || {};
     var nowMs = toTimestamp(options.now);
@@ -346,6 +362,24 @@
     return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   }
 
+  function normalizeReminderMinutes(value) {
+    if (value === undefined || value === null || typeof value !== 'number') return null;
+    if (!isFinite(value) || !Number.isInteger(value) || value < 0 || value > 10080) return null;
+    return value;
+  }
+
+  function formatReminderTrigger(minutes) {
+    if (minutes === 0) return 'PT0M';
+    var days = Math.floor(minutes / 1440);
+    var hours = Math.floor((minutes % 1440) / 60);
+    var mins = minutes % 60;
+    if (days && !hours && !mins) return '-P' + days + 'D';
+    var timeParts = [];
+    if (hours) timeParts.push(hours + 'H');
+    if (mins) timeParts.push(mins + 'M');
+    return '-P' + (days ? days + 'D' : '') + 'T' + timeParts.join('');
+  }
+
   function buildUid(contest, index) {
     var raw = String((contest && contest.url) || '').trim();
     if (!raw) {
@@ -370,6 +404,7 @@
       ? formatIcsUtc(parseStart(options.now))
       : formatIcsUtc(new Date());
     if (!stamp) stamp = formatIcsUtc(new Date());
+    var reminderMinutes = normalizeReminderMinutes(options.reminderMinutes);
 
     (contests || []).forEach(function (contest, index) {
       if (!contest || typeof contest !== 'object') return;
@@ -388,6 +423,15 @@
       lines.push('SUMMARY:' + escapeIcsText(contest.name));
       lines.push('DESCRIPTION:' + escapeIcsText(description));
       if (url) lines.push('URL:' + url);
+      if (reminderMinutes !== null) {
+        lines.push('BEGIN:VALARM');
+        lines.push('ACTION:DISPLAY');
+        lines.push('TRIGGER:' + formatReminderTrigger(reminderMinutes));
+        lines.push('DESCRIPTION:' + escapeIcsText(en
+          ? 'Contest reminder: ' + (contest.name || '')
+          : '比赛提醒：' + (contest.name || '')));
+        lines.push('END:VALARM');
+      }
       lines.push('END:VEVENT');
     });
 
@@ -426,6 +470,7 @@
     getCountdown: getCountdown,
     sortContests: sortContests,
     filterByDateRange: filterByDateRange,
+    filterContestsByRange: filterContestsByRange,
     filterContests: filterContests,
     getStats: getStats,
     escapeIcsText: escapeIcsText,

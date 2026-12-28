@@ -1134,3 +1134,90 @@ body {
     transform: none;
   }
 }
+
+/* ============================================
+   CodeCal 2.0 日历当前视图导出
+   ============================================ */
+
+.calendar-export-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--bg-tertiary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.calendar-export-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.calendar-export-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.calendar-export-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calendar-export-select,
+.calendar-export-btn {
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 2px 2px 0px var(--border-color);
+}
+
+.calendar-export-btn {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.calendar-export-btn:hover:not(:disabled) {
+  background: var(--accent-color);
+  color: white;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--border-color);
+}
+
+.calendar-export-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.calendar-export-select:focus-visible,
+.calendar-export-btn:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .calendar-export-bar {
+    padding: 12px 16px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-export-btn,
+  .calendar-export-btn:hover:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}

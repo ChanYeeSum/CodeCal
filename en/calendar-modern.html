@@ -134,6 +134,22 @@
       <!-- Calendar main area -->
       <main class="main-content">
         <div class="calendar-wrapper">
+          <div class="calendar-export-bar">
+            <span class="calendar-export-count" role="status" aria-live="polite">{{ exportCountText }}</span>
+            <div class="calendar-export-controls">
+              <label class="calendar-export-label" for="calendar-export-reminder">Reminder</label>
+              <select id="calendar-export-reminder" class="calendar-export-select" v-model="exportReminder">
+                <option :value="null">No reminder</option>
+                <option :value="0">At start</option>
+                <option :value="10">10 min before</option>
+                <option :value="60">1 hour before</option>
+                <option :value="1440">1 day before</option>
+              </select>
+              <button type="button" class="calendar-export-btn" @click="exportCurrentView" :disabled="exportContests.length === 0">
+                Export current view
+              </button>
+            </div>
+          </div>
           <div id="calendar"></div>
         </div>
       </main>
@@ -211,6 +227,8 @@
           selectedPlatform: 'all',
           selectedContest: null,
           onlyFavorites: false,
+          exportReminder: null,
+          viewRange: null,
           favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
           sidebarExpanded: window.innerWidth > 1024,
           currentYear: new Date().getFullYear(),
@@ -244,6 +262,14 @@
             .sort((a, b) => a._date - b._date)
             .slice(0, 5)
             .map(({ _date, ...c }) => c);
+        },
+        exportContests() {
+          const range = this.getCurrentViewRange();
+          if (!range) return [];
+          return CodeCalCore.filterContestsByRange(this.filteredContests, range.startMs, range.endMs);
+        },
+        exportCountText() {
+          return `${this.exportContests.length} contests in current view`;
         },
         dateRangeText() {
           if (this.filteredContests.length === 0) {
@@ -346,10 +372,67 @@
 
             eventContent: this.renderEventContent,
             eventClick: this.handleEventClick,
-            eventDidMount: this.handleEventDidMount
+            eventDidMount: this.handleEventDidMount,
+            datesSet: this.handleDatesSet
           });
 
           this.calendar.render();
+          this.syncViewRange();
+        },
+
+        getCurrentViewRange() {
+          if (this.viewRange) return this.viewRange;
+          if (!this.calendar || !this.calendar.view) return null;
+          const view = this.calendar.view;
+          if (!view.activeStart || !view.activeEnd) return null;
+          return {
+            startMs: view.activeStart.getTime(),
+            endMs: view.activeEnd.getTime()
+          };
+        },
+
+        handleDatesSet(info) {
+          this.viewRange = {
+            startMs: info.start.getTime(),
+            endMs: info.end.getTime()
+          };
+        },
+
+        syncViewRange() {
+          const range = this.getCurrentViewRange();
+          if (range) this.viewRange = range;
+        },
+
+        exportCurrentView() {
+          const list = this.exportContests;
+          const range = this.getCurrentViewRange();
+          if (!list.length || !range) return;
+          let objectUrl = null;
+          try {
+            const ics = CodeCalCore.buildIcs(list, {
+              lang: 'en',
+              calendarName: 'CodeCal Current View',
+              reminderMinutes: this.exportReminder === null ? null : Number(this.exportReminder)
+            });
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const startKey = CodeCalCore.getDateKey(range.startMs);
+            const endKey = CodeCalCore.getDateKey(range.endMs);
+            link.href = objectUrl;
+            link.download = `codecal-calendar-${startKey}-${endKey}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            this.showToast(`Exported ${list.length} contests from current view`);
+          } catch (error) {
+            console.error('Export current calendar view failed:', error);
+            this.showToast('Failed to export current view. Please try again.', 'error');
+          } finally {
+            if (objectUrl) {
+              setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            }
+          }
         },
 
         calculateEndTime(contest) {
