@@ -227,9 +227,9 @@
                     <span v-else-if="availabilityOf(contest) === 'unavailable'" class="availability-tag unavailable">✗ Outside your availability</span>
                 </div>
                 <div v-if="journalNote(contest.url)" class="journal-note-display">{{ journalNote(contest.url) }}</div>
-                <details v-if="journalEditing === contest.url" class="journal-edit" open>
+                <details v-if="journalEditing === contest.url" class="journal-edit" :open="journalEditing === contest.url">
                     <summary class="journal-summary">Note</summary>
-                    <textarea class="journal-note-input" v-model="journalDraft(contest.url).note" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
+                    <textarea class="journal-note-input" :value="journalNoteValue(contest.url)" @input="setJournalNoteValue(contest.url, $event.target.value)" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
                     <div class="journal-actions">
                         <button class="action-btn" type="button" @click="saveJournalNote(contest)">Save</button>
                         <button class="action-btn" type="button" @click="journalEditing = null">Cancel</button>
@@ -620,11 +620,15 @@
                 journalNoteAria(url) {
                     return this.journalHasNote(url) ? 'Edit contest note' : 'Add contest note';
                 },
-                journalDraft(url) {
+                journalNoteValue(url) {
+                    var draft = this.journalDrafts[url];
+                    return draft ? draft.note : '';
+                },
+                setJournalNoteValue(url, value) {
                     if (!this.journalDrafts[url]) {
-                        this.journalDrafts[url] = { note: this.journalNote(url) };
+                        this.journalDrafts[url] = { note: '' };
                     }
-                    return this.journalDrafts[url];
+                    this.journalDrafts[url].note = value;
                 },
                 cycleJournalStatus(contest) {
                     var current = this.journalStatus(contest.url);
@@ -644,7 +648,7 @@
                     if (!journalStore) return;
                     var url = contest.url;
                     var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
-                    var note = this.journalDraft(url).note;
+                    var note = this.journalNoteValue(url);
                     if (note.length > 500) note = note.slice(0, 500);
                     journalStore.set(url, { status: entry.status, note: note });
                     this.journalEditing = null;

@@ -620,11 +620,15 @@
                 journalNoteAria(url) {
                     return this.journalHasNote(url) ? '编辑比赛备注' : '添加比赛备注';
                 },
-                journalDraft(url) {
+                journalNoteValue(url) {
+                    var draft = this.journalDrafts[url];
+                    return draft ? draft.note : '';
+                },
+                setJournalNoteValue(url, value) {
                     if (!this.journalDrafts[url]) {
-                        this.journalDrafts[url] = { note: this.journalNote(url) };
+                        this.journalDrafts[url] = { note: '' };
                     }
-                    return this.journalDrafts[url];
+                    this.journalDrafts[url].note = value;
                 },
                 cycleJournalStatus(contest) {
                     var current = this.journalStatus(contest.url);
@@ -644,7 +648,7 @@
                     if (!journalStore) return;
                     var url = contest.url;
                     var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
-                    var note = this.journalDraft(url).note;
+                    var note = this.journalNoteValue(url);
                     if (note.length > 500) note = note.slice(0, 500);
                     journalStore.set(url, { status: entry.status, note: note });
                     this.journalEditing = null;
