@@ -541,3 +541,132 @@ body.ai-open {
     transform: none;
   }
 }
+
+.ai-profile {
+  border: 2px solid var(--border-color, #000);
+  border-radius: 10px;
+  margin-top: 6px;
+  background: var(--background-color, #F8F9FA);
+}
+
+.ai-profile > summary {
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ai-profile > summary::before {
+  content: "▸ ";
+}
+
+.ai-profile[open] > summary::before {
+  content: "▾ ";
+}
+
+.ai-profile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.ai-profile-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--secondary-text, #666);
+}
+
+.ai-profile-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.ai-profile-platform {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-color, #2B2D42);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-profile-goal-counter {
+  align-self: flex-end;
+  font-size: 0.72rem;
+  color: var(--secondary-text, #666);
+}
+
+.ai-profile-include {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-color, #2B2D42);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-profile-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--secondary-text, #666);
+}
+
+.ai-profile-privacy {
+  margin: 6px 0 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--secondary-text, #666);
+  border-top: 1px solid var(--border-color, #000);
+  padding-top: 8px;
+}
+
+.ai-profile-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ai-profile-save,
+.ai-profile-clear {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 2px solid var(--border-color, #000);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ai-profile-save {
+  color: #fff;
+  background: var(--primary-color, #2B2D42);
+  box-shadow: 3px 3px 0 var(--border-color, #000);
+}
+
+.ai-profile-save:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--border-color, #000);
+}
+
+.ai-profile-clear {
+  color: var(--text-color, #2B2D42);
+  background: var(--background-color, #F8F9FA);
+}
+
+.ai-profile-save:focus-visible,
+.ai-profile-clear:focus-visible,
+.ai-profile-platform input:focus-visible,
+.ai-profile-include input:focus-visible,
+#ai-profile-level:focus-visible,
+#ai-profile-goal:focus-visible,
+#ai-profile-hours:focus-visible {
+  outline: 3px solid var(--accent-color, #FF4D6D);
+  outline-offset: 2px;
+}
