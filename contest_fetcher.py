@@ -9,7 +9,8 @@ import re
 import urllib.parse
 
 REQUEST_TIMEOUT = 15
-
+KNOWN_PLATFORMS = ("Codeforces", "LeetCode", "NowCoder", "luogu", "AtCoder")
+REQUIRED_CONTEST_FIELDS = ("platform", "name", "start_time", "duration", "url")
 
 
 class ContestFetcher:
@@ -536,10 +537,79 @@ class ContestFetcher:
         
         all_contests = codeforces_contests + leetcode_contests + nowcoder_contests + luogu_contests + atcoder_contests
         
+        all_contests = self.clean_contests(all_contests)
+
         # 按开始时间排序
         all_contests.sort(key=lambda x: x['start_time'], reverse=True)
         
         return all_contests
+
+    def clean_contests(self, contests):
+        source = contests or []
+        cleaned = []
+        seen = set()
+        for contest in source:
+            if not isinstance(contest, dict):
+                continue
+            if any(
+                not isinstance(contest.get(field), str) or not contest.get(field).strip()
+                for field in REQUIRED_CONTEST_FIELDS
+            ):
+                continue
+
+            platform = contest["platform"].strip()
+            if platform not in KNOWN_PLATFORMS:
+                continue
+
+            start_time = contest["start_time"].strip()
+            try:
+                datetime.datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+
+            url = contest["url"].strip()
+            if not (url.startswith("http://") or url.startswith("https://")):
+                continue
+
+            key = (platform, url)
+            if key in seen:
+                continue
+            seen.add(key)
+
+            item = {
+                **contest,
+                "platform": platform,
+                "name": contest["name"].strip(),
+                "start_time": start_time,
+                "duration": contest["duration"].strip(),
+                "url": url,
+            }
+            cleaned.append(item)
+
+        print(f"Cleaned contests: {len(cleaned)} kept from {len(source)}")
+        return cleaned
+
+    def _load_existing_contests(self):
+        out_path = Path(self.output_file)
+        try:
+            data = json.loads(out_path.read_text(encoding="utf-8"))
+            contests = data.get("contests", []) if isinstance(data, dict) else []
+            return contests if isinstance(contests, list) else []
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return []
+
+    def merge_with_existing(self, fresh, existing):
+        fresh_cleaned = self.clean_contests(fresh)
+        existing_cleaned = self.clean_contests(existing)
+        fresh_platforms = {c["platform"] for c in fresh_cleaned}
+        now_str = datetime.datetime.now(self.timezone).strftime("%Y-%m-%d %H:%M:%S")
+        retained = [
+            c for c in existing_cleaned
+            if c["platform"] not in fresh_platforms and c["start_time"] >= now_str
+        ]
+        if retained:
+            print(f"Keeping {len(retained)} cached contests for platforms without fresh data")
+        return fresh_cleaned + retained
     
     def save_contests(self, contests):
         """
@@ -576,9 +646,14 @@ class ContestFetcher:
         """
         运行获取器
         """
-        contests = self.fetch_all_contests()
-        self.save_contests(contests)
-        return contests
+        fresh = self.fetch_all_contests()
+        if not fresh:
+            self.save_contests([])
+            return []
+        existing = self._load_existing_contests()
+        merged = self.merge_with_existing(fresh, existing)
+        self.save_contests(merged)
+        return merged
 
 
 if __name__ == "__main__":
