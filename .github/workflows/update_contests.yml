@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests beautifulsoup4 pytz
+          python -m pip install -r requirements.txt
 
       - name: Run contest fetcher
         run: python contest_fetcher.py

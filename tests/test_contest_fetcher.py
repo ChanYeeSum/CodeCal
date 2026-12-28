@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import datetime
 import json
 import tempfile
 import unittest
@@ -72,6 +73,87 @@ class TestContestFetcher(unittest.TestCase):
             data = json.loads(tmp_file.read_text(encoding="utf-8"))
             self.assertEqual(data["contests"], contests)
             self.assertIn("last_updated", data)
+
+    def _contest(self, **overrides):
+        contest = {
+            "platform": "Codeforces",
+            "name": "Contest 1",
+            "start_time": "2026-01-01 20:00:00",
+            "duration": "2小时0分钟",
+            "url": "https://example.com/1",
+        }
+        contest.update(overrides)
+        return contest
+
+    def test_clean_contests_filters_and_dedupes(self):
+        contests = [
+            self._contest(name="Valid 1", url="https://example.com/1"),
+            self._contest(name="Duplicate", url="https://example.com/1"),
+            self._contest(platform="LeetCode", name="Same URL other platform", url="https://example.com/1"),
+            {"platform": "Codeforces", "name": "Missing duration", "start_time": "2026-01-01 20:00:00", "url": "https://example.com/2"},
+            self._contest(name="Bad time", start_time="not-a-date", url="https://example.com/3"),
+            self._contest(name="Bad url", url="javascript:alert(1)"),
+            self._contest(platform="Unknown", name="Unknown platform", url="https://example.com/4"),
+            "not a dict",
+        ]
+        result = self.fetcher.clean_contests(contests)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["name"], "Valid 1")
+        self.assertEqual(result[1]["platform"], "LeetCode")
+        self.assertEqual(result[1]["name"], "Same URL other platform")
+
+    def test_clean_contests_trims_values(self):
+        contest = self._contest(
+            platform=" Codeforces ",
+            name="  Trimmed Name  ",
+            start_time=" 2026-01-01 20:00:00 ",
+            duration=" 2小时0分钟 ",
+            url=" https://example.com/trim ",
+        )
+        result = self.fetcher.clean_contests([contest])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["platform"], "Codeforces")
+        self.assertEqual(result[0]["name"], "Trimmed Name")
+        self.assertEqual(result[0]["start_time"], "2026-01-01 20:00:00")
+        self.assertEqual(result[0]["duration"], "2小时0分钟")
+        self.assertEqual(result[0]["url"], "https://example.com/trim")
+
+    def test_merge_with_existing_keeps_future_for_missing_platform(self):
+        now = datetime.datetime.now(self.fetcher.timezone)
+        future = (now + datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+        past = (now - datetime.timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+        fresh = [
+            self._contest(platform="LeetCode", name="Fresh LeetCode", start_time=future, url="https://leetcode.com/contest/fresh"),
+        ]
+        existing = [
+            self._contest(platform="Codeforces", name="Cached Future", start_time=future, url="https://codeforces.com/contest/future"),
+            self._contest(platform="Codeforces", name="Cached Past", start_time=past, url="https://codeforces.com/contest/past"),
+            self._contest(platform="LeetCode", name="Old LeetCode", start_time=future, url="https://leetcode.com/contest/old"),
+        ]
+        result = self.fetcher.merge_with_existing(fresh, existing)
+        names = [c["name"] for c in result]
+        self.assertEqual(names[0], "Fresh LeetCode")
+        self.assertIn("Cached Future", names)
+        self.assertNotIn("Cached Past", names)
+        self.assertNotIn("Old LeetCode", names)
+
+    def test_load_existing_contests_handles_bad_file(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_file = Path(tmpdir) / "contests.json"
+            tmp_file.write_text("{bad json", encoding="utf-8")
+            self.fetcher.output_file = str(tmp_file)
+            self.assertEqual(self.fetcher._load_existing_contests(), [])
+
+    def test_run_empty_fetch_keeps_file(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_file = Path(tmpdir) / "contests.json"
+            old_content = '{"last_updated": "2026-01-01 00:00:00", "contests": [{"platform": "Codeforces", "name": "Old", "start_time": "2099-01-01 20:00:00", "duration": "2小时0分钟", "url": "https://example.com/old"}]}'
+            tmp_file.write_text(old_content, encoding="utf-8")
+            self.fetcher.output_file = str(tmp_file)
+            with patch.object(self.fetcher, "fetch_all_contests", return_value=[]):
+                result = self.fetcher.run()
+            self.assertEqual(result, [])
+            self.assertEqual(tmp_file.read_text(encoding="utf-8"), old_content)
 
 
 if __name__ == "__main__":
