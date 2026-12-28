@@ -1,5 +1,7 @@
 # CodeCal - 编程竞赛日历
 
+[**简体中文**](README.md)
+
 一个现代化的编程竞赛日历网页应用，帮助竞赛爱好者追踪各大平台的比赛信息。
 
 > 更新：新增邮件提醒系统，可通过 GitHub Actions 实现每日比赛信息推送。
@@ -54,20 +56,30 @@
    cd CodeCal
    ```
 
-2. 单命令启动（网页服务 + 后台定时拉取）：
+2. 安装 Python 依赖：
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+3. 单命令启动（网页服务 + 后台定时拉取）：
    ```bash
    python scheduler.py
    ```
 
-3. 访问网页：
+4. 访问网页：
    - 中文版：`http://localhost:8080/zh-CN/`
    - 英文版：`http://localhost:8080/en/`
    - 根路径 `http://localhost:8080` 按浏览器语言自动跳转
 
-4. 数据更新（`scheduler.py` 仅用于本地）：
+5. 数据更新（`scheduler.py` 仅用于本地）：
    - 启动时立即抓取一次，之后每 60 分钟自动更新 `contests.json`，`Ctrl+C` 停止
-   - 线上 GitHub Pages 由 GitHub Actions 每 15 分钟自动刷新，不依赖此脚本
+   - 线上 GitHub Pages 由 GitHub Actions 每小时自动刷新，不依赖此脚本
    - 手动单次抓取：`python contest_fetcher.py`
+   - 可选：本地运行单元测试：
+     ```bash
+     python tests/test_contest_fetcher.py -v
+     python tests/test_mailer.py -v
+     ```
 
 ### 配置邮件提醒
 
@@ -100,9 +112,9 @@
 - **GitHub Actions**：自动化部署
 
 ### 自动化流程
-- 每 15 分钟自动更新比赛数据
+- 每小时自动更新比赛数据（GitHub Actions 定时任务）
+- Pull Request / push 自动运行单元测试（GitHub Actions）
 - 智能缓存机制确保离线可用
-- 失败自动重试（最多 3 次）
 - 每日定时发送邮件提醒
 
 ## 项目结构
@@ -125,14 +137,19 @@ CodeCal/
 ├── calendar-modern.css     # 日历样式
 ├── platform-tag.css        # 平台标签样式
 ├── contests.json           # 比赛数据（根目录，供 Actions 更新）
+├── requirements.txt        # Python 依赖清单
 ├── contest_fetcher.py      # 数据爬取脚本
+├── contest-time.js         # 前端共享时间工具（北京时间统一）
 ├── scheduler.py            # 本地一键启动：web 服务 + 每 60 分钟定时爬取
+├── README.md               # 中文文档
+├── tests/                  # 单元测试（抓取 + 邮件）
 ├── mailer/                 # 邮件模块
 │   ├── send_contest_email.py
 │   ├── templates.py
 │   └── utils.py
 ├── icons/                  # 平台图标
 └── .github/workflows/      # GitHub Actions
+    └── ci.yml              # 单元测试 CI
 ```
 
 ## 自定义开发

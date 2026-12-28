@@ -21,6 +21,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="../calendar-modern.css">
   <link rel="stylesheet" href="../platform-tag-modern.css">
+  <script src="../contest-time.js"></script>
 </head>
 
 <body>
@@ -187,64 +188,33 @@
             { id: 'NowCoder', name: 'NowCoder', color: '#06b6d4' },
             { id: 'luogu', name: 'Luogu', color: '#22c55e' },
             { id: 'AtCoder', name: 'AtCoder', color: '#a855f7' }
-          ],
-          filteredContestsCache: null,
-          filteredContestsCacheKey: null,
-          upcomingContestsCache: null,
-          upcomingContestsCacheKey: null
+          ]
         };
       },
       computed: {
         filteredContests() {
-          const cacheKey = `${this.selectedPlatform}-${this.contests.length}`;
-          if (this.filteredContestsCacheKey === cacheKey && this.filteredContestsCache) {
-            return this.filteredContestsCache;
-          }
-          
-          let result;
-          if (this.selectedPlatform === 'all') {
-            result = this.contests;
-          } else {
-            result = this.contests.filter(contest => contest.platform === this.selectedPlatform);
-          }
-          
-          this.filteredContestsCache = result;
-          this.filteredContestsCacheKey = cacheKey;
-          return result;
+          if (this.selectedPlatform === 'all') return this.contests;
+          return this.contests.filter(c => c.platform === this.selectedPlatform);
         },
         upcomingContests() {
-          const cacheKey = `${this.filteredContestsCacheKey}-${Date.now()}`;
-          if (this.upcomingContestsCacheKey === cacheKey && this.upcomingContestsCache) {
-            return this.upcomingContestsCache;
-          }
-          
           const now = Date.now();
-          const result = this.filteredContests
-            .map(contest => ({
-              ...contest,
-              _date: new Date(contest.start_time).getTime()
-            }))
-            .filter(contest => contest._date > now)
+          return this.filteredContests
+            .map(c => ({ ...c, _date: (CodeCalTime.parse(c.start_time) || new Date(0)).getTime() }))
+            .filter(c => c._date > now)
             .sort((a, b) => a._date - b._date)
             .slice(0, 5)
-            .map(({ _date, ...contest }) => contest);
-          
-          this.upcomingContestsCache = result;
-          this.upcomingContestsCacheKey = cacheKey;
-          return result;
+            .map(({ _date, ...c }) => c);
         },
         dateRangeText() {
           if (this.filteredContests.length === 0) {
             return 'No contest data';
           }
           
-          const dates = this.filteredContests.map(c => new Date(c.start_time));
+          const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
           const earliest = new Date(Math.min(...dates));
           const latest = new Date(Math.max(...dates));
           
-          const formatDate = (d) => {
-            return `${d.getFullYear()}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`;
-          };
+          const formatDate = (d) => CodeCalTime.formatDate(d);
           
           const platform = this.platforms.find(p => p.id === this.selectedPlatform);
           const platformText = platform ? platform.name : 'All Platforms';
@@ -258,10 +228,6 @@
       },
       watch: {
         selectedPlatform() {
-          this.filteredContestsCache = null;
-          this.filteredContestsCacheKey = null;
-          this.upcomingContestsCache = null;
-          this.upcomingContestsCacheKey = null;
           this.refreshCalendar();
         },
         sidebarExpanded() {
@@ -310,6 +276,7 @@
 
           this.calendar = new FullCalendar.Calendar(calendarEl, {
             locale: 'en',
+            timeZone: 'Asia/Shanghai',
             initialView: 'dayGridMonth',
             headerToolbar: {
               left: 'prev,next today',
@@ -329,19 +296,7 @@
             weekends: true,
             height: 'auto',
 
-            events: this.filteredContests.map(contest => ({
-              id: contest.url,
-              title: contest.name,
-              start: contest.start_time,
-              end: this.calculateEndTime(contest),
-              extendedProps: {
-                platform: contest.platform,
-                duration: contest.duration,
-                url: contest.url
-              },
-              backgroundColor: this.getPlatformColor(contest.platform),
-              borderColor: 'transparent'
-            })),
+            events: this.buildCalendarEvents(this.filteredContests),
 
             eventContent: this.renderEventContent,
             eventClick: this.handleEventClick,
@@ -367,7 +322,8 @@
             });
           }
 
-          const startTime = new Date(contest.start_time);
+          const startTime = CodeCalTime.parse(contest.start_time);
+          if (!startTime) return null;
           startTime.setMinutes(startTime.getMinutes() + totalMinutes);
           return startTime;
         },
@@ -384,15 +340,25 @@
         },
 
         renderEventContent(arg) {
-          const platform = arg.event.extendedProps.platform;
+          const platform = arg.event.extendedProps.platform || '';
+          const { title } = arg.event;
+          const safePlatform = this.escapeHtml(platform);
+          const safePlatformClass = this.escapeHtml(platform.toLowerCase());
+          const safeTitle = this.escapeHtml(title);
           return {
             html: `
               <div class="contest-event" style="border-left-color: ${this.getPlatformColor(platform)}">
-                <span class="event-platform ${platform.toLowerCase()}">${platform}</span>
-                <span class="event-title">${arg.event.title}</span>
+                <span class="event-platform ${safePlatformClass}">${safePlatform}</span>
+                <span class="event-title">${safeTitle}</span>
               </div>
             `
           };
+        },
+
+        escapeHtml(value) {
+          return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+          }[ch]));
         },
 
         handleEventClick(info) {
@@ -410,22 +376,26 @@
           // tooltips or other interactions can be added here
         },
 
+        buildCalendarEvents(contests) {
+          return contests.map(contest => ({
+            id: contest.url,
+            title: contest.name,
+            start: CodeCalTime.toIso(contest.start_time),
+            end: this.calculateEndTime(contest),
+            extendedProps: {
+              platform: contest.platform,
+              duration: contest.duration,
+              url: contest.url
+            },
+            backgroundColor: this.getPlatformColor(contest.platform),
+            borderColor: 'transparent'
+          }));
+        },
+
         refreshCalendar() {
           if (this.calendar) {
             this.calendar.removeAllEvents();
-            this.calendar.addEventSource(this.filteredContests.map(contest => ({
-              id: contest.url,
-              title: contest.name,
-              start: contest.start_time,
-              end: this.calculateEndTime(contest),
-              extendedProps: {
-                platform: contest.platform,
-                duration: contest.duration,
-                url: contest.url
-              },
-              backgroundColor: this.getPlatformColor(contest.platform),
-              borderColor: 'transparent'
-            })));
+            this.calendar.addEventSource(this.buildCalendarEvents(this.filteredContests));
           }
         },
 
@@ -451,23 +421,22 @@
         },
 
         formatDay(dateStr) {
-          return new Date(dateStr).getDate();
+          const p = CodeCalTime.getParts(dateStr);
+          return p ? p.day : '';
         },
 
         formatMonth(dateStr) {
           const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-          return months[new Date(dateStr).getMonth()];
+          const p = CodeCalTime.getParts(dateStr);
+          return p ? months[p.month - 1] : '';
         },
 
         formatTime(dateStr) {
-          const date = new Date(dateStr);
-          return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+          return CodeCalTime.formatTime(dateStr);
         },
 
         formatDateTime(date) {
-          if (!date) return '';
-          const d = new Date(date);
-          return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
+          return CodeCalTime.formatDateTime(date);
         },
 
         formatDuration(d) {

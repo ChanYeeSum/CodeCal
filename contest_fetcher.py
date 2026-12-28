@@ -2,17 +2,28 @@ import requests
 import json
 import datetime
 import os
+from pathlib import Path
 from bs4 import BeautifulSoup
 import pytz
 import re
 import urllib.parse
 
+REQUEST_TIMEOUT = 15
+KNOWN_PLATFORMS = ("Codeforces", "LeetCode", "NowCoder", "luogu", "AtCoder")
+REQUIRED_CONTEST_FIELDS = ("platform", "name", "start_time", "duration", "url")
 
 
 class ContestFetcher:
     def __init__(self):
-        self.output_file = 'contests.json'
+        self.output_file = str(Path(__file__).resolve().parent / "contests.json")
         self.timezone = pytz.timezone('Asia/Shanghai')
+
+    def _safe_fetch(self, name, func):
+        try:
+            return func()
+        except Exception as e:
+            print(f"Error fetching {name} contests: {e}")
+            return []
 
 
     def fetch_codeforces_contests(self):
@@ -21,7 +32,11 @@ class ContestFetcher:
         """
         print("Fetching Codeforces contests...")
         url = "https://codeforces.com/api/contest.list"
-        response = requests.get(url)
+        try:
+            response = requests.get(url, timeout=REQUEST_TIMEOUT)
+        except Exception as e:
+            print(f"Error fetching Codeforces contests: {e}")
+            return []
         
         if response.status_code != 200:
             print(f"Error fetching Codeforces contests: {response.status_code}")
@@ -85,7 +100,7 @@ class ContestFetcher:
         '''
         
         try:
-            response = requests.post(url, json={'query': query}, headers=headers)
+            response = requests.post(url, json={'query': query}, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             
             data = response.json()
@@ -137,7 +152,7 @@ class ContestFetcher:
         }
         
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -216,7 +231,7 @@ class ContestFetcher:
         }
         
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             
             # 解析JSON响应
@@ -280,7 +295,7 @@ class ContestFetcher:
         }
         
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -371,7 +386,7 @@ class ContestFetcher:
         }
         
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             
             # 洛谷新版页面使用 lentille-context 标签存储数据
@@ -440,7 +455,7 @@ class ContestFetcher:
         }
     
         try:
-            response = requests.get(url, headers=headers)
+            response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
     
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -513,39 +528,132 @@ class ContestFetcher:
         """
         获取所有平台的比赛信息并合并
         """
-        codeforces_contests = self.fetch_codeforces_contests()
-        leetcode_contests = self.fetch_leetcode_contests()
-        nowcoder_contests = self.fetch_nowcoder_contests()
+        codeforces_contests = self._safe_fetch("Codeforces", self.fetch_codeforces_contests)
+        leetcode_contests = self._safe_fetch("LeetCode", self.fetch_leetcode_contests)
+        nowcoder_contests = self._safe_fetch("NowCoder", self.fetch_nowcoder_contests)
         #jisuanke_contests = self.fetch_jisuanke_contests()
-        luogu_contests = self.fetch_luogu_contests()
-        atcoder_contests = self.fetch_atcoder_contests()
+        luogu_contests = self._safe_fetch("Luogu", self.fetch_luogu_contests)
+        atcoder_contests = self._safe_fetch("AtCoder", self.fetch_atcoder_contests)
         
         all_contests = codeforces_contests + leetcode_contests + nowcoder_contests + luogu_contests + atcoder_contests
         
+        all_contests = self.clean_contests(all_contests)
+
         # 按开始时间排序
         all_contests.sort(key=lambda x: x['start_time'], reverse=True)
         
         return all_contests
+
+    def clean_contests(self, contests):
+        source = contests or []
+        cleaned = []
+        seen = set()
+        for contest in source:
+            if not isinstance(contest, dict):
+                continue
+            if any(
+                not isinstance(contest.get(field), str) or not contest.get(field).strip()
+                for field in REQUIRED_CONTEST_FIELDS
+            ):
+                continue
+
+            platform = contest["platform"].strip()
+            if platform not in KNOWN_PLATFORMS:
+                continue
+
+            start_time = contest["start_time"].strip()
+            try:
+                datetime.datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+
+            url = contest["url"].strip()
+            if not (url.startswith("http://") or url.startswith("https://")):
+                continue
+
+            key = (platform, url)
+            if key in seen:
+                continue
+            seen.add(key)
+
+            item = {
+                **contest,
+                "platform": platform,
+                "name": contest["name"].strip(),
+                "start_time": start_time,
+                "duration": contest["duration"].strip(),
+                "url": url,
+            }
+            cleaned.append(item)
+
+        print(f"Cleaned contests: {len(cleaned)} kept from {len(source)}")
+        return cleaned
+
+    def _load_existing_contests(self):
+        out_path = Path(self.output_file)
+        try:
+            data = json.loads(out_path.read_text(encoding="utf-8"))
+            contests = data.get("contests", []) if isinstance(data, dict) else []
+            return contests if isinstance(contests, list) else []
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return []
+
+    def merge_with_existing(self, fresh, existing):
+        fresh_cleaned = self.clean_contests(fresh)
+        existing_cleaned = self.clean_contests(existing)
+        fresh_platforms = {c["platform"] for c in fresh_cleaned}
+        now_str = datetime.datetime.now(self.timezone).strftime("%Y-%m-%d %H:%M:%S")
+        retained = [
+            c for c in existing_cleaned
+            if c["platform"] not in fresh_platforms and c["start_time"] >= now_str
+        ]
+        if retained:
+            print(f"Keeping {len(retained)} cached contests for platforms without fresh data")
+        return fresh_cleaned + retained
     
     def save_contests(self, contests):
         """
-        保存比赛信息到JSON文件
+        保存比赛信息到JSON文件。空结果不覆盖现有文件；原子写入避免写坏。
         """
-        with open(self.output_file, 'w', encoding='utf-8') as f:
-            json.dump({
-                'last_updated': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
-                'contests': contests
-            }, f, ensure_ascii=False, indent=2)
-        
+        if not contests:
+            print("No contests fetched, keeping existing contests.json unchanged")
+            return False
+
+        out_path = Path(self.output_file)
+        if out_path.exists():
+            try:
+                old = json.loads(out_path.read_text(encoding="utf-8"))
+                if old.get("contests") == contests:
+                    print("Contests unchanged, skip writing")
+                    return False
+            except (OSError, json.JSONDecodeError):
+                pass
+
+        out = {
+            'last_updated': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'contests': contests
+        }
+
+        tmp_path = Path(self.output_file).with_suffix(".json.tmp")
+        with open(tmp_path, 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, self.output_file)
+
         print(f"Saved {len(contests)} contests to {self.output_file}")
+        return True
     
     def run(self):
         """
         运行获取器
         """
-        contests = self.fetch_all_contests()
-        self.save_contests(contests)
-        return contests
+        fresh = self.fetch_all_contests()
+        if not fresh:
+            self.save_contests([])
+            return []
+        existing = self._load_existing_contests()
+        merged = self.merge_with_existing(fresh, existing)
+        self.save_contests(merged)
+        return merged
 
 
 if __name__ == "__main__":

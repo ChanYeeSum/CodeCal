@@ -6,11 +6,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscribe - CodeCal</title>
-    <script src="../main.js"></script>
+    <script src="../main.js" defer></script>
+    <script src="../contest-time.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <link rel="stylesheet" href="../calendar.css">
     <link rel="stylesheet" href="../index.css">
     <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../feeds.css">
 </head>
 
 <body>
@@ -48,6 +50,16 @@
         </nav>
 
         <div class="subscribe-container">
+            <div class="feed-subscribe">
+                <h2>Fixed subscription links (auto-updated)</h2>
+                <p>Add any link below to your calendar app. Contest data refreshes hourly with the website, no manual export needed.</p>
+                <div class="feed-link-row" v-for="feed in feedItems" :key="feed.file">
+                    <span class="feed-label">{{ feed.label }}</span>
+                    <input class="feed-url" type="text" :value="feedUrl(feed.file)" readonly @focus="$event.target.select()">
+                    <button class="feed-copy-btn" @click="copyFeedUrl(feed.file)">Copy</button>
+                </div>
+            </div>
+
             <div class="subscribe-info">
                 <h2> Export Contests to Calendar</h2>
                 <p>Pick the platforms and contests you want, then generate an .ics calendar file</p>
@@ -158,7 +170,15 @@
                     showThemeMenu: false,
                     dateFilter: 'all',
                     dateFrom: '',
-                    dateTo: ''
+                    dateTo: '',
+                    feedItems: [
+                        { label: 'All platforms', file: 'all.ics' },
+                        { label: 'Codeforces', file: 'codeforces.ics' },
+                        { label: 'LeetCode', file: 'leetcode.ics' },
+                        { label: 'NowCoder', file: 'nowcoder.ics' },
+                        { label: 'luogu', file: 'luogu.ics' },
+                        { label: 'AtCoder', file: 'atcoder.ics' }
+                    ]
                 }
             },
             computed: {
@@ -195,39 +215,45 @@
                         result = result.filter(c => c.name.toLowerCase().includes(search));
                     }
 
-                    const now = new Date();
-                    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    const todayKey = CodeCalTime.getDateKey(new Date());
+                    const todayStart = new Date(`${todayKey}T00:00:00+08:00`);
+                    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
 
                     if (this.dateFilter === 'today') {
-                        const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
                         result = result.filter(c => {
-                            const d = new Date(c.start_time);
-                            return d >= todayStart && d < todayEnd;
+                            const d = CodeCalTime.parse(c.start_time);
+                            return d && d >= todayStart && d < todayEnd;
                         });
                     } else if (this.dateFilter === 'week') {
                         const weekEnd = new Date(todayStart.getTime() + 7 * 24 * 60 * 60 * 1000);
                         result = result.filter(c => {
-                            const d = new Date(c.start_time);
-                            return d >= todayStart && d < weekEnd;
+                            const d = CodeCalTime.parse(c.start_time);
+                            return d && d >= todayStart && d < weekEnd;
                         });
                     } else if (this.dateFilter === 'month') {
                         const monthEnd = new Date(todayStart.getTime() + 30 * 24 * 60 * 60 * 1000);
                         result = result.filter(c => {
-                            const d = new Date(c.start_time);
-                            return d >= todayStart && d < monthEnd;
+                            const d = CodeCalTime.parse(c.start_time);
+                            return d && d >= todayStart && d < monthEnd;
                         });
                     } else if (this.dateFilter === 'custom') {
                         if (this.dateFrom) {
-                            const from = new Date(this.dateFrom + 'T00:00:00');
-                            result = result.filter(c => new Date(c.start_time) >= from);
+                            const from = new Date(this.dateFrom + 'T00:00:00+08:00');
+                            result = result.filter(c => {
+                                const d = CodeCalTime.parse(c.start_time);
+                                return d && d >= from;
+                            });
                         }
                         if (this.dateTo) {
-                            const to = new Date(this.dateTo + 'T23:59:59');
-                            result = result.filter(c => new Date(c.start_time) <= to);
+                            const to = new Date(this.dateTo + 'T23:59:59+08:00');
+                            result = result.filter(c => {
+                                const d = CodeCalTime.parse(c.start_time);
+                                return d && d <= to;
+                            });
                         }
                     }
 
-                    return result.sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+                    return result.sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 filterSummaryText() {
                     if (this.filteredContests.length === 0) {
@@ -274,17 +300,34 @@
                 }
             },
             methods: {
+                feedUrl(file) {
+                    return new URL('../feeds/' + file, window.location.href).href;
+                },
+                copyFeedUrl(file) {
+                    const url = this.feedUrl(file);
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url)
+                            .then(() => showToast('Feed link copied'))
+                            .catch(() => showToast('Copy failed. Please copy manually.'));
+                    } else {
+                        showToast('Copy failed. Please copy manually.');
+                    }
+                },
                 getSelectedContestItems() {
                     return this.contests
                         .filter(contest => this.selectedContests.includes(contest.url))
-                        .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+                        .sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 getContestDateRange(contests) {
                     if (!contests.length) {
                         return null;
                     }
 
-                    const timestamps = contests.map(contest => new Date(contest.start_time).getTime());
+                    const timestamps = contests
+                        .map(c => CodeCalTime.parse(c.start_time))
+                        .filter(Boolean)
+                        .map(d => d.getTime());
+                    if (!timestamps.length) return null;
                     return {
                         start: new Date(Math.min(...timestamps)),
                         end: new Date(Math.max(...timestamps))
@@ -301,10 +344,10 @@
                     return startText === endText ? startText : `${startText} ~ ${endText}`;
                 },
                 formatDateForDisplay(date) {
-                    return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
+                    return CodeCalTime.formatDate(date);
                 },
                 formatDateForFilename(date) {
-                    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                    return CodeCalTime.getDateKey(date);
                 },
                 sanitizeFilenamePart(text) {
                     return text
@@ -411,7 +454,7 @@
                     ];
 
                     contests.forEach(contest => {
-                        const startDate = new Date(contest.start_time.replace(/-/g, '/'));
+                        const startDate = this.parseContestStart(contest.start_time);
                         const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
                         const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
 
@@ -420,14 +463,24 @@
                         lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
                         lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
                         lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${contest.name}`);
-                        lines.push(`DESCRIPTION:Platform: ${contest.platform}\\nContest link: ${contest.url}`);
+                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
+                        lines.push(`DESCRIPTION:${this.escapeIcsText(`Platform: ${contest.platform}\nContest link: ${contest.url}`)}`);
                         lines.push(`URL:${contest.url}`);
                         lines.push('END:VEVENT');
                     });
 
                     lines.push('END:VCALENDAR');
                     return lines.join('\r\n');
+                },
+                parseContestStart(timeStr) {
+                    return CodeCalTime.parse(timeStr);
+                },
+                escapeIcsText(value) {
+                    return String(value ?? '')
+                        .replace(/\\/g, '\\\\')
+                        .replace(/;/g, '\\;')
+                        .replace(/,/g, '\\,')
+                        .replace(/\r?\n/g, '\\n');
                 },
                 parseDuration(duration) {
                     const hours = duration.match(/(\d+)小时/);
@@ -444,12 +497,8 @@
                     try {
                         const response = await fetch('../contests.json');
                         const data = await response.json();
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        this.contests = data.contests.filter(contest => {
-                            const contestDate = new Date(contest.start_time);
-                            return contestDate >= today;
-                        });
+                        const todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = data.contests.filter(contest => CodeCalTime.getDateKey(contest.start_time) >= todayKey);
                     } catch (error) {
                         console.error('Error fetching contests:', error);
                     }

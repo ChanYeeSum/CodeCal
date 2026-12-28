@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>编程竞赛日历</title>
-    <script src="../main.js"></script>
+    <script src="../main.js" defer></script>
+    <script src="../contest-time.js"></script>
+    <script src="../contest-favorites.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -26,15 +28,18 @@
         }
     </script>
     <div id="app" class="container">
-        <div class="header">
-            <h1>编程竞赛日历</h1>
+        <div class="header home-header">
+            <div class="header-title">
+                <h1>编程竞赛日历</h1>
+                <p class="header-subtitle">汇集 Codeforces、LeetCode、牛客、洛谷、AtCoder 等平台即将开始的比赛</p>
+            </div>
             <div class="header-actions">
-                <button class="action-btn" @click="exportCalendar" title="导出日历 (.ics)">
-                     订阅日历
+                <button class="action-btn" @click="exportCalendar" title="导出日历文件 (.ics)">
+                    导出 .ics
                 </button>
                 <button class="action-btn" onclick="location.href='../en/index.html'" title="English">EN</button>
                 <div class="theme-dropdown">
-                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle">
+                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle" :aria-label="getThemeTitle" :aria-expanded="showThemeMenu">
                         {{ getThemeIcon }}
                     </button>
                     <div class="theme-menu" v-if="showThemeMenu">
@@ -55,33 +60,91 @@
             </div>
         </div>
 
-        <nav class="view-switcher">
+        <nav class="view-switcher home-nav" aria-label="页面视图">
             <a href="index.html" class="nav-link active">列表视图</a>
             <a href="calendar-modern.html" class="nav-link">日历视图</a>
             <a href="subscribe.html" class="nav-link">订阅日历</a>
         </nav>
 
-        <div class="filters">
+        <div class="filters" role="group" aria-label="按平台筛选">
             <button v-for="platform in platforms" :key="platform"
-                :class="['filter-btn', { active: selectedPlatform === platform }]" @click="selectPlatform(platform)">
-                {{ platform === 'all' ? '全部' : platform }}
+                :class="['filter-btn', { active: selectedPlatform === platform }]"
+                :aria-pressed="selectedPlatform === platform"
+                @click="selectPlatform(platform)">
+                <span>{{ platform === 'all' ? '全部' : platform }}</span>
+                <span class="filter-count">{{ platformCount(platform) }}</span>
             </button>
         </div>
 
-        <div class="date-range-info" v-if="dateRangeText">
+        <div class="favorites-toolbar">
+            <div class="search-field">
+                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input type="search" v-model="searchText" class="search-input" placeholder="搜索比赛名称或平台..." aria-label="搜索比赛名称或平台">
+                <button v-if="searchText" type="button" class="search-clear" @click="searchText = ''" aria-label="清除搜索">✕</button>
+            </div>
+            <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> 收藏 ({{ favorites.length }})
+            </button>
+        </div>
+
+        <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
         </div>
 
-        <div class="contest-grid">
-            <div v-for="contest in filteredContests.slice().reverse()" :key="contest.url" class="contest-card">
-                <div :class="['platform-tag', contest.platform.toLowerCase()]">
-                    {{ contest.platform }}
+        <div class="status-banner error" v-if="loadError" role="alert">
+            <span>加载比赛数据失败，请检查网络后重试</span>
+            <button class="action-btn" @click="fetchContests">重试</button>
+        </div>
+
+        <div class="loading-block" v-if="loading" role="status" aria-live="polite">
+            <span class="sr-only">正在加载比赛数据…</span>
+            <div class="contest-grid" aria-hidden="true">
+                <div class="contest-card skeleton-card" v-for="n in 6" :key="n">
+                    <div class="skeleton skeleton-tag"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line short"></div>
+                    <div class="skeleton skeleton-link"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state home-empty" v-else-if="!loading && !loadError && filteredContests.length === 0" role="status">
+            <div class="empty-icon" aria-hidden="true">{{ contests.length === 0 ? '📭' : '🔍' }}</div>
+            <div class="empty-text">{{ contests.length === 0 ? '暂无比赛数据' : '没有符合条件的比赛' }}</div>
+            <p class="empty-hint">{{ contests.length === 0 ? '稍后再来看看，或刷新页面重试' : '试试更换关键词或清除筛选条件' }}</p>
+            <button v-if="hasActiveFilters" class="action-btn" @click="resetFilters">清除筛选</button>
+            <button v-else-if="contests.length === 0" class="action-btn" @click="fetchContests">重新加载</button>
+        </div>
+
+        <div class="contest-grid" v-else>
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing' }">
+                <div class="card-header">
+                    <div :class="['platform-tag', contest.platform.toLowerCase()]">
+                        {{ contest.platform }}
+                    </div>
+                    <div class="card-actions">
+                        <button class="icon-btn favorite-btn"
+                                :class="{ active: isFavorite(contest.url) }"
+                                @click="toggleFavorite(contest)"
+                                :title="isFavorite(contest.url) ? '取消收藏' : '收藏'"
+                                :aria-label="isFavorite(contest.url) ? '取消收藏' : '收藏'"
+                                :aria-pressed="isFavorite(contest.url)">
+                            {{ isFavorite(contest.url) ? '★' : '☆' }}
+                        </button>
+                        <button class="icon-btn copy-btn" @click="copyContestInfo(contest)" title="复制比赛信息" aria-label="复制比赛信息">📋</button>
+                    </div>
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
-                <button class="copy-btn" @click="copyContestInfo(contest)" title="复制比赛信息">📋</button>
-                <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                <div class="contest-meta-row">
+                    <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
+                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                </div>
                 <div class="contest-duration">持续时间：{{ contest.duration }}</div>
-                <a :href="contest.url" target="_blank" class="contest-link">查看详情 →</a>
+                <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">查看详情 <span aria-hidden="true">→</span></a>
             </div>
         </div>
 
@@ -89,7 +152,7 @@
             最后更新时间：{{ updateTime }}
         </div>
         
-        <div id="toast-container"></div>
+        <div id="toast-container" aria-live="polite"></div>
 
         <footer class="footer">
             <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
@@ -110,10 +173,17 @@
                     selectedPlatform: 'all',
                     platforms: ['all', 'Codeforces', 'LeetCode', 'NowCoder', 'luogu', 'AtCoder'],
                     updateTime: '',
+                    loadError: false,
+                    loading: true,
+                    nowTs: Date.now(),
+                    clockTimer: null,
                     theme: localStorage.getItem('theme') || 'light',
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
-                    currentYear: new Date().getFullYear()
+                    currentYear: new Date().getFullYear(),
+                    searchText: '',
+                    onlyFavorites: false,
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                 }
             },
             computed: {
@@ -136,25 +206,35 @@
                     return titles[this.themeMode] || '切换主题';
                 },
                 filteredContests() {
-                    if (this.selectedPlatform === 'all') {
-                        return this.contests.sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+                    let list = this.selectedPlatform === 'all'
+                        ? this.contests
+                        : this.contests.filter(c => c.platform === this.selectedPlatform);
+
+                    const query = this.searchText.trim().toLowerCase();
+                    if (query) {
+                        list = list.filter(c =>
+                            (c.name || '').toLowerCase().includes(query) ||
+                            (c.platform || '').toLowerCase().includes(query)
+                        );
                     }
-                    return this.contests.filter(contest =>
-                        contest.platform === this.selectedPlatform
-                    ).sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+
+                    if (this.onlyFavorites) {
+                        const favoriteSet = new Set(this.favorites);
+                        list = list.filter(c => favoriteSet.has(c.url));
+                    }
+
+                    return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
-                        return '暂无比赛数据';
+                        return this.contests.length === 0 ? '暂无比赛数据' : '没有符合条件的比赛';
                     }
                     
-                    const dates = this.filteredContests.map(c => new Date(c.start_time));
+                    const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
                     
-                    const formatDate = (d) => {
-                        return `${d.getFullYear()}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getDate().toString().padStart(2, '0')}`;
-                    };
+                    const formatDate = (d) => CodeCalTime.formatDate(d);
                     
                     const platformText = this.selectedPlatform === 'all' ? '所有平台' : this.selectedPlatform;
                     
@@ -163,8 +243,10 @@
                     }
                     
                     return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
+                },
+                hasActiveFilters() {
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites;
                 }
-                
             },
             watch: {
                 themeMode: {
@@ -183,7 +265,13 @@
                 });
             },
             mounted() {
-                this.fetchContests()
+                this.fetchContests();
+                this.clockTimer = setInterval(() => {
+                    this.nowTs = Date.now();
+                }, 30000);
+            },
+            beforeUnmount() {
+                if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
                 selectPlatform(platform) {
@@ -192,11 +280,57 @@
                         showToast(this.dateRangeText);
                     }
                 },
+                platformCount(platform) {
+                    if (platform === 'all') return this.contests.length;
+                    return this.contests.filter(c => c.platform === platform).length;
+                },
+                resetFilters() {
+                    this.selectedPlatform = 'all';
+                    this.searchText = '';
+                    this.onlyFavorites = false;
+                },
+                dayDiff(targetKey, baseKey) {
+                    if (!targetKey || !baseKey) return null;
+                    const [ty, tm, td] = targetKey.split('-').map(Number);
+                    const [by, bm, bd] = baseKey.split('-').map(Number);
+                    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+                },
+                contestStatus(contest) {
+                    const start = CodeCalTime.parse(contest.start_time);
+                    if (!start) return { kind: 'unknown', label: '' };
+                    const now = this.nowTs;
+                    const end = start.getTime() + this.parseDuration(contest.duration);
+                    if (now >= start.getTime() && now < end) {
+                        return { kind: 'ongoing', label: '进行中' };
+                    }
+                    if (now >= end) {
+                        return { kind: 'ended', label: '已结束' };
+                    }
+                    const diff = this.dayDiff(
+                        CodeCalTime.getDateKey(start),
+                        CodeCalTime.getDateKey(new Date(now))
+                    );
+                    if (diff === null) return { kind: 'unknown', label: '' };
+                    if (diff <= 0) return { kind: 'today', label: '今天' };
+                    if (diff === 1) return { kind: 'soon', label: '明天' };
+                    return { kind: diff <= 7 ? 'soon' : 'later', label: `${diff} 天后` };
+                },
                 copyContestInfo(contest) {
                     const text = `${contest.name}\n开始时间：${contest.start_time}\n平台：${contest.platform}\n比赛链接：${contest.url}\n \n \n 来源：https://chanyeesum.github.io/CodeCal/zh-CN/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
                     navigator.clipboard.writeText(text)
                         .then(() => showToast('已复制比赛信息'))
-                        .catch(err => console.error('复制失败:', err));
+                        .catch(err => {
+                            console.error('复制失败:', err);
+                            showToast('复制失败，请手动复制');
+                        });
+                },
+                isFavorite(url) {
+                    return this.favorites.includes(url);
+                },
+                toggleFavorite(contest) {
+                    const added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? '已收藏' : '已取消收藏');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
@@ -243,7 +377,7 @@
                     ];
                     
                     this.contests.forEach(contest => {
-                        const startDate = new Date(contest.start_time.replace(/-/g, '/'));
+                        const startDate = this.parseContestStart(contest.start_time);
                         const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
                         const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
                         
@@ -252,14 +386,24 @@
                         lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
                         lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
                         lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${contest.name}`);
-                        lines.push(`DESCRIPTION:平台：${contest.platform}\\n比赛链接：${contest.url}`);
+                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
+                        lines.push(`DESCRIPTION:${this.escapeIcsText(`平台：${contest.platform}\n比赛链接：${contest.url}`)}`);
                         lines.push(`URL:${contest.url}`);
                         lines.push('END:VEVENT');
                     });
                     
                     lines.push('END:VCALENDAR');
                     return lines.join('\r\n');
+                },
+                parseContestStart(timeStr) {
+                    return CodeCalTime.parse(timeStr);
+                },
+                escapeIcsText(value) {
+                    return String(value ?? '')
+                        .replace(/\\/g, '\\\\')
+                        .replace(/;/g, '\\;')
+                        .replace(/,/g, '\\,')
+                        .replace(/\r?\n/g, '\\n');
                 },
                 parseDuration(duration) {
                     const hours = duration.match(/(\d+)小时/);
@@ -273,21 +417,22 @@
                     return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
                 },
                 async fetchContests() {
+                    this.loading = true;
                     try {
-                        const response = await fetch('../contests.json')
-                        const data = await response.json()
-                        const today = new Date()
-                        today.setHours(0, 0, 0, 0) // 将时间设置为今天凌晨
-                        
-                        // 筛选今天之后的比赛
-                        this.contests = data.contests.filter(contest => {
-                            const contestDate = new Date(contest.start_time)
-                            return contestDate >= today
-                        })
-                        
-                        this.updateTime = new Date().toLocaleString('zh-CN')
+                        const response = await fetch('../contests.json');
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        const data = await response.json();
+                        const list = Array.isArray(data.contests) ? data.contests : [];
+                        const todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = list.filter(c => CodeCalTime.getDateKey(c.start_time) >= todayKey);
+                        this.updateTime = data.last_updated || new Date().toLocaleString('zh-CN');
+                        this.loadError = false;
                     } catch (error) {
-                        console.error('Error fetching contests:', error)
+                        console.error('Error fetching contests:', error);
+                        this.loadError = true;
+                        this.updateTime = '—';
+                    } finally {
+                        this.loading = false;
                     }
                 }
             }

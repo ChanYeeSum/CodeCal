@@ -1,5 +1,6 @@
 """HTML templates for email formatting."""
 import base64
+import html
 
 CALENDAR_CSS = """
 .calendar-cta { margin: 20px 0; padding: 16px; background: #f0f7ff; border: 2px solid #0366d6; border-radius: 8px; text-align: center; }
@@ -65,22 +66,35 @@ CONTEST_ITEM_TEMPLATE = """
         结束时间: {end_time}<br>
         时长: {duration}
     </div>
-    <a href="{url}" class="contest-link" target="_blank">查看详情 →</a>
+    <a href="{url}" class="contest-link" target="_blank" rel="noopener noreferrer">查看详情 →</a>
 </li>
 """
 
+def _safe_url(url) -> str:
+    url = str(url or "")
+    return url if url.startswith(("http://", "https://")) else "#"
+
+
 def format_contest_html(contest):
     """Format a single contest into HTML."""
+    start_dt = contest.get("start_dt")
+    end_dt = contest.get("end_dt")
+    start_time = start_dt.strftime("%Y-%m-%d %H:%M:%S") if start_dt else "未知"
+    end_time = end_dt.strftime("%Y-%m-%d %H:%M:%S") if end_dt else "未知"
+    platform = html.escape(str(contest.get("platform") or "其他"), quote=True)
+    name = html.escape(str(contest.get("name") or "未知比赛"), quote=True)
+    duration = html.escape(str(contest.get("duration") or "未知"), quote=True)
+    url = html.escape(_safe_url(contest.get("url")), quote=True)
     return CONTEST_ITEM_TEMPLATE.format(
-        platform=contest.get("platform", "Other"),
-        name=contest.get("name", ""),
-        start_time=contest["start_dt"].strftime("%Y-%m-%d %H:%M:%S"),
-        end_time=contest["end_dt"].strftime("%Y-%m-%d %H:%M:%S"),
-        duration=contest.get("duration", ""),
-        url=contest.get("url", "#")
+        platform=platform,
+        name=name,
+        start_time=start_time,
+        end_time=end_time,
+        duration=duration,
+        url=url
     )
 
-def build_html_email(contests, title="比赛提醒", ics_content=None):
+def build_html_email(contests, title="比赛提醒", ics_content=None, label="未来24小时内"):
     """Build full HTML email content."""
     cta_section = ""
     calendar_note = ""
@@ -105,7 +119,7 @@ def build_html_email(contests, title="比赛提醒", ics_content=None):
         return HTML_TEMPLATE.format(
             style=CSS,
             title=title,
-            subtitle="未来24小时内没有检测到新的比赛。",
+            subtitle=f"{label}没有检测到新的比赛。",
             cta_section="",
             contests="",
             calendar_note=""
@@ -115,7 +129,7 @@ def build_html_email(contests, title="比赛提醒", ics_content=None):
     return HTML_TEMPLATE.format(
         style=CSS,
         title=title,
-        subtitle="以下为未来24小时内的比赛日程：",
+        subtitle=f"以下为{label}的比赛日程：",
         cta_section=cta_section,
         contests=contests_html,
         calendar_note=calendar_note
