@@ -4,12 +4,14 @@ Mailer - 自动比赛通知
 - 该模块从仓库根目录的 `contests.json` 读取比赛数据，并筛选未来 24 小时内的比赛，生成邮件正文并发送。
 
 快速开始（本地测试）
-1. 复制示例配置：
+1. 安装依赖：
+   python -m pip install -r requirements.txt
+2. 复制示例配置：
    cp mailer/config.example.json mailer/config.json
-2. 填写 `mailer/config.json` 中的 SMTP 配置和收件人。
-3. 运行 dry-run（只打印邮件内容）：
+3. 填写 `mailer/config.json` 中的 SMTP 配置和收件人。
+4. 运行 dry-run（只打印邮件内容）：
    python3 -m mailer.send_contest_email
-4. 实际发送（谨慎操作）：
+5. 实际发送（谨慎操作）：
    python3 -m mailer.send_contest_email --send
 
 GitHub Actions

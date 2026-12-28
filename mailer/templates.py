@@ -1,5 +1,6 @@
 """HTML templates for email formatting."""
 import base64
+import html
 
 CALENDAR_CSS = """
 .calendar-cta { margin: 20px 0; padding: 16px; background: #f0f7ff; border: 2px solid #0366d6; border-radius: 8px; text-align: center; }
@@ -65,9 +66,14 @@ CONTEST_ITEM_TEMPLATE = """
         结束时间: {end_time}<br>
         时长: {duration}
     </div>
-    <a href="{url}" class="contest-link" target="_blank">查看详情 →</a>
+    <a href="{url}" class="contest-link" target="_blank" rel="noopener noreferrer">查看详情 →</a>
 </li>
 """
+
+def _safe_url(url) -> str:
+    url = str(url or "")
+    return url if url.startswith(("http://", "https://")) else "#"
+
 
 def format_contest_html(contest):
     """Format a single contest into HTML."""
@@ -75,13 +81,17 @@ def format_contest_html(contest):
     end_dt = contest.get("end_dt")
     start_time = start_dt.strftime("%Y-%m-%d %H:%M:%S") if start_dt else "未知"
     end_time = end_dt.strftime("%Y-%m-%d %H:%M:%S") if end_dt else "未知"
+    platform = html.escape(str(contest.get("platform") or "其他"), quote=True)
+    name = html.escape(str(contest.get("name") or "未知比赛"), quote=True)
+    duration = html.escape(str(contest.get("duration") or "未知"), quote=True)
+    url = html.escape(_safe_url(contest.get("url")), quote=True)
     return CONTEST_ITEM_TEMPLATE.format(
-        platform=contest.get("platform", "其他"),
-        name=contest.get("name", "未知比赛"),
+        platform=platform,
+        name=name,
         start_time=start_time,
         end_time=end_time,
-        duration=contest.get("duration", "未知"),
-        url=contest.get("url", "#")
+        duration=duration,
+        url=url
     )
 
 def build_html_email(contests, title="比赛提醒", ics_content=None):
