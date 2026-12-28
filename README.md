@@ -139,6 +139,7 @@ CodeCal/
 ├── contests.json           # 比赛数据（根目录，供 Actions 更新）
 ├── requirements.txt        # Python 依赖清单
 ├── contest_fetcher.py      # 数据爬取脚本
+├── contest-time.js         # 前端共享时间工具（北京时间统一）
 ├── scheduler.py            # 本地一键启动：web 服务 + 每 60 分钟定时爬取
 ├── README.md               # 中文文档
 ├── tests/                  # 单元测试（抓取 + 邮件）
