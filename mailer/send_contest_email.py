@@ -80,6 +80,7 @@ def send_email(smtp_cfg: dict, subject: str, text_body: str, html_body: str, to_
     print(f"[INFO] 正在连接 SMTP 服务器: {smtp_cfg['host']}:{port}")
     print(f"[INFO] 使用 SSL: {use_ssl}, 超时: {timeout}秒")
     
+    server = None
     try:
         if use_ssl:
             server = smtplib.SMTP_SSL(smtp_cfg["host"], port, timeout=timeout)
@@ -103,10 +104,11 @@ def send_email(smtp_cfg: dict, subject: str, text_body: str, html_body: str, to_
         print(f"[错误] 发送失败: {str(e)}")
         raise
     finally:
-        try:
-            server.quit()
-        except Exception:
-            pass  # 忽略关闭连接时的错误
+        if server is not None:
+            try:
+                server.quit()
+            except Exception:
+                pass  # 忽略关闭连接时的错误
 
 
 def main(contests_json_path: str = None, dry_run: bool = True):

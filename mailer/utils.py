@@ -2,20 +2,30 @@ import json
 from datetime import datetime, timedelta
 from typing import List, Dict
 
+import pytz
+
+SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+
 
 def load_contests(path: str) -> Dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
+def _now_shanghai() -> datetime:
+    """当前上海时间（带时区），contests.json 中的时间也为上海时间。"""
+    return datetime.now(SHANGHAI_TZ)
+
+
 def filter_upcoming(contests: List[Dict], within_days: int = 3) -> List[Dict]:
     """Return contests within the next `within_days` days from now."""
-    now = datetime.now()
+    now = _now_shanghai()
     end = now + timedelta(days=within_days)
     out = []
     for c in contests:
         try:
             st = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
+            st = SHANGHAI_TZ.localize(st)
         except Exception:
             continue
         if now <= st <= end:
@@ -42,13 +52,14 @@ def parse_duration(duration: str) -> timedelta:
 
 def filter_next_24h(contests: List[Dict]) -> List[Dict]:
     """筛选未来24小时内的且结束时间在当前时间之后的比赛"""
-    now = datetime.now()
+    now = _now_shanghai()
     end_window = now + timedelta(hours=24)
     out = []
     
     for c in contests:
         try:
             start_time = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
+            start_time = SHANGHAI_TZ.localize(start_time)
             duration = parse_duration(c["duration"])
             end_time = start_time + duration
             
