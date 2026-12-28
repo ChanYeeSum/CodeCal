@@ -14,6 +14,14 @@ Mailer - 自动比赛通知
 5. 实际发送（谨慎操作）：
    python3 -m mailer.send_contest_email --send
 
+### 周报模式（可选）
+
+默认窗口为未来 24 小时。可以通过 `--hours` 指定其他窗口（例如 72 小时、168 小时 = 7 天），用 `--subject` 覆盖主题，`{{date}}` 会替换成上海时区当天日期：
+
+python3 -m mailer.send_contest_email --hours 168 --subject "周报 - {{date}}"
+
+`GitHub Actions` 中的 `.github/workflows/send_weekly_email.yml` 会在每周一 08:00（北京时间）自动发送未来 7 天赛程周报，使用与每日提醒相同的 SMTP Secrets。
+
 GitHub Actions
 - 我们在 `.github/workflows/send_contest_email.yml` 中添加了一个每日定时任务。
 - 在仓库 Settings -> Secrets 中添加以下 Secrets：

@@ -1,0 +1,63 @@
+name: Send Weekly Contest Email
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # 每周一 00:00 UTC（北京时间周一 08:00）运行
+  workflow_dispatch: {}
+
+jobs:
+  send_weekly_email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Prepare config
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          TO_ADDRESSES: ${{ secrets.TO_ADDRESSES }}
+        run: |
+          if [ -z "$SMTP_HOST" ] || [ -z "$TO_ADDRESSES" ]; then
+            echo "SMTP Secrets not fully configured, skipping config generation (mailer will run in dry-run)."
+            exit 0
+          fi
+          mkdir -p mailer
+          python - <<EOF
+          import json
+          import os
+          config = {
+              "smtp": {
+                  "host": os.environ["SMTP_HOST"],
+                  "port": int(os.environ["SMTP_PORT"]),
+                  "username": os.environ["SMTP_USERNAME"],
+                  "password": os.environ["SMTP_PASSWORD"],
+                  "from": os.environ["SMTP_FROM"],
+                  "use_ssl": True,
+                  "timeout": 30
+              },
+              "to": [addr.strip() for addr in os.environ["TO_ADDRESSES"].split(",")]
+          }
+          with open("mailer/config.json", "w", encoding="utf-8") as f:
+              json.dump(config, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Run weekly mailer
+        env:
+          PYTHONUNBUFFERED: 1
+        run: |
+          python -m mailer.send_contest_email --send --hours 168 --subject "[CodeCal每周赛程] 未来7天比赛提醒 - {{date}}" || true

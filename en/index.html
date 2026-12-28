@@ -8,6 +8,7 @@
     <title>Contest Calendar</title>
     <script src="../main.js" defer></script>
     <script src="../contest-time.js"></script>
+    <script src="../contest-favorites.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -27,15 +28,18 @@
         }
     </script>
     <div id="app" class="container">
-        <div class="header">
-            <h1>Contest Calendar</h1>
+        <div class="header home-header">
+            <div class="header-title">
+                <h1>Contest Calendar</h1>
+                <p class="header-subtitle">Upcoming coding contests from Codeforces, LeetCode, NowCoder, Luogu and AtCoder in one place</p>
+            </div>
             <div class="header-actions">
-                <button class="action-btn" @click="exportCalendar" title="Export calendar (.ics)">
-                     Subscribe
+                <button class="action-btn" @click="exportCalendar" title="Export calendar file (.ics)">
+                    Export .ics
                 </button>
                 <button class="action-btn" onclick="location.href='../zh-CN/index.html'" title="中文">中</button>
                 <div class="theme-dropdown">
-                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle">
+                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle" :aria-label="getThemeTitle" :aria-expanded="showThemeMenu">
                         {{ getThemeIcon }}
                     </button>
                     <div class="theme-menu" v-if="showThemeMenu">
@@ -56,35 +60,91 @@
             </div>
         </div>
 
-        <nav class="view-switcher">
+        <nav class="view-switcher home-nav" aria-label="Pages">
             <a href="index.html" class="nav-link active">List View</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link">Subscribe</a>
         </nav>
 
-        <div class="filters">
+        <div class="filters" role="group" aria-label="Filter by platform">
             <button v-for="platform in platforms" :key="platform"
-                :class="['filter-btn', { active: selectedPlatform === platform }]" @click="selectPlatform(platform)">
-                {{ platform === 'all' ? 'All' : platform }}
+                :class="['filter-btn', { active: selectedPlatform === platform }]"
+                :aria-pressed="selectedPlatform === platform"
+                @click="selectPlatform(platform)">
+                <span>{{ platform === 'all' ? 'All' : platform }}</span>
+                <span class="filter-count">{{ platformCount(platform) }}</span>
             </button>
         </div>
 
-        <div class="date-range-info" v-if="dateRangeText">
+        <div class="favorites-toolbar">
+            <div class="search-field">
+                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input type="search" v-model="searchText" class="search-input" placeholder="Search contests or platforms..." aria-label="Search contests or platforms">
+                <button v-if="searchText" type="button" class="search-clear" @click="searchText = ''" aria-label="Clear search">✕</button>
+            </div>
+            <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> Favorites ({{ favorites.length }})
+            </button>
+        </div>
+
+        <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
         </div>
 
-        <div class="date-range-info" v-if="loadError">Failed to load contest data. Please refresh and try again.</div>
+        <div class="status-banner error" v-if="loadError" role="alert">
+            <span>Failed to load contest data. Check your connection and try again.</span>
+            <button class="action-btn" @click="fetchContests">Retry</button>
+        </div>
 
-        <div class="contest-grid">
-            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card">
-                <div :class="['platform-tag', contest.platform.toLowerCase()]">
-                    {{ contest.platform }}
+        <div class="loading-block" v-if="loading" role="status" aria-live="polite">
+            <span class="sr-only">Loading contests…</span>
+            <div class="contest-grid" aria-hidden="true">
+                <div class="contest-card skeleton-card" v-for="n in 6" :key="n">
+                    <div class="skeleton skeleton-tag"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-line"></div>
+                    <div class="skeleton skeleton-line short"></div>
+                    <div class="skeleton skeleton-link"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state home-empty" v-else-if="!loading && !loadError && filteredContests.length === 0" role="status">
+            <div class="empty-icon" aria-hidden="true">{{ contests.length === 0 ? '📭' : '🔍' }}</div>
+            <div class="empty-text">{{ contests.length === 0 ? 'No contest data yet' : 'No matching contests' }}</div>
+            <p class="empty-hint">{{ contests.length === 0 ? 'Check back later or refresh the page.' : 'Try a different keyword or clear the filters.' }}</p>
+            <button v-if="hasActiveFilters" class="action-btn" @click="resetFilters">Clear filters</button>
+            <button v-else-if="contests.length === 0" class="action-btn" @click="fetchContests">Reload</button>
+        </div>
+
+        <div class="contest-grid" v-else>
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing' }">
+                <div class="card-header">
+                    <div :class="['platform-tag', contest.platform.toLowerCase()]">
+                        {{ contest.platform }}
+                    </div>
+                    <div class="card-actions">
+                        <button class="icon-btn favorite-btn"
+                                :class="{ active: isFavorite(contest.url) }"
+                                @click="toggleFavorite(contest)"
+                                :title="isFavorite(contest.url) ? 'Remove from favorites' : 'Add to favorites'"
+                                :aria-label="isFavorite(contest.url) ? 'Remove from favorites' : 'Add to favorites'"
+                                :aria-pressed="isFavorite(contest.url)">
+                            {{ isFavorite(contest.url) ? '★' : '☆' }}
+                        </button>
+                        <button class="icon-btn copy-btn" @click="copyContestInfo(contest)" title="Copy contest info" aria-label="Copy contest info">📋</button>
+                    </div>
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
-                <button class="copy-btn" @click="copyContestInfo(contest)" title="Copy contest info">📋</button>
-                <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                <div class="contest-meta-row">
+                    <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
+                    <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                </div>
                 <div class="contest-duration">Duration: {{ formatDuration(contest.duration) }}</div>
-                <a :href="contest.url" target="_blank" class="contest-link">View details →</a>
+                <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
             </div>
         </div>
 
@@ -92,7 +152,7 @@
             Last updated: {{ updateTime }}
         </div>
         
-        <div id="toast-container"></div>
+        <div id="toast-container" aria-live="polite"></div>
 
         <footer class="footer">
             <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
@@ -114,10 +174,16 @@
                     platforms: ['all', 'Codeforces', 'LeetCode', 'NowCoder', 'luogu', 'AtCoder'],
                     updateTime: '',
                     loadError: false,
+                    loading: true,
+                    nowTs: Date.now(),
+                    clockTimer: null,
                     theme: localStorage.getItem('theme') || 'light',
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
-                    currentYear: new Date().getFullYear()
+                    currentYear: new Date().getFullYear(),
+                    searchText: '',
+                    onlyFavorites: false,
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                 }
             },
             computed: {
@@ -140,14 +206,28 @@
                     return titles[this.themeMode] || 'Toggle theme';
                 },
                 filteredContests() {
-                    const list = this.selectedPlatform === 'all'
+                    let list = this.selectedPlatform === 'all'
                         ? this.contests
                         : this.contests.filter(c => c.platform === this.selectedPlatform);
+
+                    const query = this.searchText.trim().toLowerCase();
+                    if (query) {
+                        list = list.filter(c =>
+                            (c.name || '').toLowerCase().includes(query) ||
+                            (c.platform || '').toLowerCase().includes(query)
+                        );
+                    }
+
+                    if (this.onlyFavorites) {
+                        const favoriteSet = new Set(this.favorites);
+                        list = list.filter(c => favoriteSet.has(c.url));
+                    }
+
                     return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
-                        return 'No contest data';
+                        return this.contests.length === 0 ? 'No contest data' : 'No matching contests';
                     }
                     
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
@@ -163,8 +243,10 @@
                     }
                     
                     return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
+                },
+                hasActiveFilters() {
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites;
                 }
-                
             },
             watch: {
                 themeMode: {
@@ -183,7 +265,13 @@
                 });
             },
             mounted() {
-                this.fetchContests()
+                this.fetchContests();
+                this.clockTimer = setInterval(() => {
+                    this.nowTs = Date.now();
+                }, 30000);
+            },
+            beforeUnmount() {
+                if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
                 selectPlatform(platform) {
@@ -191,6 +279,41 @@
                     if (this.dateRangeText) {
                         showToast(this.dateRangeText);
                     }
+                },
+                platformCount(platform) {
+                    if (platform === 'all') return this.contests.length;
+                    return this.contests.filter(c => c.platform === platform).length;
+                },
+                resetFilters() {
+                    this.selectedPlatform = 'all';
+                    this.searchText = '';
+                    this.onlyFavorites = false;
+                },
+                dayDiff(targetKey, baseKey) {
+                    if (!targetKey || !baseKey) return null;
+                    const [ty, tm, td] = targetKey.split('-').map(Number);
+                    const [by, bm, bd] = baseKey.split('-').map(Number);
+                    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+                },
+                contestStatus(contest) {
+                    const start = CodeCalTime.parse(contest.start_time);
+                    if (!start) return { kind: 'unknown', label: '' };
+                    const now = this.nowTs;
+                    const end = start.getTime() + this.parseDuration(contest.duration);
+                    if (now >= start.getTime() && now < end) {
+                        return { kind: 'ongoing', label: 'Ongoing' };
+                    }
+                    if (now >= end) {
+                        return { kind: 'ended', label: 'Ended' };
+                    }
+                    const diff = this.dayDiff(
+                        CodeCalTime.getDateKey(start),
+                        CodeCalTime.getDateKey(new Date(now))
+                    );
+                    if (diff === null) return { kind: 'unknown', label: '' };
+                    if (diff <= 0) return { kind: 'today', label: 'Today' };
+                    if (diff === 1) return { kind: 'soon', label: 'Tomorrow' };
+                    return { kind: diff <= 7 ? 'soon' : 'later', label: `In ${diff} days` };
                 },
                 copyContestInfo(contest) {
                     const text = `${contest.name}\nStart time: ${contest.start_time}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
@@ -200,6 +323,14 @@
                             console.error('Copy failed:', err);
                             showToast('Copy failed. Please copy manually.');
                         });
+                },
+                isFavorite(url) {
+                    return this.favorites.includes(url);
+                },
+                toggleFavorite(contest) {
+                    const added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? 'Added to favorites' : 'Removed from favorites');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
@@ -289,6 +420,7 @@
                     return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
                 },
                 async fetchContests() {
+                    this.loading = true;
                     try {
                         const response = await fetch('../contests.json');
                         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -302,6 +434,8 @@
                         console.error('Error fetching contests:', error);
                         this.loadError = true;
                         this.updateTime = '—';
+                    } finally {
+                        this.loading = false;
                     }
                 }
             }

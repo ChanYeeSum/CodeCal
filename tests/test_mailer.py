@@ -13,7 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mailer import send_contest_email
 from mailer.send_contest_email import format_subject, generate_ics
 from mailer.templates import format_contest_html
-from mailer.utils import SHANGHAI_TZ, filter_next_24h, parse_duration
+from mailer.utils import (
+    SHANGHAI_TZ,
+    build_email_text,
+    filter_next_24h,
+    filter_next_hours,
+    parse_duration,
+    window_label,
+)
 
 
 class MailerTests(unittest.TestCase):
@@ -98,6 +105,62 @@ class MailerTests(unittest.TestCase):
                     contextlib.redirect_stdout(out):
                 send_contest_email.main(contests_json_path=str(contests_path), dry_run=True)
             self.assertIn("Subject:", out.getvalue())
+
+    def test_filter_next_hours_window(self):
+        now = SHANGHAI_TZ.localize(datetime(2026, 1, 1, 0, 0))
+        contests = [
+            {"name": "in3days", "start_time": "2026-01-04 10:00:00", "duration": "2小时"},
+            {"name": "ongoing", "start_time": "2025-12-31 23:00:00", "duration": "3小时"},
+            {"name": "within24h", "start_time": "2026-01-01 10:00:00", "duration": "2小时"},
+        ]
+        with patch("mailer.utils._now_shanghai", return_value=now):
+            day = filter_next_hours(contests, 24)
+            week = filter_next_hours(contests, 168)
+        self.assertEqual([c["name"] for c in day], ["ongoing", "within24h"])
+        self.assertEqual([c["name"] for c in week], ["ongoing", "within24h", "in3days"])
+
+    def test_build_email_text_custom_label(self):
+        self.assertIn("未来7天内没有检测到新的比赛。", build_email_text([], label="未来7天内"))
+        start_dt = SHANGHAI_TZ.localize(datetime(2026, 1, 1, 20, 0))
+        contests = [{
+            "name": "Weekly Contest",
+            "platform": "Codeforces",
+            "duration": "2小时",
+            "url": "https://codeforces.com/contest/1",
+            "start_dt": start_dt,
+            "end_dt": start_dt + timedelta(hours=2),
+        }]
+        self.assertIn("以下为未来7天内的比赛日程", build_email_text(contests, label="未来7天内"))
+
+    def test_window_label(self):
+        self.assertEqual(window_label(24), "未来24小时内")
+        self.assertEqual(window_label(168), "未来7天内")
+        self.assertEqual(window_label(36), "未来36小时内")
+
+    def test_main_weekly_dry_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contests_path = Path(tmp) / "contests.json"
+            start_time = (datetime.now(SHANGHAI_TZ) + timedelta(days=3)).strftime("%Y-%m-%d %H:%M:%S")
+            contests_path.write_text(json.dumps({"contests": [{
+                "name": "Weekly Smoke Contest",
+                "platform": "Codeforces",
+                "start_time": start_time,
+                "duration": "2小时",
+                "url": "https://codeforces.com/contest/1",
+            }]}), encoding="utf-8")
+            out = io.StringIO()
+            with patch.object(send_contest_email, "load_config", return_value={}), \
+                    contextlib.redirect_stdout(out):
+                send_contest_email.main(
+                    contests_json_path=str(contests_path),
+                    dry_run=True,
+                    hours=168,
+                    subject_template="周报 - {{date}}",
+                )
+            output = out.getvalue()
+            self.assertIn("周报 - ", output)
+            self.assertIn("Weekly Smoke Contest", output)
+            self.assertIn("未来7天内", output)
 
 
 if __name__ == "__main__":
