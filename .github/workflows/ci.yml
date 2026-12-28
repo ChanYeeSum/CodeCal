@@ -43,3 +43,9 @@ jobs:
           if [ -f tests/test_contest_favorites.js ]; then
             node tests/test_contest_favorites.js
           fi
+
+      - name: Run contest planner tests (if present)
+        run: |
+          if [ -f tests/test_contest_planner.js ]; then
+            node tests/test_contest_planner.js
+          fi
