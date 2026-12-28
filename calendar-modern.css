@@ -1221,3 +1221,131 @@ body {
     transform: none;
   }
 }
+
+/* ============================================
+   CodeCal 2.0 赛程密度与今日聚焦
+   ============================================ */
+
+.insights-panel {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 2px solid var(--border-color);
+  box-shadow: 5px 5px 0px var(--border-color);
+}
+
+.insights-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.insight-item {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.insight-value {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.insight-label {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.insight-busiest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.insight-empty {
+  color: var(--text-tertiary);
+}
+
+.insight-jump-btn {
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: 2px 2px 0px var(--border-color);
+  cursor: pointer;
+}
+
+.insight-jump-btn:hover {
+  background: var(--accent-color);
+  color: white;
+}
+
+.insight-jump-btn:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.codecal-density-day .fc-daygrid-day-number,
+.codecal-density-day .fc-timegrid-day-number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.codecal-density-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: white;
+  background: #4f46e5;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.codecal-density-level-2 {
+  background: rgba(249, 115, 22, 0.1);
+}
+
+.codecal-density-level-3 {
+  background: rgba(255, 77, 109, 0.16);
+}
+
+.codecal-density-level-2 .codecal-density-badge {
+  background: #f97316;
+}
+
+.codecal-density-level-3 .codecal-density-badge {
+  background: var(--accent-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-jump-btn,
+  .insight-jump-btn:hover {
+    transition: none;
+    transform: none;
+  }
+}

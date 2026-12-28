@@ -49,3 +49,9 @@ jobs:
           if [ -f tests/test_contest_planner.js ]; then
             node tests/test_contest_planner.js
           fi
+
+      - name: Run PWA tests
+        run: node tests/test_pwa.js
+
+      - name: Run calendar insights tests
+        run: node tests/test_calendar_insights.js

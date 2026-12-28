@@ -37,6 +37,16 @@
 - 可选赛前提醒：不提醒 / 开赛时 / 提前 10 分钟 / 1 小时 / 1 天（写入 ICS `VALARM`）
 - 无有效比赛时禁用导出按钮；固定平台订阅源与列表 / 订阅页导出行为不变
 
+### 日历洞察（赛程密度与今日聚焦）
+- 日历页统计当前视图范围内的赛程密度（按天计数）与今日聚焦摘要
+- 复用 `contest-core.js` 时间解析与窗口计算，纯本地计算
+
+### PWA 离线与更新
+- 支持安装到主屏幕（`manifest.webmanifest`，含新扁平图标与中英文名称）
+- Service Worker 缓存 App Shell：静态资源 cache-first，HTML / 赛程 JSON network-first，离线时降级到缓存
+- AI 请求、授权请求与敏感配置不进入缓存；CDN（Vue / FullCalendar / 字体）同样缓存
+- 离线 / 发现新版本时底部横幅提示，可一键刷新或关闭；中英文文案
+
 ### 现代化界面
 - 新粗野主义设计风格
 - 支持明暗主题切换
@@ -107,6 +117,8 @@
      node tests/test_ai_assistant.js
      node tests/test_contest_favorites.js
      node tests/test_contest_planner.js
+     node tests/test_pwa.js
+     node tests/test_calendar_insights.js
      ```
 
 ### AI 助手配置

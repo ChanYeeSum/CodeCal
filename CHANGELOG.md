@@ -1,5 +1,16 @@
 # 更新日志
 
+## [2026-12-29] v2.2.0 — PWA 与日历洞察（路线 P）
+
+### 新增
+- PWA：可安装到主屏幕（`manifest.webmanifest`，新扁平 logo 图标）；Service Worker 缓存 App Shell（静态资源 cache-first、HTML / 赛程 JSON network-first、离线降级）；AI 请求、授权请求与敏感配置不缓存；CDN（Vue / FullCalendar / 字体）一并缓存
+- 离线 / 新版本底部横幅提示（中英文），可一键刷新或关闭；`controllerchange` 后自动刷新页面
+- 日历洞察（`calendar-insights.js`）：当前视图赛程密度（按天计数）与今日聚焦摘要
+- 旧日历页 `zh-CN/calendar.html` 同步接入 PWA
+
+### 工程
+- 新增 `tests/test_pwa.js`、`tests/test_calendar_insights.js` 并接入 CI；README 同步
+
 ## [2026-12-29] v2.1.0 — 第四轮改进（J / K / L）
 
 ### 新增

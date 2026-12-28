@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CodeCal - 编程竞赛日历</title>
   <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../pwa.css">
+  <script src="../pwa-core.js" defer></script>
+  <script src="../pwa.js" defer></script>
 
   <!-- 字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +29,7 @@
   <script src="../contest-time.js"></script>
   <script src="../contest-favorites.js"></script>
   <script src="../contest-core.js"></script>
+  <script src="../calendar-insights.js"></script>
 </head>
 
 <body>
@@ -96,6 +102,30 @@
           <div class="summary-content">
             {{ dateRangeText }}
           </div>
+        </div>
+
+        <!-- 赛程聚焦 -->
+        <div class="insights-panel">
+          <div class="sidebar-title">赛程聚焦</div>
+          <div class="insights-stats">
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.todayCount }}</span>
+              <span class="insight-label">今日比赛</span>
+            </div>
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.total }}</span>
+              <span class="insight-label">当前视图</span>
+            </div>
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.overlapCount }}</span>
+              <span class="insight-label">时间重叠</span>
+            </div>
+          </div>
+          <div class="insight-busiest" v-if="insightSummary.busiestDay">
+            <span>最密集：{{ insightSummary.busiestDay }}（{{ insightSummary.busiestCount }} 场）</span>
+            <button type="button" class="insight-jump-btn" @click="jumpToBusiestDay">跳转</button>
+          </div>
+          <div class="insight-busiest insight-empty" v-else>当前视图暂无比赛</div>
         </div>
 
         <!-- 即将开始 -->
@@ -271,6 +301,18 @@
         exportCountText() {
           return `当前视图可导出 ${this.exportContests.length} 场比赛`;
         },
+        insightSummary() {
+          const range = this.getCurrentViewRange();
+          if (!range || !window.CodeCalInsights) {
+            return { todayCount: 0, total: 0, busiestDay: null, busiestCount: 0, overlapCount: 0, density: [] };
+          }
+          return window.CodeCalInsights.summarizeRange(this.filteredContests, Date.now(), range.startMs, range.endMs);
+        },
+        densityMap() {
+          const map = {};
+          this.insightSummary.density.forEach(day => { map[day.dateKey] = day.level; });
+          return map;
+        },
         dateRangeText() {
           if (this.filteredContests.length === 0) {
             return this.onlyFavorites && this.contests.length > 0 ? '暂无符合条件的收藏比赛' : '暂无比赛数据';
@@ -295,12 +337,15 @@
       watch: {
         selectedPlatform() {
           this.refreshCalendar();
+          this.refreshInsights();
         },
         onlyFavorites() {
           this.refreshCalendar();
+          this.refreshInsights();
         },
         favorites() {
           this.refreshCalendar();
+          this.refreshInsights();
         },
         sidebarExpanded() {
           if (this.updateSizeTimer) {
@@ -373,11 +418,49 @@
             eventContent: this.renderEventContent,
             eventClick: this.handleEventClick,
             eventDidMount: this.handleEventDidMount,
-            datesSet: this.handleDatesSet
+            datesSet: this.handleDatesSet,
+            dayCellDidMount: this.handleDayCellDidMount
           });
 
           this.calendar.render();
           this.syncViewRange();
+          this.refreshInsights();
+        },
+
+        handleDayCellDidMount(info) {
+          this.applyDensityBadge(info.el, info.dateStr);
+        },
+
+        applyDensityBadge(cellEl, dateKey) {
+          const level = this.densityMap[dateKey] || 0;
+          cellEl.classList.remove('codecal-density-day', 'codecal-density-level-1', 'codecal-density-level-2', 'codecal-density-level-3');
+          if (!level) {
+            const stale = cellEl.querySelector('.codecal-density-badge');
+            if (stale) stale.remove();
+            return;
+          }
+          cellEl.classList.add('codecal-density-day', 'codecal-density-level-' + level);
+          const host = cellEl.querySelector('.fc-daygrid-day-number') || cellEl.querySelector('.fc-timegrid-day-number') || cellEl;
+          let badge = host.querySelector('.codecal-density-badge');
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'codecal-density-badge';
+            host.appendChild(badge);
+          }
+          badge.textContent = level === 3 ? '3+' : String(level);
+          badge.setAttribute('aria-label', `${dateKey} 有 ${level === 3 ? '3 场以上' : level + ' 场'}比赛`);
+        },
+
+        refreshInsights() {
+          if (!this.calendar) return;
+          Array.from(document.querySelectorAll('#calendar [data-date]')).forEach(cell => {
+            this.applyDensityBadge(cell, cell.getAttribute('data-date'));
+          });
+        },
+
+        jumpToBusiestDay() {
+          const day = this.insightSummary.busiestDay;
+          if (day && this.calendar) this.calendar.gotoDate(day + 'T00:00:00+08:00');
         },
 
         getCurrentViewRange() {
@@ -396,6 +479,7 @@
             startMs: info.start.getTime(),
             endMs: info.end.getTime()
           };
+          this.refreshInsights();
         },
 
         syncViewRange() {
