@@ -438,6 +438,29 @@ async function run() {
   assert.ok(fb.text.startsWith('【本地筛选（未调用 AI）】'));
   assert.ok(!fb.text.includes('个性化'));
 
+  // --- profile: 偏好平台软影响本地排序（同开始时间，画像偏好 Codeforces）---
+  var pairContests = [
+    contest({ name: 'LC Biweekly', platform: 'LeetCode', start_time: '2026-01-02 09:30:00', url: 'u-lc' }),
+    contest({ name: 'CF Round', platform: 'Codeforces', start_time: '2026-01-02 09:30:00', url: 'u-cf' })
+  ];
+  var fbOrdered = ai.buildLocalFallback(Object.assign({}, baseOpts, {
+    contests: pairContests,
+    favorites: [],
+    profile: { preferredPlatforms: ['Codeforces'], includeInRequests: true }
+  }));
+  assert.strictEqual(fbOrdered.mode, 'local');
+  assert.ok(fbOrdered.text.indexOf('CF Round') < fbOrdered.text.indexOf('LC Biweekly'));
+  assert.ok(fbOrdered.text.includes('已按你的偏好平台排序'));
+
+  // 未开启 includeInRequests 时不排序
+  var fbPlain = ai.buildLocalFallback(Object.assign({}, baseOpts, {
+    contests: pairContests,
+    favorites: [],
+    profile: { preferredPlatforms: ['Codeforces'], includeInRequests: false }
+  }));
+  assert.ok(fbPlain.text.indexOf('LC Biweekly') < fbPlain.text.indexOf('CF Round'));
+  assert.ok(!fbPlain.text.includes('已按你的偏好平台排序'));
+
   console.log('ai assistant tests passed');
 }
 

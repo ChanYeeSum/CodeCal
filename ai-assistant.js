@@ -523,10 +523,25 @@
       return core.parseStart(a.start_time) - core.parseStart(b.start_time);
     });
 
+    // 画像偏好平台软排序：只影响展示顺序，不作为硬过滤；本地降级仍明确标注未调用 AI
+    var profilePref = {};
+    var profileOrdered = false;
+    if (options.profile && options.profile.includeInRequests === true &&
+        Array.isArray(options.profile.preferredPlatforms) && options.profile.preferredPlatforms.length) {
+      options.profile.preferredPlatforms.forEach(function (p) { profilePref[p] = true; });
+      profileOrdered = true;
+      picks = picks.slice().sort(function (a, b) {
+        var pa = profilePref[a.platform] ? 0 : 1;
+        var pb = profilePref[b.platform] ? 0 : 1;
+        if (pa !== pb) return pa - pb;
+        return core.parseStart(a.start_time) - core.parseStart(b.start_time);
+      });
+    }
+
     var lines = [];
     if (en) {
       lines.push('[Local filter — AI not called]');
-      lines.push('No usable AI endpoint is configured. Based on your question, here are matches from the local contest schedule:');
+      lines.push('No usable AI endpoint is configured. Based on your question, here are matches from the local contest schedule:' + (profileOrdered && picks.length ? ' Sorted by your preferred platforms.' : ''));
       if (!picks.length) {
         lines.push('No contests matched. Try a wider time range, another platform, or fewer constraints.');
       } else {
@@ -541,7 +556,7 @@
       lines.push('Tip: open "Endpoint settings" to connect local Ollama or an OpenAI-compatible endpoint for real AI recommendations.');
     } else {
       lines.push('【本地筛选（未调用 AI）】');
-      lines.push('当前没有配置可用的 AI 接口，以下是在本地赛程中按你的问题筛选出的结果：');
+      lines.push('当前没有配置可用的 AI 接口，以下是在本地赛程中按你的问题筛选出的结果' + (profileOrdered && picks.length ? '（已按你的偏好平台排序）' : '：'));
       if (!picks.length) {
         lines.push('没有找到符合条件的比赛。可以尝试放宽时间范围、切换平台，或减少限制条件。');
       } else {
