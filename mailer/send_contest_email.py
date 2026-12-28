@@ -8,11 +8,11 @@ from email.mime.base import MIMEBase
 from email import encoders
 from pathlib import Path
 from typing import List, Dict
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 import argparse
 
-from .utils import load_contests, filter_next_24h, build_email_text, parse_duration
+from .utils import load_contests, filter_next_24h, build_email_text, SHANGHAI_TZ
 from .templates import build_html_email
 
 
@@ -24,6 +24,29 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
         return {}
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def format_subject(template: str, now: datetime = None) -> str:
+    now = now or datetime.now(SHANGHAI_TZ)
+    return template.replace("{{date}}", now.strftime("%Y-%m-%d"))
+
+
+def _escape_ics_text(value: str) -> str:
+    return (
+        str(value)
+        .replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+        .replace("\r", "\\n")
+    )
+
+
+def _to_utc_ics(dt: datetime) -> str:
+    if dt.tzinfo is None:
+        dt = SHANGHAI_TZ.localize(dt)
+    return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def generate_ics(contests: List[Dict]) -> str:
@@ -38,6 +61,7 @@ def generate_ics(contests: List[Dict]) -> str:
         'X-WR-TIMEZONE:Asia/Shanghai'
     ]
 
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     for c in contests or []:
         try:
             start_dt = c["start_dt"]
@@ -46,11 +70,12 @@ def generate_ics(contests: List[Dict]) -> str:
 
             lines.append('BEGIN:VEVENT')
             lines.append(f'UID:{uid}')
-            lines.append(f'DTSTAMP:{start_dt.strftime("%Y%m%dT%H%M%S")}')
-            lines.append(f'DTSTART:{start_dt.strftime("%Y%m%dT%H%M%S")}')
-            lines.append(f'DTEND:{end_dt.strftime("%Y%m%dT%H%M%S")}')
-            lines.append(f'SUMMARY:{c.get("name", "")}')
-            lines.append(f'DESCRIPTION:平台：{c.get("platform", "")}\\n比赛链接：{c.get("url", "")}')
+            lines.append(f'DTSTAMP:{stamp}')
+            lines.append(f'DTSTART:{_to_utc_ics(start_dt)}')
+            lines.append(f'DTEND:{_to_utc_ics(end_dt)}')
+            lines.append(f'SUMMARY:{_escape_ics_text(c.get("name", ""))}')
+            desc = f'平台：{c.get("platform", "")}\n比赛链接：{c.get("url", "")}'
+            lines.append(f'DESCRIPTION:{_escape_ics_text(desc)}')
             lines.append(f'URL:{c.get("url", "")}')
             lines.append('END:VEVENT')
         except Exception as e:
@@ -130,7 +155,8 @@ def main(contests_json_path: str = None, dry_run: bool = True):
         cfg = load_config()
         smtp = cfg.get("smtp")
         to_addrs = cfg.get("to", [])
-        subject = cfg.get("subject", f"[CodeCal比赛提醒]{title} -{datetime.now().strftime('%Y-%m-%d')}  ")
+        default_subject = f"[CodeCal比赛提醒]{title} -{datetime.now(SHANGHAI_TZ).strftime('%Y-%m-%d')}  "
+        subject = format_subject(cfg.get("subject", default_subject))
 
         if not smtp or not to_addrs:
             print("[INFO] SMTP 配置或收件人未设置，进入 dry-run 模式，打印邮件内容：\n")
