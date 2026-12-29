@@ -88,16 +88,16 @@ new vm.Script(read('assets/js/pwa.js'), { filename: 'pwa.js' });
 
 const pages = [
   ['index.html', '', 'assets/'],
-  ['zh-CN/index.html', '../', '../../assets/'],
-  ['zh-CN/subscribe.html', '../', '../../assets/'],
-  ['zh-CN/calendar-modern.html', '../', '../../assets/'],
-  ['zh-CN/intro.html', '../', '../../assets/'],
-  ['zh-CN/backup.html', '../', '../../assets/'],
-  ['en/index.html', '../', '../../assets/'],
-  ['en/subscribe.html', '../', '../../assets/'],
-  ['en/calendar-modern.html', '../', '../../assets/'],
-  ['en/intro.html', '../', '../../assets/'],
-  ['en/backup.html', '../', '../../assets/']
+  ['zh-CN/index.html', '../', '../assets/'],
+  ['zh-CN/subscribe.html', '../', '../assets/'],
+  ['zh-CN/calendar-modern.html', '../', '../assets/'],
+  ['zh-CN/intro.html', '../', '../assets/'],
+  ['zh-CN/backup.html', '../', '../assets/'],
+  ['en/index.html', '../', '../assets/'],
+  ['en/subscribe.html', '../', '../assets/'],
+  ['en/calendar-modern.html', '../', '../assets/'],
+  ['en/intro.html', '../', '../assets/'],
+  ['en/backup.html', '../', '../assets/']
 ];
 pages.forEach(function ([page, prefix, assetPrefix]) {
   const html = read(page);
