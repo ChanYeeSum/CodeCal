@@ -1,0 +1,89 @@
+/* CodeCal PWA 离线与更新提示 */
+.codecal-pwa-status {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+  background: #ffffff;
+  border: 2px solid #1e293b;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #1e293b;
+}
+
+.codecal-pwa-status[hidden] {
+  display: none;
+}
+
+.codecal-pwa-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.codecal-pwa-action,
+.codecal-pwa-close {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #4f46e5;
+  border: 2px solid #1e293b;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.codecal-pwa-close {
+  padding: 3px 8px;
+  color: #1e293b;
+  background: #f1f5f9;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.codecal-pwa-action:hover {
+  background: #ff4d6d;
+}
+
+.codecal-pwa-action:focus-visible,
+.codecal-pwa-close:focus-visible {
+  outline: 3px solid #ff4d6d;
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .codecal-pwa-status {
+  color: #e9ecef;
+  background: #2b2d42;
+  border-color: #444;
+  box-shadow: 3px 3px 0 #444;
+}
+
+[data-theme="dark"] .codecal-pwa-close {
+  color: #e9ecef;
+  background: #1a1b2e;
+  border-color: #444;
+}
+
+@media (max-width: 480px) {
+  .codecal-pwa-status {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codecal-pwa-action,
+  .codecal-pwa-close {
+    transition: none;
+  }
+}

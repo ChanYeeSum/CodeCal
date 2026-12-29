@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CodeCal 数据质量看板</title>
+<style>
+body { font-family: 'Space Grotesk', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 32px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+.meta { color: #64748b; font-size: 0.9rem; margin-bottom: 24px; }
+.card { background: #fff; border: 3px solid #1e293b; border-radius: 12px; box-shadow: 6px 6px 0 #1e293b; padding: 20px; margin-bottom: 20px; }
+.card h2 { font-size: 1.1rem; margin: 0 0 16px; }
+.badge { display: inline-block; padding: 4px 14px; border-radius: 999px; font-weight: 700; border: 3px solid #1e293b; }
+.badge.ok { background: #d1fae5; color: #065f46; }
+.badge.degraded { background: #fee2e2; color: #991b1b; }
+.badge.unknown { background: #e5e7eb; color: #374151; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.status-cell { border: 2px solid #1e293b; border-radius: 8px; padding: 10px; text-align: center; }
+.status-label { display: block; color: #64748b; font-size: 0.8rem; }
+.status-value { display: block; font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 2px solid #1e293b; padding: 8px 10px; text-align: left; font-size: 0.9rem; }
+th { background: #eef2ff; }
+td.ok { color: #065f46; font-weight: 700; }
+td.empty { color: #92400e; font-weight: 700; }
+td.failed { color: #991b1b; font-weight: 700; }
+td.cached { color: #3730a3; font-weight: 700; }
+.note { color: #64748b; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>CodeCal 数据质量看板</h1>
+<p class="meta">生成时间：2026-12-29 21:50:31 · 时区：Asia/Shanghai · 本页由 generate_feeds.py 自动生成，请勿手工编辑</p>
+<div class="card">
+<h2>整体状态 <span class="badge ok">正常</span></h2>
+<div class="grid">
+<div class="status-cell "><span class="status-label">contests_total</span><span class="status-value">49</span></div>
+<div class="status-cell "><span class="status-label">upcoming_total</span><span class="status-value">24</span></div>
+<div class="status-cell "><span class="status-label">overall</span><span class="status-value">正常</span></div>
+</div>
+</div>
+<div class="card">
+<h2>订阅源统计</h2>
+<div class="grid">
+<div class="status-cell "><span class="status-label">AtCoder</span><span class="status-value">7 场</span></div><div class="status-cell "><span class="status-label">Codeforces</span><span class="status-value">3 场</span></div><div class="status-cell "><span class="status-label">LeetCode</span><span class="status-value">2 场</span></div><div class="status-cell "><span class="status-label">NowCoder</span><span class="status-value">1 场</span></div><div class="status-cell "><span class="status-label">all</span><span class="status-value">24 场</span></div><div class="status-cell "><span class="status-label">luogu</span><span class="status-value">11 场</span></div>
+</div>
+</div>
+<div class="card">
+<h2>平台健康</h2>
+<table>
+<thead><tr><th>平台</th><th>状态</th><th>条数</th><th>检查时间</th><th>错误类别</th></tr></thead>
+<tbody>
+<tr><td class="platform">Codeforces</td><td class="ok">ok</td><td>3</td><td>2026-12-29 21:50:27</td><td>-</td></tr><tr><td class="platform">LeetCode</td><td class="ok">ok</td><td>5</td><td>2026-12-29 21:50:28</td><td>-</td></tr><tr><td class="platform">NowCoder</td><td class="ok">ok</td><td>17</td><td>2026-12-29 21:50:29</td><td>-</td></tr><tr><td class="platform">luogu</td><td class="ok">ok</td><td>17</td><td>2026-12-29 21:50:30</td><td>-</td></tr><tr><td class="platform">AtCoder</td><td class="ok">ok</td><td>7</td><td>2026-12-29 21:50:31</td><td>-</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>数据质量</h2>
+<div class="grid">
+<div class="status-cell "><span class="status-label">bad_time_format</span><span class="status-value">0</span></div>
+<div class="status-cell "><span class="status-label">missing_fields</span><span class="status-value">0</span></div>
+<div class="status-cell "><span class="status-label">duplicate_urls</span><span class="status-value">0</span></div>
+<div class="status-cell "><span class="status-label">expired_retained</span><span class="status-value">25</span></div>
+</div>
+<p class="note">质量检查基于 contests.json：坏时间格式 / 缺必填字段 / 重复 URL / 已过期仍保留的条数。</p>
+</div>
+</body>
+</html>

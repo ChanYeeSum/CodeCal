@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeCal - 编程竞赛日历</title>
+  <title>CodeCal 2.0 - 编程竞赛决策工作台</title>
   <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../assets/css/pwa.css">
+  <script src="../assets/js/pwa-core.js" defer></script>
+  <script src="../assets/js/pwa.js" defer></script>
 
   <!-- 字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="../index.css">
-  <link rel="stylesheet" href="../platform-tag.css">
+  <link rel="stylesheet" href="../assets/css/index.css">
+  <link rel="stylesheet" href="../assets/css/platform-tag.css">
   <style>
     .intro-container {
       max-width: 900px;
@@ -356,8 +361,8 @@
     <div class="intro-container">
       <!-- Hero Section -->
       <section class="hero">
-        <h1 class="hero-title">CodeCal</h1>
-        <p class="hero-subtitle">现代化的编程竞赛日历，追踪各大平台比赛信息</p>
+        <h1 class="hero-title">CodeCal <span class="version-badge">2.0</span></h1>
+        <p class="hero-subtitle">竞赛决策工作台：追踪比赛、AI 备赛推荐、日历订阅一站式完成</p>
       </section>
 
       <!-- Navigation Buttons -->
@@ -365,8 +370,17 @@
         <a href="index.html" class="nav-btn">
           <span>📋</span> 列表视图
         </a>
+        <a href="workbench.html" class="nav-btn">
+          <span>🔧</span> 工作台
+        </a>
         <a href="calendar-modern.html" class="nav-btn">
-          <span></span> 日历视图
+          <span>📅</span> 日历视图
+        </a>
+        <a href="subscribe.html" class="nav-btn">
+          <span>📧</span> 订阅日历
+        </a>
+        <a href="backup.html" class="nav-btn">
+          <span>💾</span> 数据备份
         </a>
         <a href="https://github.com/ChanYeeSum/CodeCal" target="_blank" class="nav-btn secondary">
           <span>⭐</span> GitHub 仓库
@@ -378,58 +392,67 @@
         <h2 class="section-title">✨ 特色功能</h2>
         <div class="feature-grid">
           <div class="feature-card">
-            <div class="feature-icon">🎨</div>
-            <h3 class="feature-title">新粗野主义设计</h3>
-            <p class="feature-desc">独特的硬边框阴影设计风格，现代感与复古感并存，支持明暗主题切换。</p>
+            <div class="feature-icon">✨</div>
+            <h3 class="feature-title">AI 备赛助手</h3>
+            <p class="feature-desc">通过 OpenAI 兼容接口（/chat/completions）接入本地 Ollama 或云端模型，根据你的时间和偏好推荐比赛并生成备赛计划。API Key 仅保存在当前浏览器的 sessionStorage；未配置接口时降级为明确标注的本地规则筛选。</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📱</div>
-            <h3 class="feature-title">响应式布局</h3>
-            <p class="feature-desc">完美适配各种设备，从桌面端到移动端都能获得最佳体验。</p>
+            <div class="feature-icon">📊</div>
+            <h3 class="feature-title">决策工作台</h3>
+            <p class="feature-desc">概览统计卡展示进行中、今日开赛、近 7 天与收藏数量；支持时间窗口、平台、搜索与多种排序，实时显示倒计时和标准时长。</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">🔍</div>
-            <h3 class="feature-title">平台筛选</h3>
-            <p class="feature-desc">支持按平台快速筛选比赛，一键查看特定平台的比赛信息。</p>
+            <div class="feature-icon">⭐</div>
+            <h3 class="feature-title">收藏与订阅联动</h3>
+            <p class="feature-desc">收藏感兴趣的比赛，在列表、日历和订阅页统一查看；支持从收藏一键导入订阅列表并导出 .ics。</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📋</div>
-            <h3 class="feature-title">一键复制</h3>
-            <p class="feature-desc">快速复制比赛信息，包含比赛名称、时间、平台等完整信息。</p>
+            <div class="feature-icon">📅</div>
+            <h3 class="feature-title">日历与一键导出</h3>
+            <p class="feature-desc">周/月/日视图规划赛程，收藏比赛带星标并可只看收藏；每张卡片支持加入 Google 日历，也可按当前筛选结果导出 .ics。</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">📧</div>
-            <h3 class="feature-title">邮件提醒</h3>
-            <p class="feature-desc">支持 GitHub Actions 自动发送每日比赛信息邮件，不错过任何比赛。</p>
+            <h3 class="feature-title">邮件与日历订阅</h3>
+            <p class="feature-desc">提供多平台 .ics 订阅源与邮件提醒，支持 GitHub Actions 自动发送每日比赛摘要。</p>
           </div>
           <div class="feature-card">
             <div class="feature-icon">⚡</div>
-            <h3 class="feature-title">实时更新</h3>
-            <p class="feature-desc">比赛数据每 15 分钟自动更新，确保信息准确及时。</p>
+            <h3 class="feature-title">每小时更新</h3>
+            <p class="feature-desc">比赛数据每小时自动更新，配合倒计时与状态标记，确保信息准确及时。</p>
           </div>
         </div>
       </section>
 
       <!-- Views Section -->
       <section class="section">
-        <h2 class="section-title">🖼️ 双视图展示</h2>
+        <h2 class="section-title">🖼️ 三视图协同</h2>
         <div class="view-cards">
           <div class="view-card">
             <div class="view-card-header">
               <h3 class="view-card-title">📋 列表视图</h3>
             </div>
             <div class="view-card-body">
-              <p class="view-card-desc">简洁清晰的比赛概览，以卡片列表形式展示所有比赛信息，支持按平台筛选，适合快速浏览。</p>
+              <p class="view-card-desc">概览统计卡、时间窗口、排序与搜索一应俱全，卡片展示倒计时、时长和 Google 日历入口，并可打开 AI 助手获取比赛推荐与备赛规划。</p>
               <a href="index.html" class="view-card-link">查看列表视图 →</a>
             </div>
           </div>
           <div class="view-card">
             <div class="view-card-header">
-              <h3 class="view-card-title"> 日历视图</h3>
+              <h3 class="view-card-title">📅 日历视图</h3>
             </div>
             <div class="view-card-body">
-              <p class="view-card-desc">直观的时间安排，以日历形式展示比赛时间，支持周/日/月视图切换，适合规划比赛日程。</p>
+              <p class="view-card-desc">直观的时间安排，支持周/日/月视图切换、平台筛选与收藏星标；可只看收藏比赛，并在详情弹窗中直接收藏或取消收藏。</p>
               <a href="calendar-modern.html" class="view-card-link">查看日历视图 →</a>
+            </div>
+          </div>
+          <div class="view-card">
+            <div class="view-card-header">
+              <h3 class="view-card-title">📧 订阅日历</h3>
+            </div>
+            <div class="view-card-body">
+              <p class="view-card-desc">获取多平台 .ics 订阅链接，按平台、名称和日期范围挑选比赛，支持从收藏导入、清空已选并导出自定义文件名日历。</p>
+              <a href="subscribe.html" class="view-card-link">查看订阅页 →</a>
             </div>
           </div>
         </div>
@@ -440,27 +463,27 @@
         <h2 class="section-title">📊 支持平台</h2>
         <div class="platform-grid">
           <a href="https://codeforces.com" target="_blank" class="platform-item">
-            <img src="../icons/codeforces.png" alt="Codeforces" class="platform-logo">
+            <img src="../icons/platform/codeforces.png" alt="Codeforces" class="platform-logo">
             <span class="platform-name">Codeforces</span>
             <span class="platform-arrow">→</span>
           </a>
           <a href="https://atcoder.jp" target="_blank" class="platform-item">
-            <img src="../icons/atcoder.png" alt="AtCoder" class="platform-logo">
+            <img src="../icons/platform/atcoder.png" alt="AtCoder" class="platform-logo">
             <span class="platform-name">AtCoder</span>
             <span class="platform-arrow">→</span>
           </a>
           <a href="https://leetcode.com" target="_blank" class="platform-item">
-            <img src="../icons/leetcode.png" alt="LeetCode" class="platform-logo">
+            <img src="../icons/platform/leetcode.png" alt="LeetCode" class="platform-logo">
             <span class="platform-name">LeetCode</span>
             <span class="platform-arrow">→</span>
           </a>
           <a href="https://www.nowcoder.com" target="_blank" class="platform-item">
-            <img src="../icons/nowcoder.png" alt="牛客" class="platform-logo">
+            <img src="../icons/platform/nowcoder.png" alt="牛客" class="platform-logo">
             <span class="platform-name">牛客</span>
             <span class="platform-arrow">→</span>
           </a>
           <a href="https://www.luogu.com.cn" target="_blank" class="platform-item">
-            <img src="../icons/luogu.png" alt="洛谷" class="platform-logo">
+            <img src="../icons/platform/luogu.png" alt="洛谷" class="platform-logo">
             <span class="platform-name">洛谷</span>
             <span class="platform-arrow">→</span>
           </a>
@@ -477,6 +500,7 @@
           <span class="tech-tag">Python</span>
           <span class="tech-tag">GitHub Actions</span>
           <span class="tech-tag">SMTP</span>
+          <span class="tech-tag">OpenAI 兼容接口</span>
         </div>
       </section>
 

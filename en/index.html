@@ -6,15 +6,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contest Calendar</title>
-    <script src="../main.js" defer></script>
-    <script src="../contest-time.js"></script>
-    <script src="../contest-favorites.js"></script>
+    <link rel="manifest" href="../manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="stylesheet" href="../assets/css/pwa.css">
+    <script src="../assets/js/pwa-core.js" defer></script>
+    <script src="../assets/js/pwa.js" defer></script>
+    <script src="../assets/js/main.js" defer></script>
+    <script src="../assets/js/contest-time.js"></script>
+    <script src="../assets/js/contest-favorites.js"></script>
+    <script src="../assets/js/contest-core.js"></script>
+    <script src="../assets/js/contest-planner.js"></script>
+    <script src="../assets/js/ai-assistant.js"></script>
+    <script src="../assets/js/contest-journal.js"></script>
+    <script src="../assets/js/metrics-core.js"></script>
+    <script src="../assets/js/goals-core.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-    <link rel="stylesheet" href="../calendar.css">
-    <link rel="stylesheet" href="../index.css">
-    <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../assets/css/calendar.css">
+    <link rel="stylesheet" href="../assets/css/index.css">
+    <link rel="stylesheet" href="../assets/css/platform-tag.css">
+    <link rel="stylesheet" href="../assets/css/ai-assistant.css">
 </head>
 
 <body>
@@ -30,11 +42,14 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>Contest Calendar</h1>
+                <h1>Contest Calendar <span class="version-badge">2.0</span></h1>
                 <p class="header-subtitle">Upcoming coding contests from Codeforces, LeetCode, NowCoder, Luogu and AtCoder in one place</p>
             </div>
             <div class="header-actions">
-                <button class="action-btn" @click="exportCalendar" title="Export calendar file (.ics)">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI contest assistant">
+                    ✨ AI Assistant
+                </button>
+                <button class="action-btn" @click="exportCalendar" :disabled="filteredContests.length === 0" :title="filteredContests.length === 0 ? 'No contests to export' : 'Export current filtered results (.ics)'">
                     Export .ics
                 </button>
                 <button class="action-btn" onclick="location.href='../zh-CN/index.html'" title="中文">中</button>
@@ -62,9 +77,31 @@
 
         <nav class="view-switcher home-nav" aria-label="Pages">
             <a href="index.html" class="nav-link active">List View</a>
+<a href="workbench.html" class="nav-link">Workbench</a>
+            <a href="dashboard.html" class="nav-link">My Dashboard</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link">Subscribe</a>
+            <a href="intro.html" class="nav-link">About</a>
         </nav>
+
+        <div class="stats-overview" role="group" aria-label="Schedule overview">
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
+                <span class="stat-number">{{ stats.ongoing }}</span>
+                <span class="stat-label">Ongoing</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'today' }" :aria-pressed="timeRange === 'today'" @click="setTimeRange('today')">
+                <span class="stat-number">{{ stats.today }}</span>
+                <span class="stat-label">Today</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: timeRange === 'week' }" :aria-pressed="timeRange === 'week'" @click="setTimeRange('week')">
+                <span class="stat-number">{{ stats.next7Days }}</span>
+                <span class="stat-label">Next 7 days</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: journalFilter !== 'all' }" :aria-pressed="journalFilter !== 'all'" @click="cycleJournalFilter" :title="journalFilterTitle">
+                <span class="stat-number">{{ journalAttended }}</span>
+                <span class="stat-label">Participation</span>
+            </button>
+        </div>
 
         <div class="filters" role="group" aria-label="Filter by platform">
             <button v-for="platform in platforms" :key="platform"
@@ -88,7 +125,51 @@
             <button class="filter-btn favorites-toggle" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
                 <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span> Favorites ({{ favorites.length }})
             </button>
+            <button class="filter-btn conflict-toggle" :class="{ active: conflictOnly }" :aria-pressed="conflictOnly" @click="conflictOnly = !conflictOnly" :title="conflictCount === 0 ? 'No favorited contests overlap in time' : 'Show only favorited contests that overlap in time'">
+                <span aria-hidden="true">⏱</span> Conflicts only ({{ conflictCount }})
+            </button>
+            <button class="filter-btn journal-toggle" :class="{ active: journalFilter !== 'all' }" :aria-pressed="journalFilter !== 'all'" @click="cycleJournalFilter" :title="journalFilterTitle">
+                <span aria-hidden="true">📝</span> Records ({{ journalTotal }})
+            </button>
         </div>
+
+        <div class="decision-toolbar">
+            <div class="time-range-group" role="group" aria-label="Filter by time range">
+                <button v-for="range in timeRanges" :key="range.value" type="button"
+                    class="filter-btn range-btn"
+                    :class="{ active: timeRange === range.value }"
+                    :aria-pressed="timeRange === range.value"
+                    @click="setTimeRange(range.value)">
+                    {{ range.label }}
+                </button>
+            </div>
+            <label class="sort-control">
+                <span>Sort</span>
+                <select v-model="sortBy" class="sort-select" aria-label="Sort contests">
+                    <option value="time">Start time</option>
+                    <option value="name">Name</option>
+                    <option value="platform">Platform</option>
+                    <option value="duration">Duration</option>
+                </select>
+            </label>
+        </div>
+
+        <details class="availability-panel">
+            <summary class="availability-summary">🗓 Weekly availability <span class="availability-configured" v-if="availabilityConfigured">Configured</span></summary>
+            <div class="availability-grid">
+                <div class="availability-row" v-for="day in availabilityDays" :key="day.key">
+                    <span class="availability-day-label">{{ day.label }}</span>
+                    <input type="time" class="availability-time" v-model="availability.days[day.key].start" :aria-label="day.label + ' start'">
+                    <span class="availability-sep" aria-hidden="true">–</span>
+                    <input type="time" class="availability-time" v-model="availability.days[day.key].end" :aria-label="day.label + ' end'">
+                </div>
+            </div>
+            <p class="availability-hint">A contest counts as fitting only when it fully falls inside one of your slots. Saved in this browser only.</p>
+            <div class="availability-actions">
+                <button class="action-btn" type="button" @click="saveAvailability">Save</button>
+                <button class="action-btn" type="button" @click="clearAvailability">Clear</button>
+            </div>
+        </details>
 
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
@@ -121,7 +202,7 @@
         </div>
 
         <div class="contest-grid" v-else>
-            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing' }">
+            <div v-for="contest in filteredContests" :key="contest.url" class="contest-card" :class="{ ongoing: contestStatus(contest).kind === 'ongoing', ended: contestStatus(contest).kind === 'ended' }">
                 <div class="card-header">
                     <div :class="['platform-tag', contest.platform.toLowerCase()]">
                         {{ contest.platform }}
@@ -136,15 +217,72 @@
                             {{ isFavorite(contest.url) ? '★' : '☆' }}
                         </button>
                         <button class="icon-btn copy-btn" @click="copyContestInfo(contest)" title="Copy contest info" aria-label="Copy contest info">📋</button>
+                        <button class="icon-btn journal-btn" :class="['journal-status', journalStatusClass(contest.url)]" @click="cycleJournalStatus(contest)" :title="journalStatusTitle(contest.url)" :aria-label="journalStatusAria(contest.url)">
+                            {{ journalStatusIcon(contest.url) }}
+                        </button>
+                        <button class="icon-btn metric-btn" :class="{ active: metricEditing === contest.url }"
+                                @click="metricEditing = (metricEditing === contest.url ? null : contest.url)"
+                                :title="metricOf(contest.url) ? 'Edit score' : 'Enter score'"
+                                :aria-label="metricOf(contest.url) ? 'Edit score' : 'Enter score'"
+                                :aria-expanded="metricEditing === contest.url">📊</button>
                     </div>
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
                 <div class="contest-meta-row">
                     <span v-if="contestStatus(contest).label" class="contest-status" :class="contestStatus(contest).kind">{{ contestStatus(contest).label }}</span>
-                    <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                    <span v-if="countdown(contest).text" class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
+                    <span v-if="availabilityOf(contest) === 'available'" class="availability-tag available">✓ Fits your availability</span>
+                    <span v-else-if="availabilityOf(contest) === 'unavailable'" class="availability-tag unavailable">✗ Outside your availability</span>
                 </div>
-                <div class="contest-duration">Duration: {{ formatDuration(contest.duration) }}</div>
-                <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
+                <div v-if="journalNote(contest.url)" class="journal-note-display">{{ journalNote(contest.url) }}</div>
+                <details v-if="journalEditing === contest.url" class="journal-edit" :open="journalEditing === contest.url">
+                    <summary class="journal-summary">Note</summary>
+                    <textarea class="journal-note-input" :value="journalNoteValue(contest.url)" @input="setJournalNoteValue(contest.url, $event.target.value)" :maxlength="500" :placeholder="journalPlaceholder(contest.url)" :aria-label="journalNoteAria(contest.url)"></textarea>
+                    <div class="journal-actions">
+                        <button class="action-btn" type="button" @click="saveJournalNote(contest)">Save</button>
+                        <button class="action-btn" type="button" @click="journalEditing = null">Cancel</button>
+                    </div>
+                </details>
+                <details v-if="metricEditing === contest.url" class="metric-edit" :open="metricEditing === contest.url">
+                    <summary class="metric-summary">Enter Score</summary>
+                    <div class="metric-form">
+                        <label class="metric-field">
+                            <span>AC Count</span>
+                            <input type="number" min="0" max="500" class="metric-input"
+                                   :value="metricDraft(contest.url).acCount"
+                                   @input="metricDraft(contest.url).acCount = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <label class="metric-field">
+                            <span>Rank</span>
+                            <input type="number" min="0" max="100000" class="metric-input"
+                                   :value="metricDraft(contest.url).rank"
+                                   @input="metricDraft(contest.url).rank = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <label class="metric-field">
+                            <span>Time (min)</span>
+                            <input type="number" min="0" max="1440" class="metric-input"
+                                   :value="metricDraft(contest.url).timeSpentMinutes"
+                                   @input="metricDraft(contest.url).timeSpentMinutes = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <div class="metric-actions">
+                            <button class="action-btn" type="button" @click="saveMetric(contest)">Save</button>
+                            <button class="action-btn" type="button" @click="metricEditing = null">Cancel</button>
+                        </div>
+                    </div>
+                </details>
+                <div v-if="conflictsOf(contest).length" class="conflict-block">
+                    <span class="conflict-badge">⚠ Time conflict</span>
+                    <span class="conflict-line">Overlaps with {{ conflictsOf(contest).length }} favorited contest(s): {{ conflictNames(contest) }}</span>
+                </div>
+                <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                <div class="contest-duration">Duration: {{ formattedDuration(contest) }}</div>
+                <div class="card-footer-actions">
+                    <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
+                    <a v-if="googleCalendarUrl(contest)" :href="googleCalendarUrl(contest)" target="_blank" rel="noopener noreferrer" class="contest-link calendar-link">Add to calendar <span aria-hidden="true">📅</span></a>
+                </div>
             </div>
         </div>
 
@@ -166,6 +304,50 @@
 
     <script>
         const { createApp } = Vue
+        const plannerStore = (function () {
+            try {
+                return window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const journalStore = (function () {
+            try {
+                return window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const metricsStore = (function () {
+            try {
+                return window.CodeCalMetrics ? window.CodeCalMetrics.createMetricsStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const emptyAvailabilityDraft = () => ({
+            days: {
+                monday: { start: '', end: '' },
+                tuesday: { start: '', end: '' },
+                wednesday: { start: '', end: '' },
+                thursday: { start: '', end: '' },
+                friday: { start: '', end: '' },
+                saturday: { start: '', end: '' },
+                sunday: { start: '', end: '' }
+            }
+        });
+        const draftOfAvailability = (normalized) => {
+            const draft = emptyAvailabilityDraft();
+            if (normalized && normalized.days) {
+                Object.keys(normalized.days).forEach(function (key) {
+                    if (draft.days[key]) {
+                        draft.days[key].start = normalized.days[key].start;
+                        draft.days[key].end = normalized.days[key].end;
+                    }
+                });
+            }
+            return draft;
+        };
         createApp({
             data() {
                 return {
@@ -183,7 +365,34 @@
                     currentYear: new Date().getFullYear(),
                     searchText: '',
                     onlyFavorites: false,
+                    conflictOnly: false,
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    plannerStore: plannerStore,
+                    availability: plannerStore ? draftOfAvailability(plannerStore.load()) : emptyAvailabilityDraft(),
+                    availabilityDays: [
+                        { key: 'monday', label: 'Monday' },
+                        { key: 'tuesday', label: 'Tuesday' },
+                        { key: 'wednesday', label: 'Wednesday' },
+                        { key: 'thursday', label: 'Thursday' },
+                        { key: 'friday', label: 'Friday' },
+                        { key: 'saturday', label: 'Saturday' },
+                        { key: 'sunday', label: 'Sunday' }
+                    ],
+                    timeRange: 'all',
+                    sortBy: 'time',
+                    journalFilter: 'all',
+                    journalEditing: null,
+                    journalDrafts: {},
+                    metricEditing: null,
+                    metricDrafts: {},
+                    metricRefreshTick: 0,
+                    timeRanges: [
+                        { value: 'all', label: 'All' },
+                        { value: 'today', label: 'Today' },
+                        { value: 'week', label: 'Next 7 days' },
+                        { value: 'month', label: 'Next 30 days' },
+                        { value: 'ongoing', label: 'Ongoing' }
+                    ]
                 }
             },
             computed: {
@@ -205,47 +414,103 @@
                     };
                     return titles[this.themeMode] || 'Toggle theme';
                 },
+                stats() {
+                    return CodeCalCore.getStats(this.contests, this.nowTs);
+                },
                 filteredContests() {
-                    let list = this.selectedPlatform === 'all'
-                        ? this.contests
-                        : this.contests.filter(c => c.platform === this.selectedPlatform);
-
-                    const query = this.searchText.trim().toLowerCase();
-                    if (query) {
-                        list = list.filter(c =>
-                            (c.name || '').toLowerCase().includes(query) ||
-                            (c.platform || '').toLowerCase().includes(query)
-                        );
+                    let list = CodeCalCore.filterContests(this.contests, {
+                        platform: this.selectedPlatform,
+                        query: this.searchText,
+                        onlyFavorites: this.onlyFavorites,
+                        favorites: this.favorites,
+                        timeRange: this.timeRange,
+                        sortBy: this.sortBy,
+                        now: this.nowTs
+                    });
+                    if (this.conflictOnly) {
+                        const map = this.conflictMap;
+                        list = list.filter(function (contest) {
+                            return map[contest.url];
+                        });
                     }
-
-                    if (this.onlyFavorites) {
-                        const favoriteSet = new Set(this.favorites);
-                        list = list.filter(c => favoriteSet.has(c.url));
+                    if (this.journalFilter !== 'all') {
+                        const entries = this.journalEntriesMap;
+                        list = list.filter(function (contest) {
+                            var entry = entries[contest.url];
+                            return entry && entry.status === this.journalFilter;
+                        }.bind(this));
                     }
-
-                    return [...list].sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
+                    return list;
+                },
+                conflictList() {
+                    if (!window.CodeCalPlanner || !this.favorites.length) return [];
+                    return window.CodeCalPlanner.findFavoriteConflicts(this.contests, this.favorites);
+                },
+                conflictMap() {
+                    const map = {};
+                    this.conflictList.forEach(function (item) {
+                        map[item.url] = item.conflicts;
+                    });
+                    return map;
+                },
+                conflictCount() {
+                    return this.conflictList.length;
+                },
+                journalEntriesMap() {
+                    return journalStore ? journalStore.list() : {};
+                },
+                metricEntriesMap() {
+                    // metricRefreshTick incremented by saveMetric to re-evaluate this computed
+                    void this.metricRefreshTick;
+                    return metricsStore ? metricsStore.list() : {};
+                },
+                journalSummary() {
+                    return window.CodeCalJournal ? window.CodeCalJournal.getSummary(this.journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
+                },
+                journalTotal() {
+                    return this.journalSummary.total;
+                },
+                journalAttended() {
+                    return this.journalSummary.attended;
+                },
+                journalFilterTitle() {
+                    const titles = { all: 'All records', planned: 'Planned', attended: 'Attended', skipped: 'Skipped' };
+                    return titles[this.journalFilter] || 'All records';
+                },
+                availabilityConfigured() {
+                    return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                availabilityMap() {
+                    const map = {};
+                    if (!window.CodeCalPlanner || !this.availabilityConfigured) return map;
+                    this.contests.forEach(function (contest) {
+                        map[contest.url] = window.CodeCalPlanner.assessAvailability(contest, this.availability);
+                    }, this);
+                    return map;
                 },
                 dateRangeText() {
                     if (this.filteredContests.length === 0) {
                         return this.contests.length === 0 ? 'No contest data' : 'No matching contests';
                     }
-                    
                     const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
+                    if (!dates.length) {
+                        return `${this.filteredContests.length} contests`;
+                    }
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
-                    
                     const formatDate = (d) => CodeCalTime.formatDate(d);
-                    
                     const platformText = this.selectedPlatform === 'all' ? 'All platforms' : this.selectedPlatform;
-                    
+                    const range = this.timeRanges.find(r => r.value === this.timeRange);
+                    const rangeText = this.timeRange === 'all' ? '' : `${range ? range.label : ''} · `;
+                    const favoriteText = this.onlyFavorites ? ' · Favorites only' : '';
+
                     if (earliest.getTime() === latest.getTime()) {
-                        return `${platformText} · ${formatDate(earliest)} · ${this.filteredContests.length} contests`;
+                        return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} · ${this.filteredContests.length} contests`;
                     }
-                    
-                    return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
+                    return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
                 },
                 hasActiveFilters() {
-                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites;
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.conflictOnly || this.timeRange !== 'all' || this.sortBy !== 'time';
                 }
             },
             watch: {
@@ -269,6 +534,14 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'en',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
             },
             beforeUnmount() {
                 if (this.clockTimer) clearInterval(this.clockTimer);
@@ -288,32 +561,36 @@
                     this.selectedPlatform = 'all';
                     this.searchText = '';
                     this.onlyFavorites = false;
+                    this.conflictOnly = false;
+                    this.journalFilter = 'all';
+                    this.timeRange = 'all';
+                    this.sortBy = 'time';
                 },
-                dayDiff(targetKey, baseKey) {
-                    if (!targetKey || !baseKey) return null;
-                    const [ty, tm, td] = targetKey.split('-').map(Number);
-                    const [by, bm, bd] = baseKey.split('-').map(Number);
-                    return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(by, bm - 1, bd)) / 86400000);
+                setTimeRange(range) {
+                    this.timeRange = range;
                 },
                 contestStatus(contest) {
-                    const start = CodeCalTime.parse(contest.start_time);
-                    if (!start) return { kind: 'unknown', label: '' };
-                    const now = this.nowTs;
-                    const end = start.getTime() + this.parseDuration(contest.duration);
-                    if (now >= start.getTime() && now < end) {
-                        return { kind: 'ongoing', label: 'Ongoing' };
-                    }
-                    if (now >= end) {
-                        return { kind: 'ended', label: 'Ended' };
-                    }
-                    const diff = this.dayDiff(
-                        CodeCalTime.getDateKey(start),
-                        CodeCalTime.getDateKey(new Date(now))
-                    );
-                    if (diff === null) return { kind: 'unknown', label: '' };
-                    if (diff <= 0) return { kind: 'today', label: 'Today' };
-                    if (diff === 1) return { kind: 'soon', label: 'Tomorrow' };
-                    return { kind: diff <= 7 ? 'soon' : 'later', label: `In ${diff} days` };
+                    const status = CodeCalCore.getStatus(contest, this.nowTs);
+                    const kindMap = {
+                        ongoing: 'ongoing',
+                        today: 'today',
+                        tomorrow: 'soon',
+                        upcoming: 'soon',
+                        ended: 'ended'
+                    };
+                    return {
+                        kind: kindMap[status.kind] || 'unknown',
+                        label: CodeCalCore.getStatusLabel(status, 'en')
+                    };
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'en');
+                },
+                formattedDuration(contest) {
+                    return CodeCalCore.formatDuration(contest.duration, 'en');
+                },
+                googleCalendarUrl(contest) {
+                    return CodeCalCore.buildGoogleCalendarUrl(contest, 'en');
                 },
                 copyContestInfo(contest) {
                     const text = `${contest.name}\nStart time: ${contest.start_time}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
@@ -327,10 +604,148 @@
                 isFavorite(url) {
                     return this.favorites.includes(url);
                 },
+                conflictsOf(contest) {
+                    return this.conflictMap[contest.url] || [];
+                },
+                conflictNames(contest) {
+                    return this.conflictsOf(contest).map(function (item) {
+                        return item.name;
+                    }).join(', ');
+                },
+                availabilityOf(contest) {
+                    return this.availabilityMap[contest.url] || 'unknown';
+                },
+                saveAvailability() {
+                    if (!this.plannerStore) return;
+                    const normalized = window.CodeCalPlanner.normalizeAvailability(this.availability);
+                    if (!normalized) {
+                        this.plannerStore.clear();
+                        this.availability = emptyAvailabilityDraft();
+                        showToast('Add at least one time slot first');
+                        return;
+                    }
+                    this.plannerStore.save(normalized);
+                    showToast('Weekly availability saved');
+                },
+                clearAvailability() {
+                    if (this.plannerStore) this.plannerStore.clear();
+                    this.availability = emptyAvailabilityDraft();
+                    showToast('Availability cleared');
+                },
                 toggleFavorite(contest) {
                     const added = window.CodeCalFavorites.toggle(contest.url);
                     this.favorites = window.CodeCalFavorites.list();
                     showToast(added ? 'Added to favorites' : 'Removed from favorites');
+                },
+                journalStatus(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry ? entry.status : null;
+                },
+                journalStatusIcon(url) {
+                    var icons = { planned: '📋', attended: '✅', skipped: '⏭' };
+                    return icons[this.journalStatus(url)] || '—';
+                },
+                journalStatusClass(url) {
+                    var s = this.journalStatus(url);
+                    return s ? 'journal-status-' + s : 'journal-status-none';
+                },
+                journalStatusTitle(url) {
+                    var titles = { planned: 'Mark as planned', attended: 'Mark as attended', skipped: 'Mark as skipped' };
+                    var s = this.journalStatus(url);
+                    return titles[s] || 'Mark participation status';
+                },
+                journalStatusAria(url) {
+                    var labels = { planned: 'Planned', attended: 'Attended', skipped: 'Skipped' };
+                    var s = this.journalStatus(url);
+                    return (s ? labels[s] : 'Not recorded') + ', click to change participation status';
+                },
+                journalNote(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry && entry.note ? entry.note : '';
+                },
+                journalHasNote(url) {
+                    var entry = this.journalEntriesMap[url];
+                    return entry && entry.note && entry.note.trim().length > 0;
+                },
+                journalPlaceholder(url) {
+                    return this.journalHasNote(url) ? 'Edit note (up to 500 characters)' : 'Add a note (up to 500 characters)';
+                },
+                journalNoteAria(url) {
+                    return this.journalHasNote(url) ? 'Edit contest note' : 'Add contest note';
+                },
+                journalNoteValue(url) {
+                    var draft = this.journalDrafts[url];
+                    return draft ? draft.note : '';
+                },
+                setJournalNoteValue(url, value) {
+                    if (!this.journalDrafts[url]) {
+                        this.journalDrafts[url] = { note: '' };
+                    }
+                    this.journalDrafts[url].note = value;
+                },
+                cycleJournalStatus(contest) {
+                    var current = this.journalStatus(contest.url);
+                    var order = ['planned', 'attended', 'skipped'];
+                    var idx = current ? order.indexOf(current) : -1;
+                    var next = order[(idx + 1) % order.length];
+                    this.setJournalStatus(contest.url, next);
+                },
+                setJournalStatus(url, status) {
+                    if (!journalStore) return;
+                    var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
+                    journalStore.set(url, { status: status, note: entry.note });
+                    this.journalDrafts[url] = { note: entry.note };
+                    showToast(status === 'attended' ? 'Marked as attended' : status === 'skipped' ? 'Marked as skipped' : 'Marked as planned');
+                },
+                saveJournalNote(contest) {
+                    if (!journalStore) return;
+                    var url = contest.url;
+                    var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
+                    var note = this.journalNoteValue(url);
+                    if (note.length > 500) note = note.slice(0, 500);
+                    journalStore.set(url, { status: entry.status, note: note });
+                    this.journalEditing = null;
+                    showToast('Note saved');
+                },
+                cycleJournalFilter() {
+                    var order = ['all', 'planned', 'attended', 'skipped'];
+                    var idx = order.indexOf(this.journalFilter);
+                    this.journalFilter = order[(idx + 1) % order.length];
+                    showToast(this.journalFilterTitle);
+                },
+                metricOf(url) {
+                    var m = this.metricEntriesMap[url];
+                    return m ? m : null;
+                },
+                metricDraft(url) {
+                    if (!this.metricDrafts[url]) {
+                        var existing = this.metricEntriesMap[url];
+                        this.metricDrafts[url] = {
+                            acCount: existing ? existing.acCount : 0,
+                            rank: existing ? existing.rank : 0,
+                            timeSpentMinutes: existing ? existing.timeSpentMinutes : 0
+                        };
+                    }
+                    return this.metricDrafts[url];
+                },
+                saveMetric(contest) {
+                    if (!metricsStore) return;
+                    var draft = this.metricDraft(contest.url);
+                    if (draft.acCount === 0 && draft.rank === 0 && draft.timeSpentMinutes === 0) {
+                        showToast('Please enter at least one score');
+                        return;
+                    }
+                    metricsStore.set(contest.url, {
+                        acCount: draft.acCount,
+                        rank: draft.rank,
+                        timeSpentMinutes: draft.timeSpentMinutes,
+                        platform: contest.platform,
+                        contestName: contest.name
+                    });
+                    this.metricRefreshTick++;
+                    this.metricDrafts = {};
+                    this.metricEditing = null;
+                    showToast('Score saved');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
@@ -353,7 +768,15 @@
                     localStorage.setItem('theme', effectiveTheme);
                 },
                 exportCalendar() {
-                    const icsContent = this.generateICS();
+                    if (this.filteredContests.length === 0) {
+                        showToast('No contests to export');
+                        return;
+                    }
+                    const icsContent = CodeCalCore.buildIcs(this.filteredContests, {
+                        lang: 'en',
+                        calendarName: 'CodeCal Contest Calendar',
+                        now: new Date(this.nowTs)
+                    });
                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
@@ -363,61 +786,7 @@
                     link.click();
                     document.body.removeChild(link);
                     URL.revokeObjectURL(url);
-                    showToast('Calendar file downloaded');
-                },
-                generateICS() {
-                    const lines = [
-                        'BEGIN:VCALENDAR',
-                        'VERSION:2.0',
-                        'PRODID:-//CodeCal//Contest Calendar//ZH-CN',
-                        'CALSCALE:GREGORIAN',
-                        'METHOD:PUBLISH',
-                        'X-WR-CALNAME:CodeCal Contest Calendar',
-                        'X-WR-TIMEZONE:Asia/Shanghai'
-                    ];
-                    
-                    this.contests.forEach(contest => {
-                        const startDate = this.parseContestStart(contest.start_time);
-                        const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
-                        const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
-                        
-                        lines.push('BEGIN:VEVENT');
-                        lines.push(`UID:${uid}`);
-                        lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
-                        lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
-                        lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
-                        lines.push(`DESCRIPTION:${this.escapeIcsText(`Platform: ${contest.platform}\nContest link: ${contest.url}`)}`);
-                        lines.push(`URL:${contest.url}`);
-                        lines.push('END:VEVENT');
-                    });
-                    
-                    lines.push('END:VCALENDAR');
-                    return lines.join('\r\n');
-                },
-                parseContestStart(timeStr) {
-                    return CodeCalTime.parse(timeStr);
-                },
-                escapeIcsText(value) {
-                    return String(value ?? '')
-                        .replace(/\\/g, '\\\\')
-                        .replace(/;/g, '\\;')
-                        .replace(/,/g, '\\,')
-                        .replace(/\r?\n/g, '\\n');
-                },
-                formatDuration(d) {
-                    return String(d).replace(/(\d+)\s*小时/g, '$1h ').replace(/(\d+)\s*分钟/g, '$1m').replace(/\s+/g, ' ').trim();
-                },
-                parseDuration(duration) {
-                    const hours = duration.match(/(\d+)小时/);
-                    const minutes = duration.match(/(\d+)分钟/);
-                    let ms = 0;
-                    if (hours) ms += parseInt(hours[1]) * 60 * 60 * 1000;
-                    if (minutes) ms += parseInt(minutes[1]) * 60 * 1000;
-                    return ms || 2 * 60 * 60 * 1000;
-                },
-                formatICSDate(date) {
-                    return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+                    showToast(`Exported ${this.filteredContests.length} contests`);
                 },
                 async fetchContests() {
                     this.loading = true;

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作台 · 编程竞赛日历</title>
+  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/contest-time.js"></script>
+  <script src="../assets/js/contest-favorites.js"></script>
+  <script src="../assets/js/contest-core.js"></script>
+  <script src="../assets/js/contest-planner.js"></script>
+  <script src="../assets/js/contest-journal.js"></script>
+  <script src="../assets/js/workbench-core.js"></script>
+  <script src="../assets/js/account-core.js"></script>
+  <script src="../assets/js/ai-assistant.js"></script>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <link rel="stylesheet" href="../assets/css/calendar.css">
+  <link rel="stylesheet" href="../assets/css/index.css">
+  <link rel="stylesheet" href="../assets/css/platform-tag.css">
+  <link rel="stylesheet" href="../assets/css/ai-assistant.css">
+  <link rel="stylesheet" href="../assets/css/workbench-accounts.css">
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="header home-header">
+            <div class="header-title">
+                <h1>工作台 <span class="version-badge">2.0</span></h1>
+                <p class="header-subtitle">今日聚焦 · 账户分析（全部本地计算，不上传任何数据）</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI 备赛助手">✨ AI 助手</button>
+                <button class="action-btn" @click="exportWeek" :disabled="weekContests.length === 0">导出本周 .ics</button>
+                <button class="action-btn" onclick="location.href='../en/workbench.html'" title="English">EN</button>
+                <div class="theme-dropdown">
+                    <button class="theme-toggle" @click="showThemeMenu = !showThemeMenu" :title="getThemeTitle" :aria-label="getThemeTitle" :aria-expanded="showThemeMenu">
+                        {{ getThemeIcon }}
+                    </button>
+                    <div class="theme-menu" v-if="showThemeMenu">
+                        <div class="theme-option" :class="{ active: themeMode === 'system' }" @click="setThemeMode('system')">
+                            <span class="theme-option-icon">系</span> 系统设置
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'light' }" @click="setThemeMode('light')">
+                            <span class="theme-option-icon">明</span> 浅色模式
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'dark' }" @click="setThemeMode('dark')">
+                            <span class="theme-option-icon">暗</span> 深色模式
+                        </div>
+                        <div class="theme-option" :class="{ active: themeMode === 'auto' }" @click="setThemeMode('auto')">
+                            <span class="theme-option-icon">自</span> 自动切换
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="view-switcher home-nav" aria-label="页面视图">
+            <a href="index.html" class="nav-link">列表视图</a>
+            <a href="workbench.html" class="nav-link active">工作台</a>
+            <a href="calendar-modern.html" class="nav-link">日历视图</a>
+            <a href="subscribe.html" class="nav-link">订阅日历</a>
+            <a href="intro.html" class="nav-link">关于</a>
+        </nav>
+
+        <div class="status-banner error" v-if="loadError" role="alert">
+            <span>加载比赛数据失败，请检查网络后重试</span>
+            <button class="action-btn" @click="fetchContests">重试</button>
+        </div>
+
+        <!-- 概览统计 -->
+        <div class="stats-overview" role="group" aria-label="赛程概览">
+            <button type="button" class="stat-card" :class="{ active: statActive === 'ongoing' }" :aria-pressed="statActive === 'ongoing'" @click="setStat('ongoing')">
+                <span class="stat-number">{{ stats.ongoing }}</span>
+                <span class="stat-label">进行中</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: statActive === 'today' }" :aria-pressed="statActive === 'today'" @click="setStat('today')">
+                <span class="stat-number">{{ stats.today }}</span>
+                <span class="stat-label">今日开赛</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: statActive === 'week' }" :aria-pressed="statActive === 'week'" @click="setStat('week')">
+                <span class="stat-number">{{ stats.next7Days }}</span>
+                <span class="stat-label">近 7 天</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span class="stat-number">{{ favorites.length }}</span>
+                <span class="stat-label">收藏</span>
+            </button>
+        </div>
+
+        <!-- 今日聚焦 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">今日聚焦</h2>
+            <div class="conflict-strip" v-if="focus.conflictUrls.length">
+                <span class="conflict-badge">⚠ 冲突</span>
+                <span>{{ focus.conflictUrls.length }} 场收藏比赛之间存在时间重叠，去列表页可查看详情</span>
+            </div>
+            <div class="focus-cards" v-if="focus.ongoing.length || focus.today.length">
+                <div class="contest-card ongoing" v-for="contest in focus.ongoing" :key="contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status ongoing">进行中</span>
+                    </div>
+                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                </div>
+                <div class="contest-card" v-for="contest in focus.today" :key="'t-' + contest.url">
+                    <div class="card-header">
+                        <div :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn favorite-btn" :class="{ active: isFavorite(contest.url) }" @click="toggleFavorite(contest)" :aria-pressed="isFavorite(contest.url)">{{ isFavorite(contest.url) ? '★' : '☆' }}</button>
+                        </div>
+                    </div>
+                    <div class="contest-name">{{ contest.name }}</div>
+                    <div class="contest-meta-row">
+                        <span class="contest-status today">今天</span>
+                        <span class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
+                    </div>
+                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                </div>
+            </div>
+            <div class="empty-state home-empty wb-empty-focus" v-else role="status">
+                <div class="empty-icon" aria-hidden="true">📭</div>
+                <div class="empty-text">今天没有比赛</div>
+                <div class="empty-hint">去<a href="index.html" class="empty-link">列表视图</a>查看即将开始的比赛</div>
+            </div>
+        </section>
+
+        <!-- 账户分析 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">账户分析 <span class="wb-local-tag">仅本地</span></h2>
+
+            <div class="analysis-grid">
+                <div class="analysis-card">
+                    <h3>收藏平台分布</h3>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in profile.platformDist" :key="row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                        <p class="bar-empty" v-if="!profile.platformDist.length">还没有收藏的比赛</p>
+                    </div>
+                </div>
+                <div class="analysis-card">
+                    <h3>参赛节奏（未来赛程按星期）</h3>
+                    <div class="weekday-row">
+                        <div class="weekday-cell" v-for="day in weekdayMeta" :key="day.key">
+                            <span class="weekday-label">{{ day.label }}</span>
+                            <span class="weekday-count">{{ profile.weekdayLoad[day.key] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note">收藏比赛与可用时间匹配：{{ profile.availabilityFit.available }} 场符合 / {{ profile.availabilityFit.unavailable }} 场不符<span v-if="!availabilityConfigured">（未配置可用时间，去列表页设置）</span></p>
+                </div>
+                <div class="analysis-card">
+                    <h3>冲突负载</h3>
+                    <p class="analysis-big">{{ profile.conflictCount }} <small>对冲突</small></p>
+                    <p class="analysis-note" v-if="profile.overlapMinutes">重叠合计约 {{ Math.round(profile.overlapMinutes / 60 * 10) / 10 }} 小时</p>
+                    <p class="analysis-note" v-else>收藏比赛暂无时间重叠</p>
+                </div>
+            </div>
+
+            <div class="history-import">
+                <h3>导入参赛历史（可选）</h3>
+                <p class="analysis-note">粘贴 JSON 数组，元素形如 <code>{"platform": "Codeforces", "start_time": "2026-01-05 20:00:00", "duration": "2小时0分钟"}</code>。数据仅保存在本机浏览器，用于分析你的参赛习惯。</p>
+                <textarea v-model="historyDraft" class="history-textarea" rows="4" placeholder='[{"platform":"Codeforces","start_time":"2026-01-05 20:00:00","duration":"2小时0分钟"}]'></textarea>
+                <div class="history-actions">
+                    <button class="action-btn" type="button" @click="saveHistory">分析历史</button>
+                    <button class="action-btn" type="button" @click="clearHistory">清空</button>
+                </div>
+                <div class="history-result" v-if="historyAnalysis">
+                    <p>共 {{ historyAnalysis.total }} 场 · 平均时长 {{ formattedAvgDuration }}</p>
+                    <div class="bar-list">
+                        <div class="bar-row" v-for="row in historyAnalysis.platformDist" :key="'h-' + row[0]">
+                            <span class="bar-label">{{ row[0] }}</span>
+                            <div class="bar-track"><div class="bar-fill history" :style="{ width: barWidth(row[1]) }"></div></div>
+                            <span class="bar-value">{{ row[1] }}</span>
+                        </div>
+                    </div>
+                    <p class="analysis-note" v-if="historyAnalysis.hourPeak">最常开赛时段：北京时间 {{ historyAnalysis.hourPeak.hour }}:00 前后（{{ historyAnalysis.hourPeak.count }} 场）</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 账号数据 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">平台账号 <span class="wb-local-tag">仅本地</span></h2>
+            <p class="analysis-note">为各平台录入 handle 与数据：Codeforces 可自动拉取，其余平台从平台页面复制后手动粘贴。数据仅保存在本机浏览器，不上传任何信息。</p>
+            <div class="acct-cards">
+                <div class="acct-card" v-for="platform in accountPlatforms" :key="platform">
+                    <h3>{{ accountLabel(platform) }}</h3>
+                    <label class="acct-handle-label">
+                        <span>Handle</span>
+                        <input class="acct-input" v-model="accountDrafts[platform].handle" placeholder="用户名" maxlength="32" autocomplete="off">
+                    </label>
+                    <div class="acct-source-row" v-if="platform === 'Codeforces'">
+                        <button class="action-btn" type="button" :disabled="accountBusy === platform" @click="fetchAccount(platform)">
+                            {{ accountBusy === platform ? '拉取中…' : '自动拉取' }}
+                        </button>
+                    </div>
+                    <textarea class="acct-textarea" v-model="accountDrafts[platform].text" rows="2"
+                        :placeholder="platform === 'Codeforces' ? '或手动粘贴 Rating / 排名文本' : '从平台页面复制记录文本'"></textarea>
+                    <div class="acct-actions">
+                        <button class="action-btn" type="button" @click="saveAccount(platform)">保存</button>
+                        <button class="action-btn" type="button" @click="deleteAccount(platform)" :disabled="!accountState.accounts[platform]">删除</button>
+                    </div>
+                    <p class="acct-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
+                    <div class="acct-display" v-if="accountState.accounts[platform]">
+                        <p class="acct-big">{{ accountDisplay(platform) }}<span class="acct-stale" v-if="accountStale(platform)">数据较旧</span></p>
+                        <p class="analysis-note">handle：{{ accountState.accounts[platform].handle }} · {{ accountState.accounts[platform].source === 'auto' ? '自动拉取' : '手动粘贴' }} · {{ accountUpdatedAt(platform) }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 账号数据概览 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">账号数据 <span class="wb-local-tag">仅本地</span></h2>
+
+            <div class="account-grid">
+                <div class="account-card">
+                    <div class="account-number">{{ account.totalHistory }}</div>
+                    <div class="account-label">参赛记录</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.attended }}</div>
+                    <div class="account-label">已参加</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.planned }}</div>
+                    <div class="account-label">计划参加</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.rate }}%</div>
+                    <div class="account-label">参赛率</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ accountAvgDuration }}</div>
+                    <div class="account-label">平均时长</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.favoriteCount }}</div>
+                    <div class="account-label">收藏比赛</div>
+                </div>
+            </div>
+
+            <div class="account-platform" v-if="account.platformDist.length">
+                <h3>平台偏好</h3>
+                <div class="bar-list">
+                    <div class="bar-row" v-for="row in account.platformDist" :key="row[0]">
+                        <span class="bar-label">{{ row[0] }}</span>
+                        <div class="bar-track"><div class="bar-fill" :style="{ width: barWidth(row[1]) }"></div></div>
+                        <span class="bar-value">{{ row[1] }}场 · 平均{{ row[2] }}分钟</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="account-peak" v-if="account.hourPeak">
+                <h3>最活跃时段</h3>
+                <p class="analysis-note">北京时间 {{ account.hourPeak.hour }}:00 前后，共 {{ account.hourPeak.count }} 场</p>
+            </div>
+        </section>
+
+        <!-- 快捷操作 -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">快捷操作</h2>
+            <div class="quick-actions">
+                <label class="remind-control">
+                    <span>提醒</span>
+                    <select v-model="exportReminder" class="sort-select" aria-label="导出提醒">
+                        <option :value="null">不提醒</option>
+                        <option :value="0">开赛时</option>
+                        <option :value="10">提前 10 分钟</option>
+                        <option :value="60">提前 1 小时</option>
+                        <option :value="1440">提前 1 天</option>
+                    </select>
+                </label>
+                <button class="action-btn" @click="openAIPlan" type="button">让 AI 规划本周参赛安排</button>
+            </div>
+        </section>
+
+        <div class="update-time">最后更新时间：{{ updateTime }}</div>
+
+        <div id="toast-container" aria-live="polite"></div>
+
+        <footer class="footer">
+            <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    contests: [],
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    updateTime: '',
+                    loadError: false,
+                    loading: true,
+                    nowTs: Date.now(),
+                    clockTimer: null,
+                    theme: localStorage.getItem('theme') || 'light',
+                    themeMode: localStorage.getItem('themeMode') || 'system',
+                    showThemeMenu: false,
+                    currentYear: new Date().getFullYear(),
+                    statActive: 'week',
+                    onlyFavorites: false,
+                    exportReminder: null,
+                    availability: window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage).load() : null,
+                    journalStore: (window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null),
+                    historyDraft: '',
+                    historyEntries: [],
+                    accountPlatforms: window.CodeCalAccounts ? window.CodeCalAccounts.PLATFORMS : [],
+                    accountDrafts: {},
+                    accountErrors: {},
+                    accountBusy: '',
+                    accountState: window.CodeCalAccounts ? window.CodeCalAccounts.createAccountStore(window.localStorage).load() : { version: 1, accounts: {} },
+                    weekdayMeta: [
+                        { key: '1', label: '一' }, { key: '2', label: '二' }, { key: '3', label: '三' },
+                        { key: '4', label: '四' }, { key: '5', label: '五' }, { key: '6', label: '六' }, { key: '0', label: '日' }
+                    ]
+                }
+            },
+            computed: {
+                getThemeIcon() {
+                    if (this.themeMode === 'system') {
+                        return '系';
+                    } else if (this.themeMode === 'auto') {
+                        const hour = new Date().getHours();
+                        return (hour >= 6 && hour < 18) ? '明' : '暗';
+                    }
+                    return this.theme === 'dark' ? '暗' : '明';
+                },
+                getThemeTitle() {
+                    const titles = {
+                        system: '跟随系统设置',
+                        light: '浅色模式',
+                        dark: '深色模式',
+                        auto: '自动切换（随时间）'
+                    };
+                    return titles[this.themeMode] || '切换主题';
+                },
+                focus() {
+                    return window.CodeCalWorkbench.getTodayFocus(this.contests, this.favorites, this.nowTs);
+                },
+                profile() {
+                    return window.CodeCalWorkbench.analyzeProfile(this.contests, this.favorites, this.availability, this.nowTs);
+                },
+                account() {
+                    return window.CodeCalWorkbench.analyzeAccount(
+                        this.historyEntries,
+                        this.journalStore ? this.journalStore.list() : {},
+                        this.favorites,
+                        this.contests,
+                        this.nowTs
+                    );
+                },
+                accountAvgDuration() {
+                    return CodeCalCore.formatDuration(this.account.avgDurationMs, 'zh');
+                },
+                availabilityConfigured() {
+                    return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                stats() {
+                    return CodeCalCore.getStats(this.contests, this.nowTs);
+                },
+                weekContests() {
+                    return CodeCalCore.filterByDateRange(this.contests, { preset: 'week', now: this.nowTs });
+                },
+                historyAnalysis() {
+                    if (!this.historyEntries.length) return null;
+                    return window.CodeCalWorkbench.analyzeHistory(this.historyEntries);
+                },
+                formattedAvgDuration() {
+                    if (!this.historyAnalysis) return '';
+                    return CodeCalCore.formatDuration(this.historyAnalysis.avgDurationMs, 'zh');
+                }
+            },
+            watch: {
+                themeMode: {
+                    handler() {
+                        localStorage.setItem('themeMode', this.themeMode);
+                        this.applyTheme();
+                    }
+                }
+            },
+            created() {
+                this.applyTheme();
+                var self = this;
+                (this.accountPlatforms || []).forEach(function (platform) {
+                    self.accountDrafts[platform] = { handle: '', text: '' };
+                });
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if (this.themeMode === 'system') this.applyTheme();
+                });
+                try {
+                    this.historyDraft = localStorage.getItem('codecal_history_v1') || '';
+                    this.historyEntries = window.CodeCalWorkbench.normalizeHistory(this.historyDraft ? JSON.parse(this.historyDraft) : null);
+                    if (this.historyEntries.length) this.historyDraft = JSON.stringify(this.historyEntries.map(function (e) {
+                        return { platform: e.platform, start_time: e.start_time.toISOString ? e.start_time.toISOString() : e.start_time, duration: CodeCalCore.formatDuration(e.durationMs, 'zh') };
+                    }));
+                } catch (e) {
+                    this._history = [];
+                }
+            },
+            mounted() {
+                this.fetchContests();
+                this.clockTimer = setInterval(() => { this.nowTs = Date.now(); }, 30000);
+                if (window.CodeCalAI) {
+                    window.CodeCalAI.init({
+                        lang: 'zh',
+                        getContests: () => this.contests,
+                        getFavorites: () => this.favorites,
+                        now: () => Date.now()
+                    });
+                }
+            },
+            beforeUnmount() {
+                if (this.clockTimer) clearInterval(this.clockTimer);
+            },
+            methods: {
+                barWidth(count) {
+                    var max = 1;
+                    this.profile.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    if (this.historyAnalysis) {
+                        this.historyAnalysis.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
+                    }
+                    return Math.max(6, (count / max) * 100) + '%';
+                },
+                countdown(contest) {
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'zh');
+                },
+                isFavorite(url) {
+                    return this.favorites.indexOf(url) !== -1;
+                },
+                toggleFavorite(contest) {
+                    var added = window.CodeCalFavorites.toggle(contest.url);
+                    this.favorites = window.CodeCalFavorites.list();
+                    showToast(added ? '已收藏' : '已取消收藏');
+                },
+                saveHistory() {
+                    try {
+                        var parsed = JSON.parse(this.historyDraft);
+                        this.historyEntries = window.CodeCalWorkbench.normalizeHistory(parsed);
+                        if (!this.historyEntries.length) {
+                            showToast('没有可导入的有效记录');
+                            return;
+                        }
+                        localStorage.setItem('codecal_history_v1', JSON.stringify(this.historyEntries));
+                        showToast('已分析 ' + this.historyEntries.length + ' 条历史记录');
+                    } catch (e) {
+                        showToast('JSON 格式有误，请检查');
+                    }
+                },
+                clearHistory() {
+                    this.historyEntries = [];
+                    this.historyDraft = '';
+                    localStorage.removeItem('codecal_history_v1');
+                    showToast('已清空历史');
+                },
+                accountLabel(platform) {
+                    return window.CodeCalAccounts ? window.CodeCalAccounts.platformLabel(platform) : platform;
+                },
+                accountDisplay(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    if (!entry) return '';
+                    var d = entry.data;
+                    var parts = [];
+                    if (d.rating) parts.push('Rating ' + d.rating);
+                    if (d.rank) parts.push('排名 ' + d.rank);
+                    if (d.maxRating) parts.push('最高 ' + d.maxRating);
+                    return parts.join(' · ') || (d.note || '已保存');
+                },
+                accountStale(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    return entry ? window.CodeCalAccounts.isStale(entry.updatedAt) : false;
+                },
+                accountUpdatedAt(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    return entry ? window.CodeCalAccounts.updatedAtText(entry.updatedAt, 'zh') : '';
+                },
+                saveAccount(platform) {
+                    var core = window.CodeCalAccounts;
+                    if (!core) return;
+                    var handle = core.normalizeHandle(this.accountDrafts[platform].handle);
+                    if (!handle) {
+                        this.accountErrors[platform] = 'handle 无效（仅字母数字下划线，最长 32）';
+                        return;
+                    }
+                    var text = (this.accountDrafts[platform].text || '').trim();
+                    var data;
+                    if (platform === 'Codeforces') {
+                        if (text) {
+                            var parsed = core.parseManualText(text);
+                            if (!parsed.ok) {
+                                this.accountErrors[platform] = '无法识别粘贴内容，请粘贴 Rating / 排名文本';
+                                return;
+                            }
+                            data = parsed.data;
+                        } else {
+                            data = {};
+                        }
+                    } else {
+                        if (!text) {
+                            this.accountErrors[platform] = '请粘贴平台记录文本';
+                            return;
+                        }
+                        data = { note: text };
+                    }
+                    var entry = core.normalizeEntry(platform, handle, data, 'manual', Date.now());
+                    if (!entry) {
+                        this.accountErrors[platform] = '保存失败';
+                        return;
+                    }
+                    this.accountErrors[platform] = '';
+                    this.accountState.accounts[platform] = entry;
+                    core.createAccountStore(window.localStorage).save(this.accountState);
+                    showToast('已保存 ' + this.accountLabel(platform) + ' 账号数据');
+                },
+                async fetchAccount(platform) {
+                    var core = window.CodeCalAccounts;
+                    if (!core) return;
+                    var handle = core.normalizeHandle(this.accountDrafts[platform].handle);
+                    if (!handle) {
+                        this.accountErrors[platform] = '请先填写 handle';
+                        return;
+                    }
+                    this.accountBusy = platform;
+                    this.accountErrors[platform] = '';
+                    try {
+                        var response = await fetch('https://codeforces.com/api/user.info?handle=' + encodeURIComponent(handle));
+                        var data = await response.json();
+                        var parsed = core.parseCodeforcesApi(data);
+                        if (!parsed.ok) throw new Error(parsed.error);
+                        var entry = core.normalizeEntry(platform, parsed.data.handle || handle, parsed.data, 'auto', Date.now());
+                        this.accountState.accounts[platform] = entry;
+                        core.createAccountStore(window.localStorage).save(this.accountState);
+                        showToast('已拉取 ' + handle + ' 的 Codeforces 数据');
+                    } catch (e) {
+                        var code = (e && e.message) || '';
+                        if (code === 'Failed to fetch') code = 'network_error';
+                        this.accountErrors[platform] = {
+                            user_not_found: '未找到该用户，请检查 handle',
+                            timeout: '拉取超时，请手动粘贴',
+                            network_error: '网络不可用，请手动粘贴',
+                            api_failed: 'Codeforces API 返回失败，请手动粘贴',
+                            invalid_response: '响应格式异常，请手动粘贴'
+                        }[code] || '自动拉取失败，请手动粘贴';
+                    } finally {
+                        this.accountBusy = '';
+                    }
+                },
+                deleteAccount(platform) {
+                    delete this.accountState.accounts[platform];
+                    this.accountErrors[platform] = '';
+                    window.CodeCalAccounts.createAccountStore(window.localStorage).save(this.accountState);
+                    showToast('已删除 ' + this.accountLabel(platform) + ' 账号数据');
+                },
+                exportWeek() {
+                    var list = this.weekContests;
+                    if (!list.length) {
+                        showToast('本周没有可导出的比赛');
+                        return;
+                    }
+                    var ics = CodeCalCore.buildIcs(list, {
+                        lang: 'zh',
+                        calendarName: 'CodeCal 本周赛程',
+                        reminderMinutes: this.exportReminder === null ? null : Number(this.exportReminder),
+                        now: new Date(this.nowTs)
+                    });
+                    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'codecal-week.ics';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('已导出 ' + list.length + ' 场比赛');
+                },
+                openAIPlan() {
+                    if (!window.CodeCalAI) return;
+                    window.CodeCalAI.open();
+                    setTimeout(function () {
+                        var input = document.querySelector('#ai-input');
+                        if (input) input.value = '根据我的收藏和可用时间，推荐本周参赛安排';
+                    }, 50);
+                },
+                setStat(key) {
+                    this.statActive = key;
+                },
+                setThemeMode(mode) {
+                    this.themeMode = mode;
+                    this.showThemeMenu = false;
+                },
+                applyTheme() {
+                    var effective = this.theme;
+                    if (this.themeMode === 'system') {
+                        effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    } else if (this.themeMode === 'auto') {
+                        var hour = new Date().getHours();
+                        effective = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+                    } else {
+                        effective = this.themeMode;
+                    }
+                    this.theme = effective;
+                    document.documentElement.setAttribute('data-theme', effective);
+                    localStorage.setItem('theme', effective);
+                },
+                async fetchContests() {
+                    this.loading = true;
+                    try {
+                        var response = await fetch('../contests.json');
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        var data = await response.json();
+                        var list = Array.isArray(data.contests) ? data.contests : [];
+                        var todayKey = CodeCalTime.getDateKey(new Date());
+                        this.contests = list.filter(function (c) { return CodeCalTime.getDateKey(c.start_time) >= todayKey; });
+                        this.updateTime = data.last_updated || new Date().toLocaleString('zh-CN');
+                        this.loadError = false;
+                    } catch (error) {
+                        console.error('Error fetching contests:', error);
+                        this.loadError = true;
+                        this.updateTime = '—';
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+
+</html>

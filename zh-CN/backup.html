@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据备份 · 编程竞赛日历</title>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../assets/css/pwa.css">
+  <script src="../assets/js/pwa-core.js" defer></script>
+  <script src="../assets/js/pwa.js" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/backup-core.js"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="../assets/css/index.css">
+  <link rel="stylesheet" href="../assets/css/backup.css">
+</head>
+<body>
+  <div id="app" class="container backup-container">
+    <div class="backup-header">
+      <div>
+        <h1>本地数据备份 <span class="version-badge">2.0</span></h1>
+        <p class="backup-subtitle">把本机保存的收藏、可用时间、参赛记录、AI 画像、参赛历史、账号数据与订阅方案导出为 JSON，或在预览后恢复。全部在本机完成，不上传任何数据。</p>
+      </div>
+      <div>
+        <button class="backup-btn" onclick="location.href='../en/backup.html'" title="English">EN</button>
+      </div>
+    </div>
+
+    <div class="backup-privacy" role="note">
+      <span aria-hidden="true">🔒</span>
+      <span><strong>隐私说明</strong>：导出内容不包含 AI API Key（仅存 sessionStorage，本来就不在 localStorage）、AI 接口配置、访问统计、访客 ID 与主题偏好。恢复只覆盖备份中实际存在的数据键，不会删除其他本地数据。</span>
+    </div>
+
+    <nav class="backup-nav" aria-label="页面导航">
+      <a href="index.html">📋 列表视图</a>
+      <a href="workbench.html">🔧 工作台</a>
+      <a href="calendar-modern.html">📅 日历视图</a>
+      <a href="intro.html">ℹ️ 关于</a>
+    </nav>
+
+    <section class="backup-section" aria-labelledby="backup-status-title">
+      <h2 id="backup-status-title">📦 当前本地数据</h2>
+      <div class="backup-key-list">
+        <div class="backup-key-row" v-for="row in keyRows" :key="row.key">
+          <span class="backup-key-name">{{ row.key }}</span>
+          <span class="backup-key-meta">
+            <span class="backup-key-bytes" v-if="row.present">{{ row.bytes }} 字节</span>
+            <span class="backup-key-bytes" v-else>—</span>
+            <span class="backup-key-badge" :class="row.present ? 'present' : 'absent'">{{ row.present ? '有数据' : '无数据' }}</span>
+          </span>
+        </div>
+      </div>
+      <p class="backup-total">共 {{ totalBytes }} 字节 · {{ presentCount }} / {{ keyRows.length }} 项有数据</p>
+      <div class="backup-actions">
+        <button type="button" class="backup-btn primary" @click="exportBackup" :disabled="presentCount === 0">导出 JSON</button>
+      </div>
+      <div class="backup-status info" v-if="presentCount === 0" role="status">本机暂无可备份的数据。</div>
+    </section>
+
+    <section class="backup-section" aria-labelledby="backup-restore-title">
+      <h2 id="backup-restore-title">♻️ 恢复备份</h2>
+
+      <div class="backup-import-tabs" role="tablist">
+        <button type="button" class="backup-tab-btn" :class="{ active: importMode === 'file' }" @click="importMode = 'file'" role="tab" :aria-selected="importMode === 'file'">选择 JSON 文件</button>
+        <button type="button" class="backup-tab-btn" :class="{ active: importMode === 'paste' }" @click="importMode = 'paste'" role="tab" :aria-selected="importMode === 'paste'">粘贴 JSON</button>
+      </div>
+
+      <div v-if="importMode === 'file'">
+        <input type="file" class="backup-file-input" accept=".json,application/json" @change="onFileSelected" aria-label="选择备份 JSON 文件">
+      </div>
+      <div v-else>
+        <textarea v-model="pastedJson" class="backup-textarea" placeholder='在此粘贴备份 JSON，形如 {"app":"CodeCal","schemaVersion":1,...}' aria-label="粘贴备份 JSON"></textarea>
+      </div>
+
+      <div class="backup-actions">
+        <button type="button" class="backup-btn" @click="loadForPreview" :disabled="importMode === 'paste' && !pastedJson.trim()">预览恢复内容</button>
+        <button type="button" class="backup-btn danger" @click="confirmRestore" :disabled="!preview || !preview.ok">确认恢复</button>
+      </div>
+
+      <div class="backup-status error" v-if="loadError" role="alert">
+        无法读取备份：{{ loadErrorText }}
+      </div>
+
+      <div class="backup-preview" v-if="preview && preview.ok">
+        <div class="backup-warn-strip" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <span>恢复将<strong>覆盖</strong>下列 {{ preview.totalRestore }} 项本地数据（覆盖后无法自动撤销）。备份导出时间：{{ formatExportedAt }}。确认后才会写入。</span>
+        </div>
+        <ul class="backup-preview-list">
+          <li class="backup-preview-item" v-for="item in previewItems" :key="item.key">
+            <span class="bp-key">{{ item.key }}</span>
+            <span class="bp-kind" :class="item.kind === 'overwrite' ? 'overwrite' : 'add'">{{ item.kind === 'overwrite' ? '覆盖' : '新增' }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="backup-status ok" v-if="restoreResult && restoreResult.ok" role="status">
+        ✅ 已恢复 {{ restoreResult.applied.length }} 项数据。请刷新列表 / 工作台 / 日历页以加载恢复后的数据。
+      </div>
+      <div class="backup-status error" v-if="restoreResult && !restoreResult.ok" role="alert">
+        恢复失败：{{ restoreErrorText }}
+      </div>
+    </section>
+
+    <div class="update-time">全部操作在本机浏览器内完成，无网络请求。</div>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <footer class="footer">
+      <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    function bytesText(n) {
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+      return String(n);
+    }
+
+    createApp({
+      data() {
+        return {
+          keyRows: [],
+          totalBytes: 0,
+          presentCount: 0,
+          importMode: 'file',
+          pastedJson: '',
+          pendingPayload: null,
+          preview: null,
+          previewItems: [],
+          loadError: null,
+          restoreResult: null,
+          currentYear: new Date().getFullYear()
+        };
+      },
+      computed: {
+        formatExportedAt() {
+          if (!this.preview || !this.preview.exportedAt) return '未知';
+          try {
+            return new Date(this.preview.exportedAt).toLocaleString('zh-CN');
+          } catch (e) {
+            return this.preview.exportedAt;
+          }
+        },
+        loadErrorText() {
+          const reasons = {
+            not_object: '文件内容不是合法的备份对象',
+            parse_failed: 'JSON 解析失败，请检查文件内容',
+            wrong_app: '不是 CodeCal 的备份文件（app 标识不符）',
+            unsupported_version: '备份版本不受支持，请先更新 CodeCal',
+            invalid_data: '备份缺少有效的 data 字段',
+            unknown_key: '备份包含未知的数据键，已拒绝以保护本地数据',
+            invalid_value: '备份中存在非法的数据值',
+            invalid_json: '备份中某个数据键的内容不是合法 JSON',
+            too_large: '备份体积超过 512KB 上限',
+            invalid_exported_at: '备份的导出时间字段非法'
+          };
+          return reasons[this.loadError] || this.loadError || '未知错误';
+        },
+        restoreErrorText() {
+          const reasons = {
+            set_failed: '写入 localStorage 失败（可能存储空间不足），已回滚全部更改',
+            not_object: '备份结构非法',
+            wrong_app: '不是 CodeCal 的备份文件',
+            unsupported_version: '备份版本不受支持',
+            invalid_data: '备份缺少有效的 data 字段',
+            unknown_key: '备份包含未知的数据键',
+            too_large: '备份体积超限'
+          };
+          return reasons[this.restoreResult && this.restoreResult.reason] || '未知错误';
+        }
+      },
+      mounted() {
+        this.refreshKeys();
+      },
+      methods: {
+        refreshKeys() {
+          const rows = [];
+          let total = 0;
+          let present = 0;
+          window.CodeCalBackup.ALLOWED_KEYS.forEach((key) => {
+            let raw = null;
+            try {
+              raw = window.localStorage.getItem(key);
+            } catch (e) {
+              raw = null;
+            }
+            const bytes = raw === null ? 0 : window.CodeCalBackup.byteLength(raw);
+            if (raw !== null) {
+              present += 1;
+              total += bytes;
+            }
+            rows.push({ key: key, present: raw !== null, bytes: bytes });
+          });
+          this.keyRows = rows;
+          this.totalBytes = total;
+          this.presentCount = present;
+        },
+        exportBackup() {
+          const backup = window.CodeCalBackup.collectBackup(window.localStorage);
+          if (!Object.keys(backup.data).length) {
+            showToast('本机暂无可备份的数据');
+            return;
+          }
+          if (backup.warnings.length) {
+            showToast(backup.warnings.length + ' 项数据已损坏，已从备份中跳过');
+          }
+          const json = JSON.stringify(backup, null, 2);
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          link.href = url;
+          link.download = 'codecal-backup-' + stamp + '.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('已导出 ' + Object.keys(backup.data).length + ' 项数据');
+        },
+        onFileSelected(event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const self = this;
+          const reader = new FileReader();
+          reader.onload = function () {
+            self.pastedJson = String(reader.result || '');
+            self.loadForPreview();
+          };
+          reader.onerror = function () {
+            self.loadError = 'parse_failed';
+          };
+          reader.readAsText(file);
+        },
+        loadForPreview() {
+          this.preview = null;
+          this.previewItems = [];
+          this.loadError = null;
+          this.restoreResult = null;
+          const source = this.importMode === 'paste' ? this.pastedJson : this.pastedJson;
+          if (!source || !source.trim()) {
+            this.loadError = 'parse_failed';
+            return;
+          }
+          let parsed;
+          try {
+            parsed = JSON.parse(source);
+          } catch (e) {
+            this.loadError = 'parse_failed';
+            return;
+          }
+          const pv = window.CodeCalBackup.previewRestore(parsed, window.localStorage);
+          if (!pv.ok) {
+            this.loadError = pv.reason;
+            return;
+          }
+          this.pendingPayload = parsed;
+          this.preview = pv;
+          const items = [];
+          Object.keys(pv.toRestore).forEach((key) => {
+            items.push({ key: key, kind: 'overwrite' });
+          });
+          pv.toAdd.forEach((key) => {
+            items.push({ key: key, kind: 'add' });
+          });
+          items.sort((a, b) => a.key.localeCompare(b.key));
+          this.previewItems = items;
+          if (!items.length) {
+            showToast('备份与本机数据完全一致，无需恢复');
+          }
+        },
+        confirmRestore() {
+          if (!this.pendingPayload || !this.preview || !this.preview.ok) return;
+          if (this.preview.totalRestore === 0) {
+            showToast('备份与本机数据完全一致，无需恢复');
+            return;
+          }
+          const confirmed = window.confirm('确认恢复？将覆盖列出的 ' + this.preview.totalRestore + ' 项本地数据，覆盖后无法自动撤销。');
+          if (!confirmed) return;
+          const result = window.CodeCalBackup.applyRestore(this.pendingPayload, window.localStorage);
+          this.restoreResult = result;
+          if (result.ok) {
+            this.preview = null;
+            this.pendingPayload = null;
+            this.pastedJson = '';
+            showToast('已恢复 ' + result.applied.length + ' 项数据');
+          }
+          this.refreshKeys();
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

@@ -5,7 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CodeCal</title>
-    <link rel="icon" type="image/png" href="icons/icon.png">
+    <link rel="icon" type="image/svg+xml" href="icons/brand/logo.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="stylesheet" href="assets/css/pwa.css">
+    <script src="assets/js/pwa-core.js" defer></script>
+    <script src="assets/js/pwa.js" defer></script>
     <style>
         * {
             margin: 0;
@@ -37,6 +42,20 @@
             font-weight: 800;
             letter-spacing: -0.03em;
             margin-bottom: 8px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 4px 12px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            vertical-align: middle;
+            color: #ffffff;
+            background: #4f46e5;
+            border: 3px solid #1e293b;
+            border-radius: 999px;
+            box-shadow: 3px 3px 0px #1e293b;
         }
 
         .lang-card p {
@@ -90,8 +109,8 @@
 
 <body>
     <main class="lang-card">
-        <h1>CodeCal</h1>
-        <p>编程竞赛日历 · Contest Calendar</p>
+        <h1>CodeCal <span class="version-badge">2.0</span></h1>
+        <p>竞赛决策工作台 · Contest Decision Workbench</p>
         <div class="lang-buttons">
             <a class="lang-btn" href="zh-CN/index.html">中文</a>
             <a class="lang-btn secondary" href="en/index.html">English</a>

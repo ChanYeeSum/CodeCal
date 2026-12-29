@@ -6,13 +6,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscribe - CodeCal</title>
-    <script src="../main.js" defer></script>
-    <script src="../contest-time.js"></script>
+    <link rel="manifest" href="../manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="stylesheet" href="../assets/css/pwa.css">
+    <script src="../assets/js/pwa-core.js" defer></script>
+    <script src="../assets/js/pwa.js" defer></script>
+    <script src="../assets/js/main.js" defer></script>
+    <script src="../assets/js/contest-time.js"></script>
+    <script src="../assets/js/contest-favorites.js"></script>
+    <script src="../assets/js/contest-core.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <link rel="stylesheet" href="../calendar.css">
-    <link rel="stylesheet" href="../index.css">
-    <link rel="stylesheet" href="../platform-tag.css">
-    <link rel="stylesheet" href="../feeds.css">
+    <link rel="stylesheet" href="../assets/css/calendar.css">
+    <link rel="stylesheet" href="../assets/css/index.css">
+    <link rel="stylesheet" href="../assets/css/platform-tag.css">
+    <link rel="stylesheet" href="../assets/css/feeds.css">
 </head>
 
 <body>
@@ -45,8 +52,10 @@
 
         <nav class="view-switcher">
             <a href="index.html" class="nav-link">List View</a>
+<a href="workbench.html" class="nav-link">Workbench</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link active">Subscribe</a>
+            <a href="intro.html" class="nav-link">About</a>
         </nav>
 
         <div class="subscribe-container">
@@ -71,7 +80,7 @@
             </div>
 
             <div class="search-box">
-                <input type="text" v-model="searchText" placeholder="Search contest name..." class="search-input">
+                <input type="text" v-model="searchText" placeholder="Search contests or platforms..." class="search-input" aria-label="Search contests or platforms">
             </div>
 
             <div class="filter-section">
@@ -93,8 +102,8 @@
                 <div class="filter-title">Date</div>
                 <div class="date-filters">
                     <button class="filter-btn" :class="{ active: dateFilter === 'today' }" @click="setDateFilter('today')">Today</button>
-                    <button class="filter-btn" :class="{ active: dateFilter === 'week' }" @click="setDateFilter('week')">This week</button>
-                    <button class="filter-btn" :class="{ active: dateFilter === 'month' }" @click="setDateFilter('month')">This month</button>
+                    <button class="filter-btn" :class="{ active: dateFilter === 'week' }" @click="setDateFilter('week')">Next 7 days</button>
+                    <button class="filter-btn" :class="{ active: dateFilter === 'month' }" @click="setDateFilter('month')">Next 30 days</button>
                     <button class="filter-btn" :class="{ active: dateFilter === 'all' }" @click="setDateFilter('all')">All</button>
                     <button class="filter-btn" :class="{ active: dateFilter === 'custom' }" @click="setDateFilter('custom')">Custom</button>
                 </div>
@@ -110,6 +119,15 @@
                 </div>
             </div>
 
+            <div class="subscribe-selection-toolbar">
+                <button type="button" class="filter-btn subscribe-import-btn" :disabled="importableFavoriteCount === 0" @click="importFavorites">
+                    ★ Import favorites ({{ importableFavoriteCount }})
+                </button>
+                <button type="button" class="filter-btn subscribe-clear-btn" :disabled="selectedContests.length === 0" @click="clearSelection">
+                    Clear selected
+                </button>
+            </div>
+
             <div class="contest-list" v-if="filteredContests.length > 0">
                 <div class="contest-list-header">
                     <span>{{ filteredContests.length }} contests</span>
@@ -123,7 +141,10 @@
                         <input type="checkbox" :checked="selectedContests.includes(contest.url)" @change="toggleContest(contest.url)">
                     </label>
                     <div class="contest-info">
-                        <div class="contest-name">{{ contest.name }}</div>
+                        <div class="contest-name">
+                            <span v-if="isFavorite(contest.url)" class="favorite-star" title="In favorites" aria-label="In favorites">★</span>
+                            {{ contest.name }}
+                        </div>
                         <div class="contest-meta">
                             <span :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</span>
                             <span class="contest-time">{{ contest.start_time }}</span>
@@ -171,6 +192,7 @@
                     dateFilter: 'all',
                     dateFrom: '',
                     dateTo: '',
+                    favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                     feedItems: [
                         { label: 'All platforms', file: 'all.ics' },
                         { label: 'Codeforces', file: 'codeforces.ics' },
@@ -203,6 +225,10 @@
                 allPlatforms() {
                     return [...new Set(this.contests.map(c => c.platform))].sort();
                 },
+                importableFavoriteCount() {
+                    const favoriteSet = new Set(this.favorites);
+                    return this.contests.filter(c => favoriteSet.has(c.url) && !this.selectedContests.includes(c.url)).length;
+                },
                 filteredContests() {
                     let result = this.contests;
 
@@ -210,50 +236,24 @@
                         result = result.filter(c => this.selectedPlatforms.includes(c.platform));
                     }
 
-                    if (this.searchText.trim()) {
-                        const search = this.searchText.toLowerCase();
-                        result = result.filter(c => c.name.toLowerCase().includes(search));
+                    const query = this.searchText.trim().toLowerCase();
+                    if (query) {
+                        result = result.filter(c =>
+                            (c.name || '').toLowerCase().includes(query) ||
+                            (c.platform || '').toLowerCase().includes(query)
+                        );
                     }
 
-                    const todayKey = CodeCalTime.getDateKey(new Date());
-                    const todayStart = new Date(`${todayKey}T00:00:00+08:00`);
-                    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
-
-                    if (this.dateFilter === 'today') {
-                        result = result.filter(c => {
-                            const d = CodeCalTime.parse(c.start_time);
-                            return d && d >= todayStart && d < todayEnd;
+                    const now = Date.now();
+                    if (this.dateFilter === 'custom') {
+                        return CodeCalCore.filterByDateRange(result, {
+                            preset: 'custom',
+                            from: this.dateFrom,
+                            to: this.dateTo,
+                            now
                         });
-                    } else if (this.dateFilter === 'week') {
-                        const weekEnd = new Date(todayStart.getTime() + 7 * 24 * 60 * 60 * 1000);
-                        result = result.filter(c => {
-                            const d = CodeCalTime.parse(c.start_time);
-                            return d && d >= todayStart && d < weekEnd;
-                        });
-                    } else if (this.dateFilter === 'month') {
-                        const monthEnd = new Date(todayStart.getTime() + 30 * 24 * 60 * 60 * 1000);
-                        result = result.filter(c => {
-                            const d = CodeCalTime.parse(c.start_time);
-                            return d && d >= todayStart && d < monthEnd;
-                        });
-                    } else if (this.dateFilter === 'custom') {
-                        if (this.dateFrom) {
-                            const from = new Date(this.dateFrom + 'T00:00:00+08:00');
-                            result = result.filter(c => {
-                                const d = CodeCalTime.parse(c.start_time);
-                                return d && d >= from;
-                            });
-                        }
-                        if (this.dateTo) {
-                            const to = new Date(this.dateTo + 'T23:59:59+08:00');
-                            result = result.filter(c => {
-                                const d = CodeCalTime.parse(c.start_time);
-                                return d && d <= to;
-                            });
-                        }
                     }
-
-                    return result.sort((a, b) => CodeCalTime.parse(a.start_time) - CodeCalTime.parse(b.start_time));
+                    return CodeCalCore.filterByDateRange(result, { preset: this.dateFilter, now });
                 },
                 filterSummaryText() {
                     if (this.filteredContests.length === 0) {
@@ -266,8 +266,8 @@
                     const dateRangeText = this.getContestDateRangeText(this.filteredContests);
                     const dateLabel = this.dateFilter === 'all' ? '' :
                         this.dateFilter === 'today' ? 'Today · ' :
-                        this.dateFilter === 'week' ? 'This week · ' :
-                        this.dateFilter === 'month' ? 'This month · ' :
+                        this.dateFilter === 'week' ? 'Next 7 days · ' :
+                        this.dateFilter === 'month' ? 'Next 30 days · ' :
                         'Custom · ';
 
                     return `${dateLabel}${platformText} · ${dateRangeText} · ${this.filteredContests.length} contests`;
@@ -300,6 +300,25 @@
                 }
             },
             methods: {
+                isFavorite(url) {
+                    return this.favorites.includes(url);
+                },
+                importFavorites() {
+                    const favoriteSet = new Set(this.favorites);
+                    const importable = this.contests
+                        .filter(c => favoriteSet.has(c.url) && !this.selectedContests.includes(c.url))
+                        .map(c => c.url);
+                    if (!importable.length) {
+                        showToast('No favorite contests to import');
+                        return;
+                    }
+                    this.selectedContests = this.selectedContests.concat(importable);
+                    showToast(`Imported ${importable.length} contests from favorites`);
+                },
+                clearSelection() {
+                    this.selectedContests = [];
+                    showToast('Selection cleared');
+                },
                 feedUrl(file) {
                     return new URL('../feeds/' + file, window.location.href).href;
                 },
@@ -430,7 +449,10 @@
                 },
                 exportSelected() {
                     const selectedContests = this.getSelectedContestItems();
-                    const icsContent = this.generateICS(selectedContests);
+                    const icsContent = CodeCalCore.buildIcs(selectedContests, {
+                        lang: 'en',
+                        calendarName: 'CodeCal Contests'
+                    });
                     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
@@ -442,63 +464,13 @@
                     URL.revokeObjectURL(url);
                     showToast(`Exported ${selectedContests.length} contests to a calendar file`);
                 },
-                generateICS(contests) {
-                    const lines = [
-                        'BEGIN:VCALENDAR',
-                        'VERSION:2.0',
-                        'PRODID:-//CodeCal//Contest Calendar//ZH-CN',
-                        'CALSCALE:GREGORIAN',
-                        'METHOD:PUBLISH',
-                        'X-WR-CALNAME:CodeCal Contests',
-                        'X-WR-TIMEZONE:Asia/Shanghai'
-                    ];
-
-                    contests.forEach(contest => {
-                        const startDate = this.parseContestStart(contest.start_time);
-                        const endDate = new Date(startDate.getTime() + this.parseDuration(contest.duration));
-                        const uid = contest.url.replace(/[^a-zA-Z0-9]/g, '_') + '@codecal';
-
-                        lines.push('BEGIN:VEVENT');
-                        lines.push(`UID:${uid}`);
-                        lines.push(`DTSTAMP:${this.formatICSDate(new Date())}`);
-                        lines.push(`DTSTART:${this.formatICSDate(startDate)}`);
-                        lines.push(`DTEND:${this.formatICSDate(endDate)}`);
-                        lines.push(`SUMMARY:${this.escapeIcsText(contest.name)}`);
-                        lines.push(`DESCRIPTION:${this.escapeIcsText(`Platform: ${contest.platform}\nContest link: ${contest.url}`)}`);
-                        lines.push(`URL:${contest.url}`);
-                        lines.push('END:VEVENT');
-                    });
-
-                    lines.push('END:VCALENDAR');
-                    return lines.join('\r\n');
-                },
-                parseContestStart(timeStr) {
-                    return CodeCalTime.parse(timeStr);
-                },
-                escapeIcsText(value) {
-                    return String(value ?? '')
-                        .replace(/\\/g, '\\\\')
-                        .replace(/;/g, '\\;')
-                        .replace(/,/g, '\\,')
-                        .replace(/\r?\n/g, '\\n');
-                },
-                parseDuration(duration) {
-                    const hours = duration.match(/(\d+)小时/);
-                    const minutes = duration.match(/(\d+)分钟/);
-                    let ms = 0;
-                    if (hours) ms += parseInt(hours[1]) * 60 * 60 * 1000;
-                    if (minutes) ms += parseInt(minutes[1]) * 60 * 1000;
-                    return ms || 2 * 60 * 60 * 1000;
-                },
-                formatICSDate(date) {
-                    return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-                },
                 async fetchContests() {
                     try {
                         const response = await fetch('../contests.json');
                         const data = await response.json();
+                        const list = Array.isArray(data.contests) ? data.contests : [];
                         const todayKey = CodeCalTime.getDateKey(new Date());
-                        this.contests = data.contests.filter(contest => CodeCalTime.getDateKey(contest.start_time) >= todayKey);
+                        this.contests = list.filter(contest => CodeCalTime.getDateKey(contest.start_time) >= todayKey);
                     } catch (error) {
                         console.error('Error fetching contests:', error);
                     }

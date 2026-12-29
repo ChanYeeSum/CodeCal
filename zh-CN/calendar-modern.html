@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CodeCal - 编程竞赛日历</title>
   <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../assets/css/pwa.css">
+  <script src="../assets/js/pwa-core.js" defer></script>
+  <script src="../assets/js/pwa.js" defer></script>
 
   <!-- 字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,9 +24,13 @@
   <script src="https://unpkg.com/fullcalendar@6.1.8/locales/zh-cn.global.min.js"></script>
 
   <!-- 样式 -->
-  <link rel="stylesheet" href="../calendar-modern.css">
-  <link rel="stylesheet" href="../platform-tag-modern.css">
-  <script src="../contest-time.js"></script>
+  <link rel="stylesheet" href="../assets/css/calendar-modern.css">
+  <link rel="stylesheet" href="../assets/css/platform-tag-modern.css">
+  <script src="../assets/js/contest-time.js"></script>
+  <script src="../assets/js/contest-favorites.js"></script>
+  <script src="../assets/js/contest-core.js"></script>
+  <script src="../assets/js/calendar-insights.js"></script>
+  <script src="../assets/js/calendar-share.js"></script>
 </head>
 
 <body>
@@ -39,8 +48,10 @@
 
       <nav class="view-switcher">
         <a href="index.html" class="nav-link">列表视图</a>
+<a href="workbench.html" class="nav-link">工作台</a>
         <a href="calendar-modern.html" class="nav-link active">日历视图</a>
         <a href="subscribe.html" class="nav-link">订阅日历</a>
+        <a href="intro.html" class="nav-link">关于</a>
       </nav>
 
       <div class="top-actions">
@@ -71,12 +82,52 @@
           </div>
         </div>
 
+        <!-- 收藏筛选 -->
+        <div class="favorites-filter">
+          <div class="sidebar-title">我的收藏</div>
+          <button
+            type="button"
+            class="favorite-filter-btn"
+            :class="{ active: onlyFavorites }"
+            :aria-pressed="onlyFavorites"
+            @click="onlyFavorites = !onlyFavorites"
+          >
+            <span aria-hidden="true">{{ onlyFavorites ? '★' : '☆' }}</span>
+            <span>只看收藏 ({{ favorites.length }})</span>
+          </button>
+          <div class="favorite-legend"><span aria-hidden="true">★</span> 表示已收藏的比赛</div>
+        </div>
+
         <!-- 数据概览 -->
         <div class="data-summary" v-if="dateRangeText">
           <div class="sidebar-title">数据概览</div>
           <div class="summary-content">
             {{ dateRangeText }}
           </div>
+        </div>
+
+        <!-- 赛程聚焦 -->
+        <div class="insights-panel">
+          <div class="sidebar-title">赛程聚焦</div>
+          <div class="insights-stats">
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.todayCount }}</span>
+              <span class="insight-label">今日比赛</span>
+            </div>
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.total }}</span>
+              <span class="insight-label">当前视图</span>
+            </div>
+            <div class="insight-item">
+              <span class="insight-value">{{ insightSummary.overlapCount }}</span>
+              <span class="insight-label">时间重叠</span>
+            </div>
+          </div>
+          <div class="insight-busiest" v-if="insightSummary.busiestDay">
+            <span>最密集：{{ insightSummary.busiestDay }}（{{ insightSummary.busiestCount }} 场）</span>
+            <button type="button" class="insight-jump-btn" @click="jumpToBusiestDay">跳转</button>
+          </div>
+          <div class="insight-busiest insight-empty" v-else>当前视图暂无比赛</div>
         </div>
 
         <!-- 即将开始 -->
@@ -94,7 +145,10 @@
                 <span class="upcoming-month">{{ formatMonth(contest.start_time) }}</span>
               </div>
               <div class="upcoming-info">
-                <div class="upcoming-name">{{ contest.name }}</div>
+                <div class="upcoming-name">
+                  <span v-if="isFavorite(contest.url)" class="favorite-star" aria-label="已收藏">★</span>
+                  {{ contest.name }}
+                </div>
                 <div class="upcoming-platform">
                   <span :class="['event-platform', contest.platform.toLowerCase()]">{{ contest.platform }}</span>
                   {{ formatTime(contest.start_time) }}
@@ -104,7 +158,7 @@
           </div>
           <div v-else class="empty-state">
             <div class="empty-state-icon">📭</div>
-            <div class="empty-state-text">近期无比赛</div>
+            <div class="empty-state-text">{{ onlyFavorites ? '暂无符合条件的收藏比赛' : '近期无比赛' }}</div>
           </div>
         </div>
       </aside>
@@ -112,6 +166,25 @@
       <!-- 日历主区域 -->
       <main class="main-content">
         <div class="calendar-wrapper">
+          <div class="calendar-export-bar">
+            <span class="calendar-export-count" role="status" aria-live="polite">{{ exportCountText }}</span>
+            <div class="calendar-export-controls">
+              <label class="calendar-export-label" for="calendar-export-reminder">提醒</label>
+              <select id="calendar-export-reminder" class="calendar-export-select" v-model="exportReminder">
+                <option :value="null">不提醒</option>
+                <option :value="0">开赛时</option>
+                <option :value="10">提前 10 分钟</option>
+                <option :value="60">提前 1 小时</option>
+                <option :value="1440">提前 1 天</option>
+              </select>
+              <button type="button" class="calendar-export-btn" @click="exportCurrentView" :disabled="exportContests.length === 0">
+                导出当前视图
+              </button>
+              <button type="button" class="calendar-export-btn calendar-share-btn" @click="copyShareUrl" title="复制当前视图链接">
+                复制视图链接
+              </button>
+            </div>
+          </div>
           <div id="calendar"></div>
         </div>
       </main>
@@ -145,10 +218,19 @@
             <div class="modal-icon">⏱️</div>
             <div>
               <div class="modal-label">持续时间</div>
-              <div class="modal-value">{{ selectedContest.duration }}</div>
+              <div class="modal-value">{{ formatDuration(selectedContest.duration) }}</div>
             </div>
           </div>
-          <a :href="selectedContest.url" target="_blank" class="modal-link">
+          <button
+            type="button"
+            class="modal-favorite-btn"
+            :class="{ active: isFavorite(selectedContest.url) }"
+            :aria-pressed="isFavorite(selectedContest.url)"
+            @click="toggleFavoriteFromModal"
+          >
+            {{ isFavorite(selectedContest.url) ? '★ 已收藏（点击取消）' : '☆ 收藏这场比赛' }}
+          </button>
+          <a :href="selectedContest.url" target="_blank" rel="noopener noreferrer" class="modal-link">
             查看比赛详情 →
           </a>
         </div>
@@ -179,6 +261,10 @@
           theme: localStorage.getItem('theme') || 'light',
           selectedPlatform: 'all',
           selectedContest: null,
+          onlyFavorites: false,
+          exportReminder: null,
+          viewRange: null,
+          favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
           sidebarExpanded: window.innerWidth > 1024,
           currentYear: new Date().getFullYear(),
           platforms: [
@@ -193,8 +279,15 @@
       },
       computed: {
         filteredContests() {
-          if (this.selectedPlatform === 'all') return this.contests;
-          return this.contests.filter(c => c.platform === this.selectedPlatform);
+          let list = this.contests;
+          if (this.selectedPlatform !== 'all') {
+            list = list.filter(c => c.platform === this.selectedPlatform);
+          }
+          if (this.onlyFavorites) {
+            const favoriteSet = new Set(this.favorites);
+            list = list.filter(c => favoriteSet.has(c.url));
+          }
+          return list;
         },
         upcomingContests() {
           const now = Date.now();
@@ -205,30 +298,59 @@
             .slice(0, 5)
             .map(({ _date, ...c }) => c);
         },
+        exportContests() {
+          const range = this.getCurrentViewRange();
+          if (!range) return [];
+          return CodeCalCore.filterContestsByRange(this.filteredContests, range.startMs, range.endMs);
+        },
+        exportCountText() {
+          return `当前视图可导出 ${this.exportContests.length} 场比赛`;
+        },
+        insightSummary() {
+          const range = this.getCurrentViewRange();
+          if (!range || !window.CodeCalInsights) {
+            return { todayCount: 0, total: 0, busiestDay: null, busiestCount: 0, overlapCount: 0, density: [] };
+          }
+          return window.CodeCalInsights.summarizeRange(this.filteredContests, Date.now(), range.startMs, range.endMs);
+        },
+        densityMap() {
+          const map = {};
+          this.insightSummary.density.forEach(day => { map[day.dateKey] = day.level; });
+          return map;
+        },
         dateRangeText() {
           if (this.filteredContests.length === 0) {
-            return '暂无比赛数据';
+            return this.onlyFavorites && this.contests.length > 0 ? '暂无符合条件的收藏比赛' : '暂无比赛数据';
           }
-          
           const dates = this.filteredContests.map(c => CodeCalTime.parse(c.start_time)).filter(Boolean);
+          if (!dates.length) {
+            return `共 ${this.filteredContests.length} 场比赛`;
+          }
           const earliest = new Date(Math.min(...dates));
           const latest = new Date(Math.max(...dates));
-          
           const formatDate = (d) => CodeCalTime.formatDate(d);
-          
           const platform = this.platforms.find(p => p.id === this.selectedPlatform);
           const platformText = platform ? platform.name : '全部平台';
-          
+          const favoriteText = this.onlyFavorites ? ' · 仅收藏' : '';
+
           if (earliest.getTime() === latest.getTime()) {
-            return `${platformText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
+            return `${platformText}${favoriteText} · ${formatDate(earliest)} · 共 ${this.filteredContests.length} 场比赛`;
           }
-          
-          return `${platformText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
+          return `${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · 共 ${this.filteredContests.length} 场比赛`;
         }
       },
       watch: {
         selectedPlatform() {
           this.refreshCalendar();
+          this.refreshInsights();
+        },
+        onlyFavorites() {
+          this.refreshCalendar();
+          this.refreshInsights();
+        },
+        favorites() {
+          this.refreshCalendar();
+          this.refreshInsights();
         },
         sidebarExpanded() {
           if (this.updateSizeTimer) {
@@ -264,7 +386,7 @@
             const data = await response.json();
 
             // 日历页面显示全部历史比赛（不限制）
-            this.contests = data.contests;
+            this.contests = Array.isArray(data.contests) ? data.contests : [];
           } catch (error) {
             console.error('Error fetching contests:', error);
             this.showToast('加载比赛数据失败', 'error');
@@ -273,11 +395,17 @@
 
         initCalendar() {
           const calendarEl = document.getElementById('calendar');
+          const share = window.CodeCalCalendarShare;
+          const shareState = share ? share.parseState(location.search) : null;
+          if (shareState && this.platforms.some(p => p.id === shareState.platform)) {
+            this.selectedPlatform = shareState.platform;
+          }
 
           this.calendar = new FullCalendar.Calendar(calendarEl, {
             locale: 'zh-cn',
             timeZone: 'Asia/Shanghai',
-            initialView: 'dayGridMonth',
+            initialView: (shareState && shareState.view) || 'dayGridMonth',
+            initialDate: (shareState && shareState.date) || undefined,
             headerToolbar: {
               left: 'prev,next today',
               center: 'title',
@@ -300,32 +428,169 @@
 
             eventContent: this.renderEventContent,
             eventClick: this.handleEventClick,
-            eventDidMount: this.handleEventDidMount
+            eventDidMount: this.handleEventDidMount,
+            datesSet: this.handleDatesSet,
+            dayCellDidMount: this.handleDayCellDidMount
           });
 
           this.calendar.render();
+          this.syncViewRange();
+          this.refreshInsights();
+        },
+
+        handleDayCellDidMount(info) {
+          this.applyDensityBadge(info.el, info.dateStr);
+        },
+
+        applyDensityBadge(cellEl, dateKey) {
+          const level = this.densityMap[dateKey] || 0;
+          cellEl.classList.remove('codecal-density-day', 'codecal-density-level-1', 'codecal-density-level-2', 'codecal-density-level-3');
+          if (!level) {
+            const stale = cellEl.querySelector('.codecal-density-badge');
+            if (stale) stale.remove();
+            return;
+          }
+          cellEl.classList.add('codecal-density-day', 'codecal-density-level-' + level);
+          const host = cellEl.querySelector('.fc-daygrid-day-number') || cellEl.querySelector('.fc-timegrid-day-number') || cellEl;
+          let badge = host.querySelector('.codecal-density-badge');
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'codecal-density-badge';
+            host.appendChild(badge);
+          }
+          badge.textContent = level === 3 ? '3+' : String(level);
+          badge.setAttribute('aria-label', `${dateKey} 有 ${level === 3 ? '3 场以上' : level + ' 场'}比赛`);
+        },
+
+        refreshInsights() {
+          if (!this.calendar) return;
+          Array.from(document.querySelectorAll('#calendar [data-date]')).forEach(cell => {
+            this.applyDensityBadge(cell, cell.getAttribute('data-date'));
+          });
+        },
+
+        jumpToBusiestDay() {
+          const day = this.insightSummary.busiestDay;
+          if (day && this.calendar) this.calendar.gotoDate(day + 'T00:00:00+08:00');
+        },
+
+        getCurrentViewRange() {
+          if (this.viewRange) return this.viewRange;
+          if (!this.calendar || !this.calendar.view) return null;
+          const view = this.calendar.view;
+          if (!view.activeStart || !view.activeEnd) return null;
+          return {
+            startMs: view.activeStart.getTime(),
+            endMs: view.activeEnd.getTime()
+          };
+        },
+
+        handleDatesSet(info) {
+          this.viewRange = {
+            startMs: info.start.getTime(),
+            endMs: info.end.getTime()
+          };
+          this.refreshInsights();
+          this.syncShareUrl();
+        },
+        currentShareState() {
+          const share = window.CodeCalCalendarShare;
+          if (!share || !this.calendar) return null;
+          const state = share.viewState(this.calendar, this.selectedPlatform);
+          if (!state) return null;
+          // 已有日期仍落在当前视图内时保留原值，避免周/月视图把聚焦日期改写成视图起始日
+          const existing = share.parseState(location.search);
+          if (existing.date && existing.date !== state.date && this.isDateInView(existing.date)) {
+            state.date = existing.date;
+          }
+          return state;
+        },
+        syncShareUrl() {
+          const state = this.currentShareState();
+          if (!state) return;
+          try {
+            history.replaceState(null, '', window.CodeCalCalendarShare.buildShareUrl(location.href, state));
+          } catch (e) { /* 环境不支持时静默忽略 */ }
+        },
+        isDateInView(dateKey) {
+          if (!this.viewRange || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey || '')) return false;
+          const ms = new Date(dateKey + 'T00:00:00+08:00').getTime();
+          return ms >= this.viewRange.startMs && ms < this.viewRange.endMs;
+        },
+        async copyShareUrl() {
+          const share = window.CodeCalCalendarShare;
+          if (!share) return;
+          const state = this.currentShareState();
+          if (!state) {
+            this.showToast('无法生成视图链接', 'error');
+            return;
+          }
+          const url = share.buildShareUrl(location.href, state);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(url);
+              this.showToast('已复制视图链接（不含个人收藏状态）');
+              return;
+            }
+          } catch (e) { /* 降级到手动复制 */ }
+          try {
+            const helper = document.createElement('textarea');
+            helper.value = url;
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.appendChild(helper);
+            helper.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(helper);
+            if (ok) {
+              this.showToast('已复制视图链接（不含个人收藏状态）');
+              return;
+            }
+          } catch (e) { /* 降级到提示手动复制 */ }
+          window.prompt('自动复制不可用，请手动复制视图链接：', url);
+        },
+
+        syncViewRange() {
+          const range = this.getCurrentViewRange();
+          if (range) this.viewRange = range;
+        },
+
+        exportCurrentView() {
+          const list = this.exportContests;
+          const range = this.getCurrentViewRange();
+          if (!list.length || !range) return;
+          let objectUrl = null;
+          try {
+            const ics = CodeCalCore.buildIcs(list, {
+              lang: 'zh',
+              calendarName: 'CodeCal 当前视图',
+              reminderMinutes: this.exportReminder === null ? null : Number(this.exportReminder)
+            });
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            objectUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const startKey = CodeCalCore.getDateKey(range.startMs);
+            const endKey = CodeCalCore.getDateKey(range.endMs);
+            link.href = objectUrl;
+            link.download = `codecal-calendar-${startKey}-${endKey}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            this.showToast(`已导出当前视图 ${list.length} 场比赛`);
+          } catch (error) {
+            console.error('Export current calendar view failed:', error);
+            this.showToast('导出当前视图失败，请重试', 'error');
+          } finally {
+            if (objectUrl) {
+              setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            }
+          }
         },
 
         calculateEndTime(contest) {
-          // 解析时长字符串并计算结束时间
-          const duration = contest.duration;
-          const match = duration.match(/(\d+)小时|(\d+)分钟/g);
-          let totalMinutes = 0;
-
-          if (match) {
-            match.forEach(part => {
-              if (part.includes('小时')) {
-                totalMinutes += parseInt(part) * 60;
-              } else if (part.includes('分钟')) {
-                totalMinutes += parseInt(part);
-              }
-            });
-          }
-
-          const startTime = CodeCalTime.parse(contest.start_time);
+          const startTime = CodeCalCore.parseStart(contest.start_time);
           if (!startTime) return null;
-          startTime.setMinutes(startTime.getMinutes() + totalMinutes);
-          return startTime;
+          return new Date(startTime.getTime() + CodeCalCore.parseDurationMs(contest.duration));
         },
 
         getPlatformColor(platform) {
@@ -345,10 +610,12 @@
           const safePlatform = this.escapeHtml(platform);
           const safePlatformClass = this.escapeHtml(platform.toLowerCase());
           const safeTitle = this.escapeHtml(title);
+          const star = arg.event.extendedProps.isFavorite ? '<span class="event-favorite" aria-label="已收藏">★</span>' : '';
           return {
             html: `
               <div class="contest-event" style="border-left-color: ${this.getPlatformColor(platform)}">
                 <span class="event-platform ${safePlatformClass}">${safePlatform}</span>
+                ${star}
                 <span class="event-title">${safeTitle}</span>
               </div>
             `
@@ -385,7 +652,8 @@
             extendedProps: {
               platform: contest.platform,
               duration: contest.duration,
-              url: contest.url
+              url: contest.url,
+              isFavorite: this.isFavorite(contest.url)
             },
             backgroundColor: this.getPlatformColor(contest.platform),
             borderColor: 'transparent'
@@ -401,6 +669,7 @@
 
         selectPlatform(platformId) {
           this.selectedPlatform = platformId;
+          this.syncShareUrl();
           if (this.dateRangeText) {
             this.showToast(this.dateRangeText);
           }
@@ -418,6 +687,21 @@
 
         closeModal() {
           this.selectedContest = null;
+        },
+
+        isFavorite(url) {
+          return this.favorites.includes(url);
+        },
+
+        toggleFavoriteFromModal() {
+          if (!this.selectedContest || !window.CodeCalFavorites) return;
+          const added = window.CodeCalFavorites.toggle(this.selectedContest.url);
+          this.favorites = window.CodeCalFavorites.list();
+          this.showToast(added ? '已收藏' : '已取消收藏');
+        },
+
+        formatDuration(duration) {
+          return CodeCalCore.formatDuration(duration, 'zh');
         },
 
         formatDay(dateStr) {

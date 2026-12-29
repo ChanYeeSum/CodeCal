@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { createFavorites, STORAGE_KEY } = require('../contest-favorites.js');
+const { createFavorites, STORAGE_KEY } = require('../assets/js/contest-favorites.js');
 
 function fakeStorage(initial) {
   const store = Object.assign({}, initial || {});

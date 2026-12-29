@@ -5,21 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../icons/icon.png">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
     <title>近15天到未来一个月的比赛日历</title>
-    <script src="../main.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/pwa-core.js" defer></script>
+    <script src="../assets/js/pwa.js" defer></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://unpkg.com/@popperjs/core@2"></script>
     <script src="https://unpkg.com/tippy.js@6"></script>
     <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/themes/light.css">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-    <link rel="stylesheet" href="../calendar.css">
-    <link rel="stylesheet" href="../platform-tag.css">
+    <link rel="stylesheet" href="../assets/css/calendar.css">
+    <link rel="stylesheet" href="../assets/css/platform-tag.css">
+    <link rel="stylesheet" href="../assets/css/pwa.css">
 </head>
 
 <body>
     <div id="app" class="container">
         <nav class="view-switcher">
             <a href="index.html" class="nav-link">列表视图</a>
+<a href="workbench.html" class="nav-link">工作台</a>
             <a href="calendar.html" class="nav-link active">日历视图</a>
             <a href="subscribe.html" class="nav-link">订阅日历</a>
         </nav>
