@@ -56,92 +56,6 @@
     };
   }
 
-  function msToDurationText(ms) {
-    var minutes = Math.round(ms / 60000);
-    var hours = Math.floor(minutes / 60);
-    var mins = minutes % 60;
-    if (hours && mins) return hours + '小时' + mins + '分钟';
-    if (hours) return hours + '小时0分钟';
-    return mins + '分钟';
-  }
-
-  function blockToContest(block) {
-    var parts = core.getParts(block.startMs);
-    if (!parts) return null;
-    var start = parts.year + '-' + String(parts.month).padStart(2, '0') + '-' + String(parts.day).padStart(2, '0') +
-      ' ' + String(parts.hour).padStart(2, '0') + ':' + String(parts.minute).padStart(2, '0') + ':00';
-    return { start_time: start, duration: msToDurationText(block.endMs - block.startMs) };
-  }
-
-  function buildWeekTimeline(contests, favorites, now, availability) {
-    var nowMs = toNowMs(now);
-    var favSet = {};
-    (Array.isArray(favorites) ? favorites : []).forEach(function (url) {
-      if (typeof url === 'string') favSet[url] = true;
-    });
-    var todayStart = core.parseStart(core.getDateKey(nowMs) + ' 00:00:00');
-    var fromMs = todayStart.getTime();
-    var days = [];
-    for (var i = 0; i < 7; i++) {
-      days.push({ key: core.getDateKey(fromMs + i * core.DAY_MS), blocks: [] });
-    }
-    var indexByKey = {};
-    days.forEach(function (day, i) { indexByKey[day.key] = i; });
-
-    var items = [];
-    (Array.isArray(contests) ? contests : []).forEach(function (contest) {
-      if (!valid(contest)) return;
-      var startMs = core.parseStart(contest.start_time).getTime();
-      var endMs = startMs + core.parseDurationMs(contest.duration);
-      var dayIndex = indexByKey[core.getDateKey(startMs)];
-      if (dayIndex === undefined) return; // 超出 7 天窗口
-      items.push({
-        url: typeof contest.url === 'string' ? contest.url : '',
-        name: String(contest.name || contest.url || ''),
-        platform: String(contest.platform || ''),
-        startMs: startMs,
-        endMs: endMs,
-        favorite: favSet[contest.url] === true,
-        dayIndex: dayIndex
-      });
-    });
-    items.sort(function (a, b) {
-      return a.startMs - b.startMs || String(a.name).localeCompare(String(b.name));
-    });
-    items.forEach(function (item) {
-      days[item.dayIndex].blocks.push(item);
-    });
-
-    // 可用时间匹配（未配置 availability 时不标注）
-    if (availability) {
-      var normalizedAvail = planner ? planner.normalizeAvailability(availability) : null;
-      if (normalizedAvail) {
-        items.forEach(function (item) {
-          var contest = blockToContest(item);
-          item.fit = contest ? (planner.assessAvailability(contest, availability) || 'unknown') : 'unknown';
-        });
-      }
-    }
-
-    // 收藏冲突对（半开区间）
-    var conflicts = [];
-    for (var x = 0; x < items.length; x++) {
-      if (!items[x].favorite) continue;
-      for (var y = x + 1; y < items.length; y++) {
-        if (!items[y].favorite) continue;
-        if (items[x].startMs < items[y].endMs && items[y].startMs < items[x].endMs) {
-          conflicts.push({ a: items[x].url, b: items[y].url });
-        }
-      }
-    }
-
-    return {
-      days: days,
-      totalBlocks: items.length,
-      conflicts: conflicts
-    };
-  }
-
   function analyzeProfile(contests, favorites, availability, now) {
     var nowMs = toNowMs(now);
     var favSet = {};
@@ -347,7 +261,6 @@
 
   return {
     getTodayFocus: getTodayFocus,
-    buildWeekTimeline: buildWeekTimeline,
     analyzeProfile: analyzeProfile,
     normalizeHistory: normalizeHistory,
     analyzeHistory: analyzeHistory,

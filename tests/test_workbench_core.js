@@ -42,37 +42,6 @@ assert.strictEqual(focus.today.length, 2);
 assert.deepStrictEqual(wb.getTodayFocus([], [], NOW_MS), { ongoing: [], today: [], conflictUrls: [] });
 assert.deepStrictEqual(wb.getTodayFocus(null, null, null), { ongoing: [], today: [], conflictUrls: [] });
 
-// ---- buildWeekTimeline ----
-const weekContests = [
-  c('W1', '2026-01-01 09:00:00', '2小时0分钟', 'u-w1'),
-  c('W2', '2026-01-01 10:30:00', '2小时0分钟', 'u-w2', 'AtCoder'),
-  c('W3', '2026-01-03 09:00:00', '2小时0分钟', 'u-w3'),
-  c('WNext', '2026-01-09 09:00:00', '2小时0分钟', 'u-wn') // 超出 7 天窗口
-];
-const timeline = wb.buildWeekTimeline(weekContests, ['u-w1', 'u-w2'], NOW_MS);
-assert.strictEqual(timeline.days.length, 7);
-assert.strictEqual(timeline.days[0].blocks.length, 2); // 第一天两场
-assert.strictEqual(timeline.days[0].blocks[0].favorite, true);
-assert.strictEqual(timeline.days[0].blocks[1].favorite, true);
-assert.strictEqual(timeline.days[1].blocks.length, 0);
-assert.strictEqual(timeline.days[2].blocks.length, 1); // 01-03
-assert.strictEqual(timeline.totalBlocks, 3); // WNext 不在窗口内
-assert.strictEqual(timeline.conflicts.length, 1); // W1-W2 一对冲突
-const pair = timeline.conflicts.find(p => p.a === 'u-w1' && p.b === 'u-w2');
-assert.ok(pair);
-
-assert.deepStrictEqual(wb.buildWeekTimeline([], [], NOW_MS).days.length, 7);
-assert.deepStrictEqual(wb.buildWeekTimeline(null, null, null).days.length, 7);
-
-// ---- buildWeekTimeline: 可用时间 fit 标注 ----
-const wTimeline = wb.buildWeekTimeline(weekContests, ['u-w1'], NOW_MS, { days: { thursday: { start: '08:00', end: '12:00' } } });
-const wBlock = wTimeline.days[0].blocks.find(function (b) { return b.url === 'u-w1'; });
-assert.strictEqual(wBlock.fit, 'available');
-const wBlock2 = wTimeline.days[0].blocks.find(function (b) { return b.url === 'u-w2'; });
-assert.strictEqual(wBlock2.fit, 'unavailable'); // 10:30 开始超出 12:00（2h 时长到 12:30）
-const noFit = wb.buildWeekTimeline(weekContests, ['u-w1'], NOW_MS);
-assert.strictEqual(noFit.days[0].blocks[0].fit, undefined);
-
 // ---- analyzeProfile ----
 const favContests = [
   c('F1', '2026-01-01 09:00:00', '2小时0分钟', 'u-f1', 'Codeforces'),
