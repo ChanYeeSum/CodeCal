@@ -63,3 +63,11 @@ jobs:
 
       - name: Run workbench core tests
         run: node tests/test_workbench_core.js
+
+      - name: Run new high-value feature tests (if present)
+        run: |
+          for f in test_subscribe_plans.js test_timezone.js test_contest_level.js test_conflict_advisor.js test_calendar_share.js test_backup.js; do
+            if [ -f "tests/$f" ]; then
+              node "tests/$f"
+            fi
+          done
