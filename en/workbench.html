@@ -11,7 +11,9 @@
   <script src="../contest-favorites.js"></script>
   <script src="../contest-core.js"></script>
   <script src="../contest-planner.js"></script>
+  <script src="../contest-journal.js"></script>
   <script src="../workbench-core.js"></script>
+  <script src="../account-core.js"></script>
   <script src="../ai-assistant.js"></script>
 
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -20,6 +22,7 @@
   <link rel="stylesheet" href="../index.css">
   <link rel="stylesheet" href="../platform-tag.css">
   <link rel="stylesheet" href="../ai-assistant.css">
+  <link rel="stylesheet" href="../workbench-accounts.css">
 </head>
 
 <body>
@@ -68,6 +71,26 @@
             <button class="action-btn" @click="fetchContests">Retry</button>
         </div>
 
+        <!-- Overview stats -->
+        <div class="stats-overview" role="group" aria-label="Contest overview">
+            <button type="button" class="stat-card" :class="{ active: statActive === 'ongoing' }" :aria-pressed="statActive === 'ongoing'" @click="setStat('ongoing')">
+                <span class="stat-number">{{ stats.ongoing }}</span>
+                <span class="stat-label">Ongoing</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: statActive === 'today' }" :aria-pressed="statActive === 'today'" @click="setStat('today')">
+                <span class="stat-number">{{ stats.today }}</span>
+                <span class="stat-label">Today</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: statActive === 'week' }" :aria-pressed="statActive === 'week'" @click="setStat('week')">
+                <span class="stat-number">{{ stats.next7Days }}</span>
+                <span class="stat-label">Next 7 days</span>
+            </button>
+            <button type="button" class="stat-card" :class="{ active: onlyFavorites }" :aria-pressed="onlyFavorites" @click="onlyFavorites = !onlyFavorites">
+                <span class="stat-number">{{ favorites.length }}</span>
+                <span class="stat-label">Favorites</span>
+            </button>
+        </div>
+
         <!-- Today focus -->
         <section class="wb-section">
             <h2 class="wb-section-title">Today Focus</h2>
@@ -86,7 +109,6 @@
                     <div class="contest-name">{{ contest.name }}</div>
                     <div class="contest-meta-row">
                         <span class="contest-status ongoing">Ongoing</span>
-                        <span class="contest-countdown ongoing">{{ countdown(contest).text }}</span>
                     </div>
                     <div class="contest-time">Start: {{ contest.start_time }}</div>
                 </div>
@@ -105,9 +127,10 @@
                     <div class="contest-time">Start: {{ contest.start_time }}</div>
                 </div>
             </div>
-            <div class="empty-state home-empty" v-else role="status">
+            <div class="empty-state home-empty wb-empty-focus" v-else role="status">
                 <div class="empty-icon" aria-hidden="true">📭</div>
                 <div class="empty-text">No contests today</div>
+                <div class="empty-hint">Go to <a href="index.html" class="empty-link">List view</a> for upcoming contests</div>
             </div>
         </section>
 
@@ -120,27 +143,37 @@
                     <span>Only fitting your availability</span>
                 </label>
             </div>
-            <div class="timeline" v-if="timeline.totalBlocks">
-                <div class="timeline-day" v-for="day in timeline.days" :key="day.key">
-                    <div class="timeline-day-label">{{ dayLabel(day.key) }}</div>
+            <div class="timeline" v-if="timelineView.totalBlocks">
+                <div class="timeline-day" v-for="day in timelineView.days" :key="day.key" :class="{ today: isToday(day.key) }">
+                    <div class="timeline-day-label" :class="{ today: isToday(day.key) }">{{ dayLabel(day.key) }}</div>
                     <div class="timeline-track">
-                        <div v-for="block in day.blocks" :key="block.url"
+                        <div v-for="block in day.blocks" :key="block.url + '-' + block.startMs"
                              class="timeline-block"
-                             :class="{ favorite: block.favorite, hidden: onlyAvailable && block.fit === 'unavailable' }"
+                             :class="{ favorite: block.favorite, hidden: onlyAvailable && block.fit === 'unavailable', 'continues-before': block.continuesBefore, 'continues-after': block.continuesAfter }"
                              :data-platform="block.platform.toLowerCase()"
-                             :style="{ top: blockTop(block.startMs) + '%', height: blockHeight(block) + '%' }"
+                             :style="blockStyle(block)"
                              :title="block.name + ' · ' + block.platform">
                             <span class="timeline-block-name">{{ block.name }}</span>
                             <span class="timeline-conflict-dot" v-if="hasConflict(block.url)" title="Time conflict with a favorited contest">⚠</span>
                         </div>
+                        <div v-if="isToday(day.key)" class="now-line" :style="{ top: nowLineTop + '%' }"></div>
                     </div>
                 </div>
             </div>
             <div class="empty-state home-empty" v-else role="status">
                 <div class="empty-icon" aria-hidden="true">📅</div>
-                <div class="empty-text">No contests this week</div>
+                <div class="empty-text">{{ timelineEmptyText }}</div>
             </div>
         </section>
+
+        <div class="platform-legend" v-if="timelineView.totalBlocks">
+            <span style="font-weight: 600; font-size: 0.78rem; color: var(--secondary-text);">Platform:</span>
+            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#1e88e5;"></span> Codeforces</span>
+            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#ffa726;"></span> LeetCode</span>
+            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#25c6fc;"></span> NowCoder</span>
+            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#5eb95e;"></span> Luogu</span>
+            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#9b4dca;"></span> AtCoder</span>
+        </div>
 
         <!-- Account analysis -->
         <section class="wb-section">
@@ -198,6 +231,85 @@
             </div>
         </section>
 
+        <!-- Account data -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">Account Data <span class="wb-local-tag">local only</span></h2>
+            <p class="analysis-note">Enter your handle and data per platform: Codeforces can be fetched automatically; other platforms are pasted manually from the platform page. Data stays in this browser only and is never uploaded.</p>
+            <div class="account-cards">
+                <div class="account-card" v-for="platform in accountPlatforms" :key="platform">
+                    <h3>{{ accountLabel(platform) }}</h3>
+                    <label class="account-handle-label">
+                        <span>Handle</span>
+                        <input class="account-input" v-model="accountDrafts[platform].handle" placeholder="Username" maxlength="32" autocomplete="off">
+                    </label>
+                    <div class="account-source-row" v-if="platform === 'Codeforces'">
+                        <button class="action-btn" type="button" :disabled="accountBusy === platform" @click="fetchAccount(platform)">
+                            {{ accountBusy === platform ? 'Fetching…' : 'Auto fetch' }}
+                        </button>
+                    </div>
+                    <textarea class="account-textarea" v-model="accountDrafts[platform].text" rows="2"
+                        :placeholder="platform === 'Codeforces' ? 'Or paste rating / rank text manually' : 'Paste records text from the platform page'"></textarea>
+                    <div class="account-actions">
+                        <button class="action-btn" type="button" @click="saveAccount(platform)">Save</button>
+                        <button class="action-btn" type="button" @click="deleteAccount(platform)" :disabled="!accountState.accounts[platform]">Delete</button>
+                    </div>
+                    <p class="account-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
+                    <div class="account-display" v-if="accountState.accounts[platform]">
+                        <p class="account-big">{{ accountDisplay(platform) }}<span class="account-stale" v-if="accountStale(platform)">stale data</span></p>
+                        <p class="analysis-note">handle：{{ accountState.accounts[platform].handle }} · {{ accountState.accounts[platform].source === 'auto' ? 'auto fetch' : 'manual paste' }} · {{ accountUpdatedAt(platform) }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Account data overview -->
+        <section class="wb-section">
+            <h2 class="wb-section-title">Account Data <span class="wb-local-tag">local only</span></h2>
+
+            <div class="account-grid">
+                <div class="account-card">
+                    <div class="account-number">{{ account.totalHistory }}</div>
+                    <div class="account-label">Contest records</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.attended }}</div>
+                    <div class="account-label">Attended</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.planned }}</div>
+                    <div class="account-label">Planned</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.rate }}%</div>
+                    <div class="account-label">Participation rate</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ accountAvgDuration }}</div>
+                    <div class="account-label">Avg. duration</div>
+                </div>
+                <div class="account-card">
+                    <div class="account-number">{{ account.favoriteCount }}</div>
+                    <div class="account-label">Favorited contests</div>
+                </div>
+            </div>
+
+            <div class="account-platform" v-if="account.platformDist.length">
+                <h3>Platform preference</h3>
+                <div class="bar-list">
+                    <div class="bar-row" v-for="row in account.platformDist" :key="row[0]">
+                        <span class="bar-label">{{ row[0] }}</span>
+                        <div class="bar-track"><div class="bar-fill" :style="{ width: barWidth(row[1]) }"></div></div>
+                        <span class="bar-value">{{ row[1] }} · avg {{ row[2] }} min</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="account-peak" v-if="account.hourPeak">
+                <h3>Most active hour</h3>
+                <p class="analysis-note">Around {{ account.hourPeak.hour }}:00 Beijing time ({{ account.hourPeak.count }} contests)</p>
+            </div>
+        </section>
+
         <!-- Quick actions -->
         <section class="wb-section">
             <h2 class="wb-section-title">Quick Actions</h2>
@@ -241,11 +353,19 @@
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
                     currentYear: new Date().getFullYear(),
+                    statActive: 'week',
+                    onlyFavorites: false,
                     onlyAvailable: false,
                     exportReminder: null,
                     availability: window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage).load() : null,
+                    journalStore: (window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null),
                     historyDraft: '',
                     historyEntries: [],
+                    accountPlatforms: window.CodeCalAccounts ? window.CodeCalAccounts.PLATFORMS : [],
+                    accountDrafts: {},
+                    accountErrors: {},
+                    accountBusy: '',
+                    accountState: window.CodeCalAccounts ? window.CodeCalAccounts.createAccountStore(window.localStorage).load() : { version: 1, accounts: {} },
                     weekdayMeta: [
                         { key: '1', label: 'Mon' }, { key: '2', label: 'Tue' }, { key: '3', label: 'Wed' },
                         { key: '4', label: 'Thu' }, { key: '5', label: 'Fri' }, { key: '6', label: 'Sat' }, { key: '0', label: 'Sun' }
@@ -253,17 +373,117 @@
                 }
             },
             computed: {
+                getThemeIcon() {
+                    if (this.themeMode === 'system') {
+                        return 'S';
+                    } else if (this.themeMode === 'auto') {
+                        const hour = new Date().getHours();
+                        return (hour >= 6 && hour < 18) ? 'L' : 'D';
+                    }
+                    return this.theme === 'dark' ? 'D' : 'L';
+                },
+                getThemeTitle() {
+                    const titles = {
+                        system: 'Follow system',
+                        light: 'Light',
+                        dark: 'Dark',
+                        auto: 'Auto (by time)'
+                    };
+                    return titles[this.themeMode] || 'Switch theme';
+                },
                 focus() {
                     return window.CodeCalWorkbench.getTodayFocus(this.contests, this.favorites, this.nowTs);
                 },
                 timeline() {
                     return window.CodeCalWorkbench.buildWeekTimeline(this.contests, this.favorites, this.nowTs, this.availability);
                 },
+                timelineView() {
+                    var days = this.timeline.days;
+                    var now = this.nowTs;
+                    var todayKey = CodeCalTime.getDateKey(new Date(now));
+                    var dayMs = 24 * 60 * 60 * 1000;
+                    var stat = this.statActive;
+                    var favoritesOnly = this.onlyFavorites;
+                    var total = 0;
+                    var list = days.map(function (day) {
+                        var dayStart = CodeCalCore.parseStart(day.key + ' 00:00:00').getTime();
+                        var dayEnd = dayStart + dayMs;
+                        var segments = [];
+                        day.blocks.forEach(function (block) {
+                            if (favoritesOnly && !block.favorite) return;
+                            if (stat === 'ongoing' && !(block.startMs <= now && block.endMs > now)) return;
+                            if (stat === 'today' && CodeCalCore.getDateKey(block.startMs) !== todayKey) return;
+                            if (block.startMs >= dayEnd || block.endMs <= dayStart) return;
+                            var segStart = Math.max(block.startMs, dayStart);
+                            var segEnd = Math.min(block.endMs, dayEnd);
+                            if (segEnd <= segStart) return;
+                            segments.push({
+                                url: block.url,
+                                name: block.name,
+                                platform: block.platform,
+                                favorite: block.favorite,
+                                fit: block.fit,
+                                startMs: segStart,
+                                endMs: segEnd,
+                                continuesBefore: block.startMs < dayStart,
+                                continuesAfter: block.endMs > dayEnd
+                            });
+                        });
+                        segments.sort(function (a, b) {
+                            return a.startMs - b.startMs || b.endMs - a.endMs;
+                        });
+                        var lanesEnd = [];
+                        var laneCount = 0;
+                        segments.forEach(function (seg) {
+                            var lane = -1;
+                            for (var i = 0; i < lanesEnd.length; i++) {
+                                if (lanesEnd[i] <= seg.startMs) { lane = i; break; }
+                            }
+                            if (lane === -1) {
+                                lane = lanesEnd.length;
+                                lanesEnd.push(0);
+                            }
+                            lanesEnd[lane] = seg.endMs;
+                            seg.lane = lane;
+                            if (lanesEnd.length > laneCount) laneCount = lanesEnd.length;
+                        });
+                        segments.forEach(function (seg) {
+                            var top = ((seg.startMs - dayStart) / dayMs) * 100;
+                            var bottom = ((seg.endMs - dayStart) / dayMs) * 100;
+                            var height = Math.max(4, bottom - top);
+                            if (top + height > 100) top = Math.max(0, 100 - height);
+                            seg.top = top;
+                            seg.height = height;
+                            seg.laneCount = laneCount || 1;
+                        });
+                        total += segments.length;
+                        return { key: day.key, blocks: segments };
+                    });
+                    return { days: list, totalBlocks: total };
+                },
+                timelineEmptyText() {
+                    return (this.statActive === 'week' && !this.onlyFavorites) ? 'No contests this week' : 'No contests match the current filter';
+                },
                 profile() {
                     return window.CodeCalWorkbench.analyzeProfile(this.contests, this.favorites, this.availability, this.nowTs);
                 },
+                account() {
+                    return window.CodeCalWorkbench.analyzeAccount(
+                        this.historyEntries,
+                        this.journalStore ? this.journalStore.list() : {},
+                        this.favorites,
+                        this.contests,
+                        this.nowTs
+                    );
+                },
+                accountAvgDuration() {
+                    return CodeCalCore.formatDuration(this.account.avgDurationMs, 'en');
+                },
                 availabilityConfigured() {
                     return !!window.CodeCalPlanner && !!window.CodeCalPlanner.normalizeAvailability(this.availability);
+                },
+                stats() {
+                    return CodeCalCore.getStats(this.contests, this.nowTs);
                 },
                 weekContests() {
                     return CodeCalCore.filterByDateRange(this.contests, { preset: 'week', now: this.nowTs });
@@ -287,6 +507,10 @@
             },
             created() {
                 this.applyTheme();
+                var self = this;
+                (this.accountPlatforms || []).forEach(function (platform) {
+                    self.accountDrafts[platform] = { handle: '', text: '' };
+                });
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
                     if (this.themeMode === 'system') this.applyTheme();
                 });
@@ -316,18 +540,28 @@
                 if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
+                isToday(key) {
+                    return key === CodeCalTime.getDateKey(new Date(this.nowTs));
+                },
+                nowLineTop() {
+                    var parts = CodeCalCore.getParts(this.nowTs);
+                    if (!parts) return 0;
+                    return ((parts.hour * 60 + parts.minute) / (24 * 60)) * 100;
+                },
                 dayLabel(key) {
                     var meta = this.weekdayMeta.find(function (d) { return d.key === String(new Date(key + 'T00:00:00+08:00').getUTCDay()); });
                     return key.slice(5) + ' ' + (meta ? meta.label : '');
                 },
-                blockTop(startMs) {
-                    var parts = CodeCalCore.getParts(startMs);
-                    if (!parts) return 0;
-                    return ((parts.hour * 60 + parts.minute) / (24 * 60)) * 100;
-                },
-                blockHeight(block) {
-                    var hours = (block.endMs - block.startMs) / (60 * 60 * 1000);
-                    return Math.max(4, (hours / 24) * 100);
+                blockStyle(block) {
+                    var lanes = block.laneCount || 1;
+                    var lane = block.lane || 0;
+                    var widthPct = 100 / lanes;
+                    return {
+                        top: block.top + '%',
+                        height: block.height + '%',
+                        left: 'calc(' + (lane * widthPct) + '% + 4px)',
+                        width: 'calc(' + widthPct + '% - 8px)'
+                    };
                 },
                 barWidth(count) {
                     var max = 1;
@@ -372,6 +606,104 @@
                     localStorage.removeItem('codecal_history_v1');
                     showToast('History cleared');
                 },
+                accountLabel(platform) {
+                    return window.CodeCalAccounts ? window.CodeCalAccounts.platformLabel(platform) : platform;
+                },
+                accountDisplay(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    if (!entry) return '';
+                    var d = entry.data;
+                    var parts = [];
+                    if (d.rating) parts.push('Rating ' + d.rating);
+                    if (d.rank) parts.push('Rank ' + d.rank);
+                    if (d.maxRating) parts.push('Max ' + d.maxRating);
+                    return parts.join(' · ') || (d.note || 'Saved');
+                },
+                accountStale(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    return entry ? window.CodeCalAccounts.isStale(entry.updatedAt) : false;
+                },
+                accountUpdatedAt(platform) {
+                    var entry = this.accountState.accounts[platform];
+                    return entry ? window.CodeCalAccounts.updatedAtText(entry.updatedAt, 'en') : '';
+                },
+                saveAccount(platform) {
+                    var core = window.CodeCalAccounts;
+                    if (!core) return;
+                    var handle = core.normalizeHandle(this.accountDrafts[platform].handle);
+                    if (!handle) {
+                        this.accountErrors[platform] = 'Invalid handle (letters, digits and underscore only, max 32)';
+                        return;
+                    }
+                    var text = (this.accountDrafts[platform].text || '').trim();
+                    var data;
+                    if (platform === 'Codeforces') {
+                        if (text) {
+                            var parsed = core.parseManualText(text);
+                            if (!parsed.ok) {
+                                this.accountErrors[platform] = 'Unrecognized pasted text; paste rating / rank text';
+                                return;
+                            }
+                            data = parsed.data;
+                        } else {
+                            data = {};
+                        }
+                    } else {
+                        if (!text) {
+                            this.accountErrors[platform] = 'Paste records text from the platform page';
+                            return;
+                        }
+                        data = { note: text };
+                    }
+                    var entry = core.normalizeEntry(platform, handle, data, 'manual', Date.now());
+                    if (!entry) {
+                        this.accountErrors[platform] = 'Save failed';
+                        return;
+                    }
+                    this.accountErrors[platform] = '';
+                    this.accountState.accounts[platform] = entry;
+                    core.createAccountStore(window.localStorage).save(this.accountState);
+                    showToast('Saved ' + this.accountLabel(platform) + ' account data');
+                },
+                async fetchAccount(platform) {
+                    var core = window.CodeCalAccounts;
+                    if (!core) return;
+                    var handle = core.normalizeHandle(this.accountDrafts[platform].handle);
+                    if (!handle) {
+                        this.accountErrors[platform] = 'Enter the handle first';
+                        return;
+                    }
+                    this.accountBusy = platform;
+                    this.accountErrors[platform] = '';
+                    try {
+                        var response = await fetch('https://codeforces.com/api/user.info?handle=' + encodeURIComponent(handle));
+                        var data = await response.json();
+                        var parsed = core.parseCodeforcesApi(data);
+                        if (!parsed.ok) throw new Error(parsed.error);
+                        var entry = core.normalizeEntry(platform, parsed.data.handle || handle, parsed.data, 'auto', Date.now());
+                        this.accountState.accounts[platform] = entry;
+                        core.createAccountStore(window.localStorage).save(this.accountState);
+                        showToast('Fetched Codeforces data for ' + handle);
+                    } catch (e) {
+                        var code = (e && e.message) || '';
+                        if (code === 'Failed to fetch') code = 'network_error';
+                        this.accountErrors[platform] = {
+                            user_not_found: 'User not found; check the handle',
+                            timeout: 'Fetch timed out; paste manually',
+                            network_error: 'Network unavailable; paste manually',
+                            api_failed: 'Codeforces API failed; paste manually',
+                            invalid_response: 'Unexpected response; paste manually'
+                        }[code] || 'Auto fetch failed; paste manually';
+                    } finally {
+                        this.accountBusy = '';
+                    }
+                },
+                deleteAccount(platform) {
+                    delete this.accountState.accounts[platform];
+                    this.accountErrors[platform] = '';
+                    window.CodeCalAccounts.createAccountStore(window.localStorage).save(this.accountState);
+                    showToast('Deleted ' + this.accountLabel(platform) + ' account data');
+                },
                 exportWeek() {
                     var list = this.weekContests;
                     if (!list.length) {
@@ -402,6 +734,9 @@
                         var input = document.querySelector('#ai-input');
                         if (input) input.value = 'Recommend this week plan based on my favorites and availability';
                     }, 50);
+                },
+                setStat(key) {
+                    this.statActive = key;
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;
