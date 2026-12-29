@@ -385,6 +385,7 @@
                     journalDrafts: {},
                     metricEditing: null,
                     metricDrafts: {},
+                    metricRefreshTick: 0,
                     timeRanges: [
                         { value: 'all', label: 'All' },
                         { value: 'today', label: 'Today' },
@@ -459,6 +460,8 @@
                     return journalStore ? journalStore.list() : {};
                 },
                 metricEntriesMap() {
+                    // metricRefreshTick incremented by saveMetric to re-evaluate this computed
+                    void this.metricRefreshTick;
                     return metricsStore ? metricsStore.list() : {};
                 },
                 journalSummary() {
@@ -739,6 +742,7 @@
                         platform: contest.platform,
                         contestName: contest.name
                     });
+                    this.metricRefreshTick++;
                     this.metricDrafts = {};
                     this.metricEditing = null;
                     showToast('Score saved');

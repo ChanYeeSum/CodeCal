@@ -58,11 +58,11 @@
     <!-- Trend chart -->
     <div class="chart-section">
       <h2>Recent Trends</h2>
-      <div class="trend-chart" v-if="trend.length">
+      <div class="trend-chart" v-if="trend.length && trend.some(function (t) { return t.acCount > 0 })">
         <svg class="trend-svg" :viewBox="'0 0 ' + chartTotalWidth + ' 120'" preserveAspectRatio="none">
           <rect v-for="(item, i) in trend" :key="'bar' + i"
                 :x="barX(i)" :y="barY(item.acCount)"
-                :width="barW" :height="barH(item.acCount)"
+                :width="barW()" :height="barH(item.acCount)"
                 class="trend-bar" />
           <text v-for="(item, i) in trend" :key="'label' + i"
                 :x="barCenter(i)" y="115"

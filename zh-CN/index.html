@@ -385,6 +385,7 @@
                     journalDrafts: {},
                     metricEditing: null,
                     metricDrafts: {},
+                    metricRefreshTick: 0,
                     timeRanges: [
                         { value: 'all', label: '全部' },
                         { value: 'today', label: '今天' },
@@ -459,6 +460,8 @@
                     return journalStore ? journalStore.list() : {};
                 },
                 metricEntriesMap() {
+                    // metricRefreshTick 由 saveMetric 递增，使此 computed 在保存后重新求值
+                    void this.metricRefreshTick;
                     return metricsStore ? metricsStore.list() : {};
                 },
                 journalSummary() {
@@ -739,6 +742,7 @@
                         platform: contest.platform,
                         contestName: contest.name
                     });
+                    this.metricRefreshTick++;
                     this.metricDrafts = {};
                     this.metricEditing = null;
                     showToast('成绩已保存');
