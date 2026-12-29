@@ -139,4 +139,39 @@ assert.deepStrictEqual(journal.getSummary({
   'https://b.com': { status: 'attended', note: '', updatedAt: '' }
 }), { planned: 0, attended: 1, skipped: 0, total: 1, rate: 100 });
 
+// metric field: absent when not provided
+var noMetricEntry = journal.normalizeEntry({ status: 'attended', note: 'ok' });
+assert.strictEqual(noMetricEntry.metric, undefined);
+
+// metric field: present when provided
+var metricEntry = journal.normalizeEntry({ status: 'attended', note: 'ok', metric: { acCount: 4, rank: 100, timeSpentMinutes: 120 } });
+assert.ok(metricEntry.metric);
+assert.strictEqual(metricEntry.metric.acCount, 4);
+assert.strictEqual(metricEntry.metric.rank, 100);
+assert.strictEqual(metricEntry.metric.timeSpentMinutes, 120);
+
+// metric field: non-numeric coerced
+var badMetric = journal.normalizeEntry({ metric: { acCount: 'x', rank: -1 } });
+assert.strictEqual(badMetric.metric.acCount, 0);
+assert.strictEqual(badMetric.metric.rank, 0);
+
+// metric field: null metric is omitted
+var nullMetric = journal.normalizeEntry({ metric: null });
+assert.strictEqual(nullMetric.metric, undefined);
+
+// metric field: stored and retrieved through store
+var metricStorage = fakeStorage();
+var metricStore = journal.createJournalStore(metricStorage);
+metricStore.set('https://a.com', { status: 'attended', metric: { acCount: 5, rank: 50 } });
+var retrieved = metricStore.get('https://a.com');
+assert.ok(retrieved.metric);
+assert.strictEqual(retrieved.metric.acCount, 5);
+
+// existing entries without metric still work (backward compat)
+var legacyStorage = fakeStorage({ [journal.STORAGE_KEY]: JSON.stringify({ version: 1, entries: { 'https://old.com': { status: 'attended', note: 'legacy', updatedAt: '2026-01-01T00:00:00.000Z' } } }) });
+var legacyStore = journal.createJournalStore(legacyStorage);
+var legacy = legacyStore.get('https://old.com');
+assert.strictEqual(legacy.status, 'attended');
+assert.strictEqual(legacy.metric, undefined);
+
 console.log('contest journal tests passed');

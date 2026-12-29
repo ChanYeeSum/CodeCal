@@ -16,13 +16,28 @@
     return new Date().toISOString();
   }
 
+  function normalizeMetric(raw) {
+    if (!raw || typeof raw !== 'object') return undefined;
+    var acCount = parseInt(raw.acCount, 10);
+    var rank = parseInt(raw.rank, 10);
+    var timeSpentMinutes = parseInt(raw.timeSpentMinutes, 10);
+    return {
+      acCount: isNaN(acCount) || acCount < 0 ? 0 : Math.min(acCount, 500),
+      rank: isNaN(rank) || rank < 0 ? 0 : Math.min(rank, 100000),
+      timeSpentMinutes: isNaN(timeSpentMinutes) || timeSpentMinutes < 0 ? 0 : Math.min(timeSpentMinutes, 1440)
+    };
+  }
+
   function normalizeEntry(raw) {
     raw = raw && typeof raw === 'object' ? raw : {};
     var status = VALID_STATUSES.indexOf(raw.status) !== -1 ? raw.status : 'planned';
     var note = typeof raw.note === 'string' ? raw.note : '';
     if (note.length > MAX_NOTE_LEN) note = note.slice(0, MAX_NOTE_LEN);
     var updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : nowIso();
-    return { status: status, note: note, updatedAt: updatedAt };
+    var result = { status: status, note: note, updatedAt: updatedAt };
+    var metric = normalizeMetric(raw.metric);
+    if (metric) result.metric = metric;
+    return result;
   }
 
   function normalizeState(raw) {
@@ -134,6 +149,7 @@
     VALID_STATUSES: VALID_STATUSES,
     MAX_NOTE_LEN: MAX_NOTE_LEN,
     normalizeEntry: normalizeEntry,
+    normalizeMetric: normalizeMetric,
     normalizeState: normalizeState,
     createJournalStore: createJournalStore,
     getSummary: getSummary,
