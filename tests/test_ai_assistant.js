@@ -521,6 +521,38 @@ async function run() {
   assert.ok(fbPlain.text.indexOf('LC Biweekly') < fbPlain.text.indexOf('CF Round'));
   assert.ok(!fbPlain.text.includes('已按你的偏好平台排序'));
 
+  // --- buildModelsUrl ---
+  assert.strictEqual(ai.buildModelsUrl('https://api.openai.com/v1'), 'https://api.openai.com/v1/models');
+  assert.strictEqual(ai.buildModelsUrl('https://api.openai.com/v1/'), 'https://api.openai.com/v1/models');
+  assert.strictEqual(ai.buildModelsUrl('  http://localhost:11434/v1  '), 'http://localhost:11434/v1/models');
+  assert.strictEqual(ai.buildModelsUrl(''), '');
+  assert.strictEqual(ai.buildModelsUrl(null), '');
+
+  // --- parseModelsPayload ---
+  assert.deepStrictEqual(ai.parseModelsPayload({ data: [{ id: 'gpt-4o-mini' }, { id: 'gpt-4o' }] }), ['gpt-4o-mini', 'gpt-4o']);
+  assert.deepStrictEqual(ai.parseModelsPayload({ data: [{ id: 'qwen2.5:7b' }] }), ['qwen2.5:7b']);
+  assert.deepStrictEqual(ai.parseModelsPayload({ data: [{ id: 'a' }, { foo: 1 }, { id: 'b' }] }), ['a', 'b']);
+  assert.deepStrictEqual(ai.parseModelsPayload({ data: 'nope' }), []);
+  assert.deepStrictEqual(ai.parseModelsPayload({}), []);
+  assert.deepStrictEqual(ai.parseModelsPayload(null), []);
+  assert.deepStrictEqual(ai.parseModelsPayload({ data: [{ id: 123 }, { id: null }] }), []);
+
+  // --- buildTestMessages ---
+  var zhTest = ai.buildTestMessages('zh');
+  assert.ok(zhTest.system.length > 0);
+  assert.ok(zhTest.user.indexOf('OK') !== -1);
+  var enTest = ai.buildTestMessages('en');
+  assert.ok(enTest.system.length > 0);
+  assert.ok(enTest.user.indexOf('OK') !== -1);
+
+  // --- testResultToText ---
+  assert.ok(ai.testResultToText({ ok: true }, 'zh').indexOf('测试通过') !== -1);
+  assert.ok(ai.testResultToText({ ok: true }, 'en').indexOf('Test passed') !== -1);
+  var failText = ai.testResultToText({ ok: false, code: 'auth_error' }, 'zh');
+  assert.ok(failText.indexOf('API Key') !== -1 || failText.indexOf('Key') !== -1);
+  var timeoutText = ai.testResultToText({ ok: false, code: 'timeout' }, 'en');
+  assert.ok(timeoutText.toLowerCase().indexOf('timed out') !== -1 || timeoutText.toLowerCase().indexOf('timeout') !== -1);
+
   console.log('ai assistant tests passed');
 }
 

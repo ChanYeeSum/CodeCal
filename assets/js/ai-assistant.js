@@ -736,6 +736,49 @@
     return lines.join('\n');
   }
 
+  function buildModelsUrl(baseUrl) {
+    var base = normalizeBaseUrl(baseUrl);
+    if (!base) return '';
+    if (/\/models$/i.test(base)) return base;
+    return base + '/models';
+  }
+
+  function parseModelsPayload(payload) {
+    if (!payload || typeof payload !== 'object') return [];
+    var data = payload.data;
+    if (!Array.isArray(data)) return [];
+    var ids = [];
+    data.forEach(function (item) {
+      if (item && typeof item === 'object' && typeof item.id === 'string' && item.id) {
+        ids.push(item.id);
+      }
+    });
+    return ids;
+  }
+
+  function buildTestMessages(lang) {
+    var en = isEnglish(lang);
+    return {
+      system: en
+        ? 'You are a connection test. Reply with exactly the word OK and nothing else.'
+        : '你是一个连接测试。只回复 OK 两个字，除此之外不要输出任何内容。',
+      user: en ? 'Reply OK.' : '请回复 OK。'
+    };
+  }
+
+  function testResultToText(result, lang, extra) {
+    extra = extra || {};
+    if (result && result.ok) {
+      var model = trimStr(result.model);
+      var tip = isEnglish(lang)
+        ? 'Test passed ✓ Model ' + (model || 'unknown') + ' is ready.'
+        : '测试通过 ✓ 模型 ' + (model || '未知') + ' 可用。';
+      return tip;
+    }
+    var code = result && result.code ? result.code : 'http_error';
+    return getErrorText(code, lang, { status: extra.status, detail: extra.detail });
+  }
+
   // -------------------- Browser UI --------------------
 
   var instance = null;
@@ -1334,6 +1377,10 @@
     isLocalBaseUrl: isLocalBaseUrl,
     chatCompletionsUrl: chatCompletionsUrl,
     configState: configState,
+    buildModelsUrl: buildModelsUrl,
+    parseModelsPayload: parseModelsPayload,
+    buildTestMessages: buildTestMessages,
+    testResultToText: testResultToText,
     selectUpcomingContests: selectUpcomingContests,
     buildContestContext: buildContestContext,
     buildSystemPrompt: buildSystemPrompt,
