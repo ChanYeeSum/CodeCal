@@ -450,7 +450,8 @@
         favorites: options.favorites,
         now: options.now,
         lang: options.lang,
-        profile: options.profile
+        profile: options.profile,
+        metrics: options.metrics
       }),
       temperature: options.temperature === undefined ? 0.3 : options.temperature,
       stream: false
@@ -1166,6 +1167,7 @@
       var contests = typeof options.getContests === 'function' ? options.getContests() : [];
       var favorites = typeof options.getFavorites === 'function' ? options.getFavorites() : [];
       var now = typeof options.now === 'function' ? options.now() : Date.now();
+      var metrics = typeof options.getMetrics === 'function' ? options.getMetrics() : null;
 
       if (state.state === 'ok') {
         var result = await requestAI({
@@ -1178,7 +1180,8 @@
           favorites: favorites,
           now: now,
           lang: lang,
-          profile: memoryProfile
+          profile: memoryProfile,
+          metrics: metrics
         });
         pending.remove();
         if (result.ok) {
@@ -1311,6 +1314,7 @@
         options.getContests = nextOptions.getContests || options.getContests;
         options.getFavorites = nextOptions.getFavorites || options.getFavorites;
         options.now = nextOptions.now || options.now;
+        options.getMetrics = nextOptions.getMetrics || options.getMetrics;
       },
       getConfig: function () { return currentConfig(); },
       version: '2.0'

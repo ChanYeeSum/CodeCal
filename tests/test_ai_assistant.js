@@ -182,6 +182,25 @@ async function run() {
   assert.ok(withProfileBody.messages[0].content.includes('备赛画像'));
   assert.ok(withProfileBody.messages[0].content.includes('水平：高手'));
 
+  // --- requestAI forwards metrics into the request body ---
+  let metricsFetch = mockFetch(async function () {
+    return jsonResponse(200, { choices: [{ message: { content: 'ok' } }] });
+  });
+  let withMetrics = await ai.requestAI({
+    baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: 'sk-x',
+    question: '推荐比赛', contests: ALL, favorites: [], now: NOW, lang: 'zh',
+    metrics: {
+      entries: { 'https://a.com': { acCount: 4, rank: 100, timeSpentMinutes: 90, platform: 'Codeforces', contestName: 'Round 900' } },
+      goals: [{ id: 'g1', title: '提升Rating', target: 1800, current: 1500, platform: 'Codeforces' }]
+    },
+    fetchImpl: metricsFetch
+  });
+  assert.strictEqual(withMetrics.ok, true);
+  let withMetricsBody = JSON.parse(metricsFetch.calls[0].init.body);
+  assert.ok(withMetricsBody.messages[0].content.includes('用户近期参赛数据'));
+  assert.ok(withMetricsBody.messages[0].content.includes('提升Rating'));
+  assert.ok(withMetricsBody.messages[0].content.includes('Codeforces'));
+
   let offProfileFetch = mockFetch(async function () {
     return jsonResponse(200, { choices: [{ message: { content: 'ok' } }] });
   });
