@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 
 <head>
-  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="icon" type="image/svg+xml" href="../icons/brand/logo.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>编程竞赛日历</title>
@@ -28,7 +28,7 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     <link rel="stylesheet" href="../assets/css/calendar.css">
-    <link rel="stylesheet" href="../assets/css/index.css?v=2">
+    <link rel="stylesheet" href="../assets/css/index.css?v=3">
     <link rel="stylesheet" href="../assets/css/platform-tag.css">
     <link rel="stylesheet" href="../assets/css/ai-assistant.css">
 </head>
@@ -89,14 +89,14 @@
         </nav>
 
         <div class="sidebar-overlay" v-if="sidebarOpen" :class="{ show: sidebarOpen }" @click="sidebarOpen = false" aria-hidden="true"></div>
-        <button class="sidebar-fab" type="button" @click="sidebarOpen = true" aria-label="打开筛选面板" :aria-expanded="sidebarOpen">☰ 筛选</button>
+        <button class="sidebar-fab" type="button" v-if="!sidebarOpen" @click="sidebarOpen = true" aria-label="打开筛选面板" :aria-expanded="sidebarOpen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg> 筛选</button>
         <div class="layout-grid">
         <aside class="sidebar" :class="{ open: sidebarOpen }">
             <div class="sidebar-brand">
                 <img src="../icons/brand/logo.svg" alt="CodeCal 图标" width="44" height="44" aria-hidden="true">
                 <span class="version-badge">2.0</span>
             </div>
-            <button class="sidebar-close" type="button" @click="sidebarOpen = false" :aria-label="'关闭筛选面板'">✕</button>
+            <button class="sidebar-close" type="button" @click="sidebarOpen = false" :aria-label="'关闭筛选面板'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
             <div class="sidebar-content">
         <div class="stats-overview" role="group" aria-label="赛程概览">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
