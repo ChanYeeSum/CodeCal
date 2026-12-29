@@ -233,29 +233,29 @@
 
         <!-- 账号数据 -->
         <section class="wb-section">
-            <h2 class="wb-section-title">账号数据 <span class="wb-local-tag">仅本地</span></h2>
+            <h2 class="wb-section-title">平台账号 <span class="wb-local-tag">仅本地</span></h2>
             <p class="analysis-note">为各平台录入 handle 与数据：Codeforces 可自动拉取，其余平台从平台页面复制后手动粘贴。数据仅保存在本机浏览器，不上传任何信息。</p>
-            <div class="account-cards">
-                <div class="account-card" v-for="platform in accountPlatforms" :key="platform">
+            <div class="acct-cards">
+                <div class="acct-card" v-for="platform in accountPlatforms" :key="platform">
                     <h3>{{ accountLabel(platform) }}</h3>
-                    <label class="account-handle-label">
+                    <label class="acct-handle-label">
                         <span>Handle</span>
-                        <input class="account-input" v-model="accountDrafts[platform].handle" placeholder="用户名" maxlength="32" autocomplete="off">
+                        <input class="acct-input" v-model="accountDrafts[platform].handle" placeholder="用户名" maxlength="32" autocomplete="off">
                     </label>
-                    <div class="account-source-row" v-if="platform === 'Codeforces'">
+                    <div class="acct-source-row" v-if="platform === 'Codeforces'">
                         <button class="action-btn" type="button" :disabled="accountBusy === platform" @click="fetchAccount(platform)">
                             {{ accountBusy === platform ? '拉取中…' : '自动拉取' }}
                         </button>
                     </div>
-                    <textarea class="account-textarea" v-model="accountDrafts[platform].text" rows="2"
+                    <textarea class="acct-textarea" v-model="accountDrafts[platform].text" rows="2"
                         :placeholder="platform === 'Codeforces' ? '或手动粘贴 Rating / 排名文本' : '从平台页面复制记录文本'"></textarea>
-                    <div class="account-actions">
+                    <div class="acct-actions">
                         <button class="action-btn" type="button" @click="saveAccount(platform)">保存</button>
                         <button class="action-btn" type="button" @click="deleteAccount(platform)" :disabled="!accountState.accounts[platform]">删除</button>
                     </div>
-                    <p class="account-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
-                    <div class="account-display" v-if="accountState.accounts[platform]">
-                        <p class="account-big">{{ accountDisplay(platform) }}<span class="account-stale" v-if="accountStale(platform)">数据较旧</span></p>
+                    <p class="acct-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
+                    <div class="acct-display" v-if="accountState.accounts[platform]">
+                        <p class="acct-big">{{ accountDisplay(platform) }}<span class="acct-stale" v-if="accountStale(platform)">数据较旧</span></p>
                         <p class="analysis-note">handle：{{ accountState.accounts[platform].handle }} · {{ accountState.accounts[platform].source === 'auto' ? '自动拉取' : '手动粘贴' }} · {{ accountUpdatedAt(platform) }}</p>
                     </div>
                 </div>
@@ -264,7 +264,7 @@
 
         <!-- 账号数据概览 -->
         <section class="wb-section">
-            <h2 class="wb-section-title">账号数据 <span class="wb-local-tag">仅本地</span></h2>
+            <h2 class="wb-section-title">平台账号 <span class="wb-local-tag">仅本地</span></h2>
 
             <div class="account-grid">
                 <div class="account-card">
