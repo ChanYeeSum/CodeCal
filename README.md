@@ -6,6 +6,7 @@
 
 > 更新：2.0 新增 AI 备赛助手（OpenAI 兼容接口，本地/云端可选）、决策工作台（统计卡、时间窗口、排序、倒计时）、收藏与订阅联动。
 > 更新：第四轮改进新增收藏时间冲突检测与每周可参赛时间（列表页）、日历当前视图导出与赛前提醒（日历页）、AI 个性备赛画像（AI 助手）。
+> 更新：高价值功能批次新增订阅多方案、本地时区显示切换、赛事难度标签与水平筛选、冲突二选一决策助手、邮件平台过滤与分组订阅。
 
 ## 特色功能
 
@@ -52,6 +53,29 @@
 - 账户分析（仅本地）：收藏平台分布、参赛节奏（按星期）、可用时间匹配、冲突负载；可导入参赛历史 JSON 分析参赛频率 / 平均时长 / 最常开赛时段，数据仅存本机
 - 快捷操作：导出本周 `.ics`（可选赛前提醒）、让 AI 助手预填本周规划问题
 - 分析逻辑在 `workbench-core.js`（UMD，可 Node 测试）
+
+### 订阅多方案与导入导出
+- 订阅页可为不同场景保存多套已选比赛方案，一键切换、覆盖、重命名、删除
+- 方案 JSON 导出 / 导入（支持合并与替换），存储键 `codecal_subscribe_plans_v1` 仅存本机，与收藏隔离
+- 切换方案时仅把当前赛程中仍存在的 URL 用于导出，方案内原始 URL 不丢失
+
+### 本地时区显示切换
+- 列表 / 订阅 / 工作台页头部提供「北京时间 / 本地时间」切换按钮
+- 底层数据、日期归属与 `.ics` 导出仍按北京时间，仅文本展示按所选时区转换（带时区标签）
+- 存储键 `codecal_timezone_v1`，日历网格与密度/导出/分享继续保持北京时间自然日语义
+
+### 赛事难度标签与水平筛选
+- 根据比赛名称与链接推断难度（入门 / 进阶 / 高阶），卡片显示标签（仅供参考）
+- 列表页可与平台、搜索、收藏等筛选叠加；AI 备赛画像水平可一键给出建议难度筛选
+
+### 冲突二选一决策助手
+- 收藏比赛冲突卡片可展开「对比取舍」，并排展示两场比赛得分与重叠时长
+- 基于本机可参赛时间、参赛记录、时长与偏好平台的本地规则给出参考建议，明确标注非 AI 预测
+
+### 邮件平台过滤与分组订阅
+- 支持 `filters.platforms` 白名单与 `subscriptions` 收件组（每组独立平台、24/168 小时窗口、主题、是否附 ICS）
+- 周报按平台分节展示；旧 `to`/`subject` 配置完全兼容
+- 可选 GitHub Secrets：`DIGEST_PLATFORMS`（逗号分隔平台）与 `MAIL_GROUPS_JSON`（分组 JSON）
 
 ### 现代化界面
 - 新粗野主义设计风格
@@ -127,6 +151,12 @@
      node tests/test_pwa.js
      node tests/test_calendar_insights.js
      node tests/test_workbench_core.js
+     node tests/test_subscribe_plans.js
+     node tests/test_timezone.js
+     node tests/test_contest_level.js
+     node tests/test_conflict_advisor.js
+     node tests/test_calendar_share.js
+     node tests/test_backup.js
      ```
 
 ### AI 助手配置
@@ -153,6 +183,8 @@
    - `SMTP_PASSWORD`：密码或应用密码
    - `SMTP_FROM`：发件人邮箱
    - `TO_ADDRESSES`：收件人列表（逗号分隔）
+   - `DIGEST_PLATFORMS`（可选）：平台白名单，逗号分隔，如 `Codeforces,AtCoder`
+   - `MAIL_GROUPS_JSON`（可选）：分组订阅 JSON 数组，每项含 `to`、`platforms`、`hours`（24 或 168）、`subject`、`send_ics`
 
 ## 技术栈
 
