@@ -20,6 +20,7 @@ function pngSize(relative) {
 // --- 缓存基础配置 ---
 assert.strictEqual(pwa.CACHE_PREFIX, 'codecal-pwa-');
 assert.ok(pwa.CACHE_NAME.startsWith(pwa.CACHE_PREFIX));
+assert.ok(['codecal-pwa-v1', 'codecal-pwa-v2'].includes(pwa.CACHE_NAME), 'cache version should be v1 or v2: ' + pwa.CACHE_NAME);
 assert.ok(pwa.APP_SHELL.length > 0);
 pwa.APP_SHELL.forEach(function (rel) {
   assert.ok(fs.existsSync(path.join(ROOT, rel)), 'precache asset missing: ' + rel);
@@ -91,10 +92,12 @@ const pages = [
   ['zh-CN/subscribe.html', '../'],
   ['zh-CN/calendar-modern.html', '../'],
   ['zh-CN/intro.html', '../'],
+  ['zh-CN/backup.html', '../'],
   ['en/index.html', '../'],
   ['en/subscribe.html', '../'],
   ['en/calendar-modern.html', '../'],
-  ['en/intro.html', '../']
+  ['en/intro.html', '../'],
+  ['en/backup.html', '../']
 ];
 pages.forEach(function ([page, prefix]) {
   const html = read(page);
