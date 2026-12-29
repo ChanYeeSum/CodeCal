@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-29 15:12:40",
+  "timezone": "Asia/Shanghai",
+  "overall": "unknown",
+  "contests_total": 49,
+  "upcoming_total": 24,
+  "quality": {
+    "total": 49,
+    "bad_time_format": 0,
+    "missing_fields": 0,
+    "duplicate_urls": 0,
+    "expired_retained": 25
+  },
+  "feeds": {
+    "all": 24,
+    "Codeforces": 3,
+    "LeetCode": 2,
+    "NowCoder": 1,
+    "luogu": 11,
+    "AtCoder": 7
+  },
+  "platforms": []
+}
