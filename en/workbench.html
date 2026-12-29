@@ -233,29 +233,29 @@
 
         <!-- Account data -->
         <section class="wb-section">
-            <h2 class="wb-section-title">Account Data <span class="wb-local-tag">local only</span></h2>
+            <h2 class="wb-section-title">Platform Accounts <span class="wb-local-tag">local only</span></h2>
             <p class="analysis-note">Enter your handle and data per platform: Codeforces can be fetched automatically; other platforms are pasted manually from the platform page. Data stays in this browser only and is never uploaded.</p>
-            <div class="account-cards">
-                <div class="account-card" v-for="platform in accountPlatforms" :key="platform">
+            <div class="acct-cards">
+                <div class="acct-card" v-for="platform in accountPlatforms" :key="platform">
                     <h3>{{ accountLabel(platform) }}</h3>
-                    <label class="account-handle-label">
+                    <label class="acct-handle-label">
                         <span>Handle</span>
-                        <input class="account-input" v-model="accountDrafts[platform].handle" placeholder="Username" maxlength="32" autocomplete="off">
+                        <input class="acct-input" v-model="accountDrafts[platform].handle" placeholder="Username" maxlength="32" autocomplete="off">
                     </label>
-                    <div class="account-source-row" v-if="platform === 'Codeforces'">
+                    <div class="acct-source-row" v-if="platform === 'Codeforces'">
                         <button class="action-btn" type="button" :disabled="accountBusy === platform" @click="fetchAccount(platform)">
                             {{ accountBusy === platform ? 'Fetching…' : 'Auto fetch' }}
                         </button>
                     </div>
-                    <textarea class="account-textarea" v-model="accountDrafts[platform].text" rows="2"
+                    <textarea class="acct-textarea" v-model="accountDrafts[platform].text" rows="2"
                         :placeholder="platform === 'Codeforces' ? 'Or paste rating / rank text manually' : 'Paste records text from the platform page'"></textarea>
-                    <div class="account-actions">
+                    <div class="acct-actions">
                         <button class="action-btn" type="button" @click="saveAccount(platform)">Save</button>
                         <button class="action-btn" type="button" @click="deleteAccount(platform)" :disabled="!accountState.accounts[platform]">Delete</button>
                     </div>
-                    <p class="account-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
-                    <div class="account-display" v-if="accountState.accounts[platform]">
-                        <p class="account-big">{{ accountDisplay(platform) }}<span class="account-stale" v-if="accountStale(platform)">stale data</span></p>
+                    <p class="acct-error" role="alert" v-if="accountErrors[platform]">{{ accountErrors[platform] }}</p>
+                    <div class="acct-display" v-if="accountState.accounts[platform]">
+                        <p class="acct-big">{{ accountDisplay(platform) }}<span class="acct-stale" v-if="accountStale(platform)">stale data</span></p>
                         <p class="analysis-note">handle：{{ accountState.accounts[platform].handle }} · {{ accountState.accounts[platform].source === 'auto' ? 'auto fetch' : 'manual paste' }} · {{ accountUpdatedAt(platform) }}</p>
                     </div>
                 </div>
@@ -264,7 +264,7 @@
 
         <!-- Account data overview -->
         <section class="wb-section">
-            <h2 class="wb-section-title">Account Data <span class="wb-local-tag">local only</span></h2>
+            <h2 class="wb-section-title">Platform Accounts <span class="wb-local-tag">local only</span></h2>
 
             <div class="account-grid">
                 <div class="account-card">

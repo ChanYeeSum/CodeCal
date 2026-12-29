@@ -49,6 +49,11 @@ jobs:
           if [ -f tests/test_contest_planner.js ]; then
             node tests/test_contest_planner.js
           fi
+      - name: Run account core tests (if present)
+        run: |
+          if [ -f tests/test_account_core.js ]; then
+            node tests/test_account_core.js
+          fi
 
       - name: Run PWA tests
         run: node tests/test_pwa.js
