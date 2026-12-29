@@ -88,15 +88,15 @@
             <a href="intro.html" class="nav-link">关于</a>
         </nav>
 
+        <div class="sidebar-overlay" v-if="sidebarOpen" :class="{ show: sidebarOpen }" @click="sidebarOpen = false" aria-hidden="true"></div>
+        <button class="sidebar-fab" type="button" @click="sidebarOpen = true" aria-label="打开筛选面板" :aria-expanded="sidebarOpen">☰ 筛选</button>
         <div class="layout-grid">
-        <aside class="sidebar" :class="{ collapsed: !sidebarOpen }">
+        <aside class="sidebar" :class="{ open: sidebarOpen }">
             <div class="sidebar-brand">
                 <img src="../icons/brand/logo.svg" alt="CodeCal 图标" width="44" height="44" aria-hidden="true">
                 <span class="version-badge">2.0</span>
             </div>
-            <button class="sidebar-toggle" type="button" @click="sidebarOpen = !sidebarOpen" :aria-label="sidebarOpen ? '收起侧边栏' : '展开侧边栏'" :aria-expanded="sidebarOpen" title="收起/展开侧边栏">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
+            <button class="sidebar-close" type="button" @click="sidebarOpen = false" :aria-label="'关闭筛选面板'">✕</button>
             <div class="sidebar-content">
         <div class="stats-overview" role="group" aria-label="赛程概览">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
@@ -454,6 +454,7 @@
                     metricEditing: null,
                     metricDrafts: {},
                     metricRefreshTick: 0,
+                    sidebarOpen: false,
                     timeRanges: [
                         { value: 'all', label: '全部' },
                         { value: 'today', label: '今天' },
@@ -620,6 +621,7 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.sidebarOpen) this.sidebarOpen = false; });
                 if (window.CodeCalAI) {
                     window.CodeCalAI.init({
                         lang: 'zh',

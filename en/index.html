@@ -88,15 +88,15 @@
             <a href="intro.html" class="nav-link">About</a>
         </nav>
 
+        <div class="sidebar-overlay" v-if="sidebarOpen" :class="{ show: sidebarOpen }" @click="sidebarOpen = false" aria-hidden="true"></div>
+        <button class="sidebar-fab" type="button" @click="sidebarOpen = true" aria-label="Open filters" :aria-expanded="sidebarOpen">☰ Filters</button>
         <div class="layout-grid">
-        <aside class="sidebar" :class="{ collapsed: !sidebarOpen }">
+        <aside class="sidebar" :class="{ open: sidebarOpen }">
             <div class="sidebar-brand">
                 <img src="../icons/brand/logo.svg" alt="CodeCal icon" width="44" height="44" aria-hidden="true">
                 <span class="version-badge">2.0</span>
             </div>
-            <button class="sidebar-toggle" type="button" @click="sidebarOpen = !sidebarOpen" :aria-label="sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" :aria-expanded="sidebarOpen" title="Collapse/expand sidebar">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            </button>
+            <button class="sidebar-close" type="button" @click="sidebarOpen = false" :aria-label="'Close filters'">✕</button>
             <div class="sidebar-content">
         <div class="stats-overview" role="group" aria-label="Schedule overview">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
@@ -454,7 +454,7 @@
                     metricEditing: null,
                     metricDrafts: {},
                     metricRefreshTick: 0,
-                    sidebarOpen: true,
+                    sidebarOpen: false,
                     timeRanges: [
                         { value: 'all', label: 'All' },
                         { value: 'today', label: 'Today' },
@@ -621,6 +621,7 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.sidebarOpen) this.sidebarOpen = false; });
                 if (window.CodeCalAI) {
                     window.CodeCalAI.init({
                         lang: 'en',
