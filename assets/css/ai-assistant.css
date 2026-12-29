@@ -670,3 +670,39 @@ body.ai-open {
   outline: 3px solid var(--accent-color, #FF4D6D);
   outline-offset: 2px;
 }
+
+/* ===== Model select + fetch/test actions ===== */
+.ai-model-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ai-model-select {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text-color, #1e293b);
+    background: var(--card-background, #fff);
+    border: 2px solid var(--border-color, #1e293b);
+    border-radius: 6px;
+}
+
+.ai-model-select:focus-visible {
+    outline: 3px solid var(--accent-color, #4f46e5);
+    outline-offset: 2px;
+}
+
+.ai-settings-actions {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.ai-settings-actions .ai-secondary-btn {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+}

@@ -836,8 +836,16 @@
       '          <input id="ai-base-url" type="url" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1">',
       '        </label>',
       '        <label class="ai-field"><span id="ai-model-label"></span>',
-      '          <input id="ai-model" type="text" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini">',
+      '          <span class="ai-model-controls">',
+      '            <select id="ai-model-select" class="ai-model-select" hidden></select>',
+      '            <input id="ai-model-custom" type="text" spellcheck="false" autocomplete="off" placeholder="gpt-4o-mini" hidden>',
+      '          </span>',
+      '          <span id="ai-model-fallback-hint" hidden></span>',
       '        </label>',
+      '        <div class="ai-settings-actions">',
+      '          <button type="button" class="ai-secondary-btn" id="ai-fetch-models"></button>',
+      '          <button type="button" class="ai-secondary-btn" id="ai-test-connection"></button>',
+      '        </div>',
       '        <label class="ai-field"><span id="ai-key-label"></span>',
       '          <input id="ai-key" type="password" spellcheck="false" autocomplete="off" placeholder="sk-...">',
       '        </label>',
@@ -901,7 +909,10 @@
       settings: overlay.querySelector('#ai-settings'),
       presets: overlay.querySelector('#ai-presets'),
       base: overlay.querySelector('#ai-base-url'),
-      model: overlay.querySelector('#ai-model'),
+      modelSelect: overlay.querySelector('#ai-model-select'),
+      modelCustom: overlay.querySelector('#ai-model-custom'),
+      fetchModelsBtn: overlay.querySelector('#ai-fetch-models'),
+      testConnectionBtn: overlay.querySelector('#ai-test-connection'),
       key: overlay.querySelector('#ai-key'),
       save: overlay.querySelector('#ai-save'),
       profile: overlay.querySelector('#ai-profile'),
@@ -937,6 +948,10 @@
     setText('#ai-presets-label', t.presetsLabel);
     setText('#ai-base-url-label', t.baseUrl);
     setText('#ai-model-label', t.model);
+    el.modelSelect.hidden = true;
+    el.modelCustom.hidden = true;
+    el.fetchModelsBtn.textContent = t.fetchModels;
+    el.testConnectionBtn.textContent = t.testConnection;
     setText('#ai-key-label', t.apiKey);
     setText('#ai-hint', t.apiHint);
     el.save.textContent = t.save;
@@ -1022,6 +1037,9 @@
 
     var memoryConfig = { baseUrl: DEFAULTS.baseUrl, model: DEFAULTS.model };
     var memoryKey = '';
+    var fetchedModels = [];
+    var modelSelectMode = false;
+    var busyAction = '';
     var memoryProfile = loadProfile();
     var history = [];
     var busy = false;
@@ -1062,7 +1080,7 @@
 
     function syncForm() {
       el.base.value = memoryConfig.baseUrl;
-      el.model.value = memoryConfig.model;
+      applyModelUi();
       el.key.value = memoryKey;
     }
 
@@ -1105,7 +1123,9 @@
     function currentConfig() {
       return {
         baseUrl: normalizeBaseUrl(el.base.value),
-        model: trimStr(el.model.value),
+        model: modelSelectMode
+          ? (el.modelSelect.value === '__custom__' ? trimStr(el.modelCustom.value) : trimStr(el.modelSelect.value))
+          : trimStr(el.modelCustom.value),
         apiKey: trimStr(el.key.value)
       };
     }
@@ -1148,6 +1168,143 @@
       updateMode();
       if (showNotice) setNotice(t.saved, 'ok');
     }
+
+    function setBusyAction(action) {
+      busyAction = action;
+      el.fetchModelsBtn.disabled = !!action && action !== 'fetch';
+      el.testConnectionBtn.disabled = !!action && action !== 'test';
+      el.fetchModelsBtn.textContent = action === 'fetch' ? t.fetchingModels : t.fetchModels;
+      el.testConnectionBtn.textContent = action === 'test' ? t.testingConnection : t.testConnection;
+    }
+
+    function applyModelUi() {
+      var cfg = currentConfig();
+      if (fetchedModels.length) {
+        modelSelectMode = true;
+        el.modelSelect.innerHTML = '';
+        fetchedModels.forEach(function (id) {
+          var opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = id;
+          el.modelSelect.appendChild(opt);
+        });
+        var customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = t.customPreset;
+        el.modelSelect.appendChild(customOpt);
+        if (cfg.model && fetchedModels.indexOf(cfg.model) === -1) {
+          el.modelSelect.value = '__custom__';
+          el.modelCustom.hidden = false;
+          el.modelCustom.value = cfg.model;
+        } else {
+          el.modelSelect.hidden = false;
+          if (!cfg.model) el.modelSelect.value = fetchedModels[0];
+          else el.modelSelect.value = cfg.model;
+          el.modelCustom.hidden = true;
+          el.modelCustom.value = el.modelSelect.value;
+        }
+      } else {
+        modelSelectMode = false;
+        el.modelSelect.hidden = true;
+        el.modelCustom.hidden = false;
+        el.modelCustom.value = cfg.model;
+      }
+    }
+
+    el.modelSelect.addEventListener('change', function () {
+      if (el.modelSelect.value === '__custom__') {
+        el.modelCustom.hidden = false;
+        el.modelCustom.value = '';
+      } else {
+        el.modelCustom.hidden = true;
+        el.modelCustom.value = el.modelSelect.value;
+      }
+    });
+
+    el.fetchModelsBtn.addEventListener('click', async function () {
+      if (busyAction) return;
+      saveSettings(false);
+      var cfg = currentConfig();
+      var state = configState(cfg);
+      if (state.state === 'invalid_base_url' || state.state === 'empty') {
+        setNotice(getErrorText('invalid_base_url', lang), 'error');
+        return;
+      }
+      if (state.state === 'missing_model') {
+        setNotice(getErrorText('missing_model', lang), 'error');
+        return;
+      }
+      if (state.state === 'missing_api_key') {
+        setNotice(getErrorText('missing_api_key', lang), 'error');
+        return;
+      }
+      setBusyAction('fetch');
+      var fetchImpl = typeof fetch === 'function' ? fetch : null;
+      try {
+        var response = await fetchImpl(buildModelsUrl(cfg.baseUrl), {
+          headers: cfg.apiKey ? { Authorization: 'Bearer ' + cfg.apiKey } : {}
+        });
+        var data = null;
+        try { data = await response.json(); } catch (e) { data = null; }
+        if (!response.ok) {
+          var code = response.status === 401 || response.status === 403 ? 'auth_error'
+            : response.status === 404 ? 'not_found'
+            : response.status === 429 ? 'rate_limited'
+            : response.status >= 500 ? 'server_error' : 'http_error';
+          setNotice(t.fetchFailed + testResultToText({ ok: false, code: code }, lang, { status: response.status }), 'error');
+          return;
+        }
+        fetchedModels = parseModelsPayload(data);
+        if (!fetchedModels.length) {
+          setNotice(t.fetchFailed + (isEnglish(lang) ? ' no models returned.' : ' 未返回任何模型。'), 'error');
+          return;
+        }
+        applyModelUi();
+        setNotice(t.presetApplied + fetchedModels.length + (isEnglish(lang) ? ' models fetched' : ' 个模型已拉取'), 'info');
+      } catch (error) {
+        setNotice(t.fetchFailed + getErrorText('network_error', lang), 'error');
+      } finally {
+        setBusyAction('');
+      }
+    });
+
+    el.testConnectionBtn.addEventListener('click', async function () {
+      if (busyAction) return;
+      saveSettings(false);
+      var cfg = currentConfig();
+      var state = configState(cfg);
+      if (state.state === 'invalid_base_url' || state.state === 'empty') {
+        setNotice(getErrorText('invalid_base_url', lang), 'error');
+        return;
+      }
+      if (state.state === 'missing_model') {
+        setNotice(getErrorText('missing_model', lang), 'error');
+        return;
+      }
+      if (state.state === 'missing_api_key') {
+        setNotice(getErrorText('missing_api_key', lang), 'error');
+        return;
+      }
+      setBusyAction('test');
+      var result = await requestAI({
+        baseUrl: cfg.baseUrl,
+        model: cfg.model,
+        apiKey: cfg.apiKey,
+        question: buildTestMessages(lang).user,
+        history: [],
+        contests: [],
+        favorites: [],
+        now: Date.now(),
+        lang: lang,
+        fetchImpl: typeof fetch === 'function' ? fetch : undefined
+      });
+      setBusyAction('');
+      if (result.ok) {
+        setNotice(testResultToText({ ok: true, model: cfg.model }, lang), 'ok');
+      } else {
+        setNotice(t.testFailed + testResultToText(result, lang, { status: result.status, detail: result.detail }), 'error');
+      }
+    });
 
     function scrollMessages() {
       el.messages.scrollTop = el.messages.scrollHeight;
@@ -1288,6 +1445,7 @@
       el.overlay.hidden = false;
       document.body.classList.add('ai-open');
       updateMode();
+      applyModelUi();
       setTimeout(function () { el.input.focus(); }, 0);
     }
 
