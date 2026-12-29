@@ -5,6 +5,26 @@ from typing import List, Dict
 import pytz
 
 SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+KNOWN_PLATFORMS = ("Codeforces", "LeetCode", "NowCoder", "luogu", "AtCoder")
+
+
+def filter_by_platforms(contests: List[Dict], platforms) -> List[Dict]:
+    """按平台白名单过滤；platforms 为空或 None 表示全部平台。"""
+    if platforms is None:
+        return list(contests or [])
+    allowed = set(platforms or [])
+    if not allowed:
+        return list(contests or [])
+    return [c for c in (contests or []) if c.get("platform") in allowed]
+
+
+def group_by_platform(contests: List[Dict]) -> Dict[str, List[Dict]]:
+    """按平台分组，保持每组内原有顺序。"""
+    grouped: Dict[str, List[Dict]] = {}
+    for c in contests or []:
+        platform = str(c.get("platform") or "其他")
+        grouped.setdefault(platform, []).append(c)
+    return grouped
 
 
 def load_contests(path: str) -> Dict:

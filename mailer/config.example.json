@@ -9,5 +9,9 @@
     "timeout": 30
   },
   "to": ["recipient@example.com"],
-  "subject": "比赛提醒 - {{date}}"
+  "subject": "比赛提醒 - {{date}}",
+  "filters": {
+    "platforms": []
+  },
+  "subscriptions": []
 }

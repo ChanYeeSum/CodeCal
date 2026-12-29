@@ -31,6 +31,8 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           TO_ADDRESSES: ${{ secrets.TO_ADDRESSES }}
+          DIGEST_PLATFORMS: ${{ secrets.DIGEST_PLATFORMS }}
+          MAIL_GROUPS_JSON: ${{ secrets.MAIL_GROUPS_JSON }}
         run: |
           if [ -z "$SMTP_HOST" ] || [ -z "$TO_ADDRESSES" ]; then
             echo "SMTP Secrets not fully configured, skipping config generation (mailer will run in dry-run)."
@@ -52,6 +54,15 @@ jobs:
               },
               "to": [addr.strip() for addr in os.environ["TO_ADDRESSES"].split(",")]
           }
+          digest = os.environ.get("DIGEST_PLATFORMS", "").strip()
+          if digest:
+              config["filters"] = {"platforms": [p.strip() for p in digest.split(",") if p.strip()]}
+          groups_json = os.environ.get("MAIL_GROUPS_JSON", "").strip()
+          if groups_json:
+              try:
+                  config["subscriptions"] = json.loads(groups_json)
+              except json.JSONDecodeError as exc:
+                  print("[WARN] MAIL_GROUPS_JSON invalid, ignored:", exc)
           with open("mailer/config.json", "w", encoding="utf-8") as f:
               json.dump(config, f, ensure_ascii=False, indent=2)
           EOF

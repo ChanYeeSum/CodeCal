@@ -94,8 +94,40 @@ def format_contest_html(contest):
         url=url
     )
 
-def build_html_email(contests, title="比赛提醒", ics_content=None, label="未来24小时内"):
-    """Build full HTML email content."""
+PLATFORM_SECTION_TEMPLATE = """
+<li class="platform-group">
+    <h3 class="platform-group-title">{platform} <span class="platform-group-count">{count} 场</span></h3>
+    <ul class="contest-list">
+        {contests}
+    </ul>
+</li>
+"""
+
+GROUPED_CSS = """
+.platform-group { margin-bottom: 18px; }
+.platform-group-title { font-size: 15px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e1e4e8; }
+.platform-group-count { font-size: 12px; color: #666; font-weight: 400; margin-left: 6px; }
+"""
+
+
+def build_grouped_html(contests, grouped):
+    """按平台分节渲染比赛列表，空分组不输出。"""
+    sections = []
+    for platform in sorted(grouped.keys()):
+        items = grouped[platform]
+        if not items:
+            continue
+        contests_html = "\n".join(format_contest_html(c) for c in items)
+        sections.append(PLATFORM_SECTION_TEMPLATE.format(
+            platform=html.escape(str(platform), quote=True),
+            count=len(items),
+            contests=contests_html,
+        ))
+    return "\n".join(sections) if sections else "\n".join(format_contest_html(c) for c in contests)
+
+
+def build_html_email(contests, title="比赛提醒", ics_content=None, label="未来24小时内", grouped=None):
+    """Build full HTML email content. grouped=True 时按平台分节展示。"""
     cta_section = ""
     calendar_note = ""
 
@@ -125,9 +157,14 @@ def build_html_email(contests, title="比赛提醒", ics_content=None, label="�
             calendar_note=""
         )
 
-    contests_html = "\n".join(format_contest_html(c) for c in contests)
+    if grouped is not None:
+        contests_html = build_grouped_html(contests, grouped)
+        style = CSS + GROUPED_CSS
+    else:
+        contests_html = "\n".join(format_contest_html(c) for c in contests)
+        style = CSS
     return HTML_TEMPLATE.format(
-        style=CSS,
+        style=style,
         title=title,
         subtitle=f"以下为{label}的比赛日程：",
         cta_section=cta_section,
