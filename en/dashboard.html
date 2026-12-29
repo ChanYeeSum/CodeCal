@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard - CodeCal</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../assets/css/pwa.css">
+  <link rel="stylesheet" href="../assets/css/index.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <script src="../assets/js/pwa-core.js" defer></script>
+  <script src="../assets/js/pwa.js" defer></script>
+  <script src="../assets/js/contest-core.js"></script>
+  <script src="../assets/js/contest-journal.js"></script>
+  <script src="../assets/js/metrics-core.js"></script>
+  <script src="../assets/js/goals-core.js"></script>
+  <script src="../assets/js/ai-assistant.js"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+  <div id="app" class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <a href="index.html" class="back-link">← Back to list</a>
+      <h1>My Dashboard</h1>
+      <div class="header-actions">
+        <button class="action-btn" type="button" @click="exportReport">Export Report</button>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-cards-row">
+      <div class="stat-card"><span class="stat-number">{{ summary.total }}</span><span class="stat-label">Total Contests</span></div>
+      <div class="stat-card"><span class="stat-number">{{ summary.avgAc }}</span><span class="stat-label">Avg AC</span></div>
+      <div class="stat-card"><span class="stat-number">{{ summary.rate }}%</span><span class="stat-label">Completion Rate</span></div>
+      <div class="stat-card"><span class="stat-number">{{ goals.length }}</span><span class="stat-label">Active Goals</span></div>
+    </div>
+
+    <!-- Platform distribution -->
+    <div class="chart-section">
+      <h2>Platform Distribution</h2>
+      <div class="platform-chart" v-if="platformDist.length">
+        <div v-for="item in platformDist" :key="item[0]" class="platform-bar-row">
+          <span class="platform-label">{{ item[0] }}</span>
+          <div class="platform-bar-track">
+            <div class="platform-bar-fill" :style="{ width: barWidth(item[1]) + '%' }"></div>
+          </div>
+          <span class="platform-count">{{ item[1] }}</span>
+        </div>
+      </div>
+      <p v-else class="empty-hint">No data yet</p>
+    </div>
+
+    <!-- Trend chart -->
+    <div class="chart-section">
+      <h2>Recent Trends</h2>
+      <div class="trend-chart" v-if="trend.length">
+        <svg class="trend-svg" :viewBox="'0 0 ' + chartTotalWidth + ' 120'" preserveAspectRatio="none">
+          <rect v-for="(item, i) in trend" :key="'bar' + i"
+                :x="barX(i)" :y="barY(item.acCount)"
+                :width="barW" :height="barH(item.acCount)"
+                class="trend-bar" />
+          <text v-for="(item, i) in trend" :key="'label' + i"
+                :x="barCenter(i)" y="115"
+                text-anchor="middle" class="trend-label">{{ item.date }}</text>
+        </svg>
+      </div>
+      <p v-else class="empty-hint">No contest records in the last 30 days</p>
+    </div>
+
+    <!-- Weak platforms -->
+    <div class="weak-section" v-if="weakPlatforms.length">
+      <h2>Weak Areas</h2>
+      <div class="weak-cards">
+        <div v-for="wp in weakPlatforms" :key="wp.platform" class="weak-card">
+          <div class="weak-header">
+            <span class="weak-platform">{{ wp.platform }}</span>
+            <span class="weak-avg">Avg AC: {{ wp.avgAc }}</span>
+          </div>
+          <div class="weak-suggestion">{{ wp.suggestion }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals -->
+    <div class="goals-section">
+      <h2>Long-term Goals</h2>
+      <div class="goals-list" v-if="goals.length">
+        <div v-for="goal in goals" :key="goal.id" class="goal-card">
+          <div class="goal-header">
+            <span class="goal-title">{{ goal.title }}</span>
+            <span class="goal-platform" v-if="goal.platform">{{ goal.platform }}</span>
+            <button class="goal-remove" @click="removeGoal(goal.id)" title="Remove goal" aria-label="Remove goal">×</button>
+          </div>
+          <div class="goal-progress-track">
+            <div class="goal-progress-fill"
+                 :style="{ width: goalProgress(goal) + '%' }"
+                 :class="{ achieved: goalAchieved(goal) }"></div>
+          </div>
+          <div class="goal-count">
+            {{ goal.current }} / {{ goal.target }}
+            <span class="goal-percent">({{ goalProgress(goal) }}%)</span>
+          </div>
+        </div>
+      </div>
+      <p v-else class="empty-hint">No goals yet — add your first goal below</p>
+      <div class="goal-add-form">
+        <input v-model="newGoalTitle" placeholder="Goal name" class="goal-input" aria-label="Goal name">
+        <input v-model.number="newGoalTarget" type="number" min="0" placeholder="Target value" class="goal-input goal-input-small" aria-label="Target value">
+        <input v-model="newGoalPlatform" placeholder="Platform (optional)" class="goal-input goal-input-small" aria-label="Platform (optional)">
+        <button class="action-btn" @click="addNewGoal">Add Goal</button>
+      </div>
+    </div>
+
+    <!-- Recent records -->
+    <div class="records-section">
+      <h2>Recent Records</h2>
+      <table v-if="recentRecords.length" class="records-table">
+        <thead>
+          <tr><th>Contest</th><th>Platform</th><th>AC</th><th>Rank</th><th>Time</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="record in recentRecords" :key="record.url">
+            <td class="cell-name">{{ record.contestName }}</td>
+            <td>{{ record.platform }}</td>
+            <td>{{ record.acCount }}</td>
+            <td>{{ record.rank || '—' }}</td>
+            <td>{{ record.timeSpentMinutes ? record.timeSpentMinutes + ' min' : '—' }}</td>
+            <td>{{ record.date }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else class="empty-hint">No records yet — enter your first score from the list page</p>
+    </div>
+
+    <!-- AI entry -->
+    <div class="ai-entry-section">
+      <button class="action-btn ai-entry-btn" type="button" data-ai-open>✨ AI Assistant</button>
+    </div>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+    const metricsStore = window.CodeCalMetrics.createMetricsStore(window.localStorage);
+    const goalsStore = window.CodeCalGoals.createGoalsStore(window.localStorage);
+
+    createApp({
+      data() {
+        return {
+          metricsEntries: metricsStore.list(),
+          goals: goalsStore.list(),
+          newGoalTitle: '',
+          newGoalTarget: 0,
+          newGoalPlatform: '',
+          chartTotalWidth: 300
+        };
+      },
+      computed: {
+        summary() {
+          return window.CodeCalMetrics.getMetricsSummary(this.metricsEntries);
+        },
+        platformDist() {
+          return this.summary.platformDist;
+        },
+        trend() {
+          var entries = this.metricsEntries;
+          var now = Date.now();
+          var result = [];
+          for (var i = 29; i >= 0; i--) {
+            var d = new Date(now - i * 24 * 60 * 60 * 1000);
+            var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            var acCount = 0;
+            Object.keys(entries).forEach(function (url) {
+              var e = entries[url];
+              if (e && e.updatedAt && e.updatedAt.slice(0, 10) === key) {
+                acCount += (Number(e.acCount) || 0);
+              }
+            });
+            result.push({ date: key, acCount: acCount });
+          }
+          return result;
+        },
+        weakPlatforms() {
+          return window.CodeCalMetrics.detectWeakPlatforms(this.metricsEntries);
+        },
+        recentRecords() {
+          var entries = Object.keys(this.metricsEntries).map(function (url) {
+            var e = this.metricsEntries[url];
+            return {
+              url: url,
+              contestName: e.contestName || '',
+              platform: e.platform || '',
+              acCount: e.acCount || 0,
+              rank: e.rank || 0,
+              timeSpentMinutes: e.timeSpentMinutes || 0,
+              date: e.updatedAt ? e.updatedAt.slice(0, 10) : ''
+            };
+          }, this);
+          entries.sort(function (a, b) { return b.date.localeCompare(a.date); });
+          return entries.slice(0, 20);
+        }
+      },
+      methods: {
+        barWidth(count) {
+          var max = Math.max.apply(null, this.platformDist.map(function (d) { return d[1]; }).concat([1]));
+          return Math.round(count / max * 100);
+        },
+        barW() {
+          return this.trend.length > 0 ? Math.max(2, this.chartTotalWidth / this.trend.length - 4) : 0;
+        },
+        barX(i) {
+          return i * (this.chartTotalWidth / this.trend.length) + 2;
+        },
+        barCenter(i) {
+          return this.barX(i) + this.barW() / 2;
+        },
+        barH(v) {
+          var max = Math.max.apply(null, this.trend.map(function (t) { return t.acCount; }).concat([1]));
+          return max > 0 ? Math.round(100 * v / max) : 0;
+        },
+        barY(v) {
+          return 110 - this.barH(v);
+        },
+        goalProgress(goal) {
+          return window.CodeCalGoals.computeProgress(goal).percent;
+        },
+        goalAchieved(goal) {
+          return window.CodeCalGoals.computeProgress(goal).achieved;
+        },
+        addNewGoal() {
+          var title = this.newGoalTitle.trim();
+          var target = Number(this.newGoalTarget) || 0;
+          if (!title || target <= 0) return;
+          goalsStore.add({
+            title: title,
+            target: target,
+            current: 0,
+            platform: this.newGoalPlatform.trim()
+          });
+          this.goals = goalsStore.list();
+          this.newGoalTitle = '';
+          this.newGoalTarget = 0;
+          this.newGoalPlatform = '';
+        },
+        removeGoal(id) {
+          goalsStore.remove(id);
+          this.goals = goalsStore.list();
+        },
+        exportReport() {
+          var data = {
+            summary: this.summary,
+            weakPlatforms: this.weakPlatforms,
+            goals: this.goals.map(function (g) {
+              return { title: g.title, current: g.current, target: g.target, platform: g.platform, progress: this.goalProgress(g) };
+            }, this),
+            records: this.recentRecords
+          };
+          var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'codecal-report.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+      },
+      mounted() {
+        var self = this;
+        window.CodeCalAI.init({
+          lang: 'en',
+          getContests: function () { return []; },
+          getFavorites: function () { return []; },
+          now: function () { return Date.now(); },
+          getMetrics: function () { return { entries: self.metricsEntries, goals: self.goals }; }
+        });
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,375 @@
+/* ===== Dashboard ===== */
+.dashboard-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: var(--text-color, #2B2D42);
+    background: var(--background-color, #F8F9FA);
+    min-height: 100vh;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.dashboard-header h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin: 0;
+    flex: 1;
+}
+
+.back-link {
+    color: var(--link-color, #1976d2);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.header-actions {
+    margin-left: auto;
+}
+
+/* Stat cards */
+.stat-cards-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    padding: 16px;
+    background: var(--card-background, #fff);
+    border: 2px solid var(--border-color, #000);
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.1);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary-color, #2B2D42);
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--secondary-text, #666);
+    margin-top: 4px;
+}
+
+/* Sections */
+.chart-section,
+.weak-section,
+.goals-section,
+.records-section {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: var(--card-background, #fff);
+    border: 2px solid var(--border-color, #000);
+    border-radius: 10px;
+}
+
+.chart-section h2,
+.weak-section h2,
+.goals-section h2,
+.records-section h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 14px;
+}
+
+.empty-hint {
+    color: var(--secondary-text, #666);
+    font-style: italic;
+    padding: 8px 0;
+    margin: 0;
+}
+
+/* Platform distribution */
+.platform-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.platform-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.platform-label {
+    width: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.platform-bar-track {
+    flex: 1;
+    height: 16px;
+    background: var(--border-color, #000);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.platform-bar-fill {
+    height: 100%;
+    background: var(--accent-color, #FF4D6D);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.platform-count {
+    width: 32px;
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Trend chart */
+.trend-chart {
+    margin-top: 4px;
+}
+
+.trend-svg {
+    width: 100%;
+    height: 120px;
+}
+
+.trend-bar {
+    fill: var(--accent-color, #FF4D6D);
+    opacity: 0.7;
+}
+
+.trend-label {
+    font-size: 7px;
+    fill: var(--secondary-text, #666);
+}
+
+/* Weak platforms */
+.weak-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.weak-card {
+    padding: 12px 14px;
+    border-left: 3px solid #f59e0b;
+    background: rgba(245, 158, 11, 0.06);
+    border-radius: 4px;
+}
+
+.weak-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.weak-platform {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.weak-avg {
+    font-size: 0.8rem;
+    color: var(--secondary-text, #666);
+}
+
+.weak-suggestion {
+    font-size: 0.85rem;
+    color: var(--text-color, #2B2D42);
+    line-height: 1.5;
+}
+
+/* Goals */
+.goals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.goal-card {
+    padding: 12px 14px;
+    border: 2px solid var(--border-color, #000);
+    border-radius: 8px;
+}
+
+.goal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.goal-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex: 1;
+}
+
+.goal-platform {
+    font-size: 0.75rem;
+    color: var(--secondary-text, #666);
+    background: var(--background-color, #F8F9FA);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.goal-remove {
+    border: none;
+    background: none;
+    font-size: 1.2rem;
+    color: var(--secondary-text, #666);
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+}
+
+.goal-remove:hover {
+    color: #ef4444;
+}
+
+.goal-progress-track {
+    height: 8px;
+    background: var(--border-color, #000);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.goal-progress-fill {
+    height: 100%;
+    background: var(--accent-color, #FF4D6D);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.goal-progress-fill.achieved {
+    background: #22c55e;
+}
+
+.goal-count {
+    font-size: 0.8rem;
+    color: var(--secondary-text, #666);
+}
+
+.goal-percent {
+    font-weight: 600;
+    color: var(--text-color, #2B2D42);
+}
+
+.goal-add-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.goal-input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text-color, #2B2D42);
+    background: var(--card-background, #fff);
+    border: 2px solid var(--border-color, #000);
+    border-radius: 6px;
+}
+
+.goal-input:focus-visible {
+    outline: 3px solid var(--accent-color, #FF4D6D);
+    outline-offset: 2px;
+}
+
+.goal-input-small {
+    width: 110px;
+    flex: 0 1 110px;
+}
+
+/* Records table */
+.records-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.records-table th,
+.records-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-color, #000);
+    text-align: left;
+}
+
+.records-table th {
+    font-weight: 700;
+    color: var(--secondary-text, #666);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.records-table .cell-name {
+    font-weight: 600;
+}
+
+/* AI entry */
+.ai-entry-section {
+    margin-top: 36px;
+    text-align: center;
+}
+
+.ai-entry-btn {
+    padding: 12px 32px;
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .dashboard-container {
+        padding: 20px 14px 40px;
+    }
+
+    .stat-cards-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-header h1 {
+        font-size: 1.25rem;
+    }
+
+    .goal-add-form {
+        flex-direction: column;
+    }
+
+    .goal-input-small {
+        width: 100%;
+        flex: 1;
+    }
+
+    .records-table {
+        font-size: 0.8rem;
+    }
+
+    .records-table th,
+    .records-table td {
+        padding: 6px 8px;
+    }
+
+    .platform-label {
+        width: 72px;
+        font-size: 0.78rem;
+    }
+}
