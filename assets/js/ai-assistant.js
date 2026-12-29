@@ -1003,7 +1003,16 @@
       btn.setAttribute('data-preset', preset.id);
       btn.addEventListener('click', function () {
         el.base.value = preset.baseUrl;
-        el.model.value = preset.model;
+        if (modelSelectMode && fetchedModels.indexOf(preset.model) !== -1) {
+          el.modelSelect.value = preset.model;
+          el.modelCustom.hidden = true;
+          el.modelCustom.value = preset.model;
+        } else {
+          modelSelectMode = false;
+          el.modelSelect.hidden = true;
+          el.modelCustom.hidden = false;
+          el.modelCustom.value = preset.model;
+        }
         saveSettings(false);
         setNotice(t.presetApplied + preset.label, 'info');
         if (!preset.local) el.key.focus();
@@ -1474,9 +1483,10 @@
     overlay.addEventListener('click', function (event) {
       if (event.target && event.target.hasAttribute('data-ai-close')) closePanel();
     });
-    [el.base, el.model, el.key].forEach(function (input) {
+    [el.base, el.modelCustom, el.key].forEach(function (input) {
       input.addEventListener('input', updateMode);
     });
+    el.modelSelect.addEventListener('change', updateMode);
     el.form.addEventListener('submit', function (event) {
       event.preventDefault();
       sendQuestion(el.input.value);
