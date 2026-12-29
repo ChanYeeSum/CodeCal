@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Backup · Contest Calendar</title>
+  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="stylesheet" href="../pwa.css">
+  <script src="../pwa-core.js" defer></script>
+  <script src="../pwa.js" defer></script>
+  <script src="../main.js" defer></script>
+  <script src="../backup-core.js"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="../index.css">
+  <link rel="stylesheet" href="../backup.css">
+</head>
+<body>
+  <div id="app" class="container backup-container">
+    <div class="backup-header">
+      <div>
+        <h1>Local Data Backup <span class="version-badge">2.0</span></h1>
+        <p class="backup-subtitle">Export your locally saved favorites, availability, journal, AI profile, contest history, accounts and subscribe plans as JSON, or restore them after a preview. Everything stays on this device — nothing is uploaded.</p>
+      </div>
+      <div>
+        <button class="backup-btn" onclick="location.href='../zh-CN/backup.html'" title="中文">中</button>
+      </div>
+    </div>
+
+    <div class="backup-privacy" role="note">
+      <span aria-hidden="true">🔒</span>
+      <span><strong>Privacy</strong>: The export never contains your AI API key (kept in sessionStorage only), AI endpoint config, visit stats, visitor ID or theme preferences. Restoring only overwrites keys actually present in the backup and never deletes other local data.</span>
+    </div>
+
+    <nav class="backup-nav" aria-label="Page navigation">
+      <a href="index.html">📋 List</a>
+      <a href="workbench.html">🔧 Workbench</a>
+      <a href="calendar-modern.html">📅 Calendar</a>
+      <a href="intro.html">ℹ️ About</a>
+    </nav>
+
+    <section class="backup-section" aria-labelledby="backup-status-title">
+      <h2 id="backup-status-title">📦 Current local data</h2>
+      <div class="backup-key-list">
+        <div class="backup-key-row" v-for="row in keyRows" :key="row.key">
+          <span class="backup-key-name">{{ row.key }}</span>
+          <span class="backup-key-meta">
+            <span class="backup-key-bytes" v-if="row.present">{{ row.bytesText }}</span>
+            <span class="backup-key-bytes" v-else>—</span>
+            <span class="backup-key-badge" :class="row.present ? 'present' : 'absent'">{{ row.present ? 'Has data' : 'Empty' }}</span>
+          </span>
+        </div>
+      </div>
+      <p class="backup-total">{{ totalBytesText }} total · {{ presentCount }} / {{ keyRows.length }} keys have data</p>
+      <div class="backup-actions">
+        <button type="button" class="backup-btn primary" @click="exportBackup" :disabled="presentCount === 0">Export JSON</button>
+      </div>
+      <div class="backup-status info" v-if="presentCount === 0" role="status">No local data to back up yet.</div>
+    </section>
+
+    <section class="backup-section" aria-labelledby="backup-restore-title">
+      <h2 id="backup-restore-title">♻️ Restore backup</h2>
+
+      <div class="backup-import-tabs" role="tablist">
+        <button type="button" class="backup-tab-btn" :class="{ active: importMode === 'file' }" @click="importMode = 'file'" role="tab" :aria-selected="importMode === 'file'">Choose JSON file</button>
+        <button type="button" class="backup-tab-btn" :class="{ active: importMode === 'paste' }" @click="importMode = 'paste'" role="tab" :aria-selected="importMode === 'paste'">Paste JSON</button>
+      </div>
+
+      <div v-if="importMode === 'file'">
+        <input type="file" class="backup-file-input" accept=".json,application/json" @change="onFileSelected" aria-label="Choose backup JSON file">
+      </div>
+      <div v-else>
+        <textarea v-model="pastedJson" class="backup-textarea" placeholder='Paste backup JSON like {"app":"CodeCal","schemaVersion":1,...}' aria-label="Paste backup JSON"></textarea>
+      </div>
+
+      <div class="backup-actions">
+        <button type="button" class="backup-btn" @click="loadForPreview" :disabled="importMode === 'paste' && !pastedJson.trim()">Preview restore</button>
+        <button type="button" class="backup-btn danger" @click="confirmRestore" :disabled="!preview || !preview.ok">Confirm restore</button>
+      </div>
+
+      <div class="backup-status error" v-if="loadError" role="alert">
+        Cannot read backup: {{ loadErrorText }}
+      </div>
+
+      <div class="backup-preview" v-if="preview && preview.ok">
+        <div class="backup-warn-strip" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <span>Restoring will <strong>overwrite</strong> the {{ preview.totalRestore }} item(s) below (this cannot be undone automatically). Backup exported at: {{ formatExportedAt }}. Nothing is written until you confirm.</span>
+        </div>
+        <ul class="backup-preview-list">
+          <li class="backup-preview-item" v-for="item in previewItems" :key="item.key">
+            <span class="bp-key">{{ item.key }}</span>
+            <span class="bp-kind" :class="item.kind === 'overwrite' ? 'overwrite' : 'add'">{{ item.kind === 'overwrite' ? 'Overwrite' : 'Add' }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="backup-status ok" v-if="restoreResult && restoreResult.ok" role="status">
+        ✅ Restored {{ restoreResult.applied.length }} item(s). Refresh the list / workbench / calendar pages to load the restored data.
+      </div>
+      <div class="backup-status error" v-if="restoreResult && !restoreResult.ok" role="alert">
+        Restore failed: {{ restoreErrorText }}
+      </div>
+    </section>
+
+    <div class="update-time">All operations run inside your browser. No network requests.</div>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <footer class="footer">
+      <p>© {{ currentYear }} ChanYeeSum. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    function bytesText(n) {
+      if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+      return String(n);
+    }
+
+    createApp({
+      data() {
+        return {
+          keyRows: [],
+          totalBytes: 0,
+          presentCount: 0,
+          importMode: 'file',
+          pastedJson: '',
+          pendingPayload: null,
+          preview: null,
+          previewItems: [],
+          loadError: null,
+          restoreResult: null,
+          currentYear: new Date().getFullYear()
+        };
+      },
+      computed: {
+        totalBytesText() {
+          return bytesText(this.totalBytes);
+        },
+        formatExportedAt() {
+          if (!this.preview || !this.preview.exportedAt) return 'unknown';
+          try {
+            return new Date(this.preview.exportedAt).toLocaleString('en-US');
+          } catch (e) {
+            return this.preview.exportedAt;
+          }
+        },
+        loadErrorText() {
+          const reasons = {
+            not_object: 'the file content is not a valid backup object',
+            parse_failed: 'JSON parsing failed, please check the file content',
+            wrong_app: 'not a CodeCal backup (app mismatch)',
+            unsupported_version: 'backup version not supported, please update CodeCal first',
+            invalid_data: 'backup is missing a valid data field',
+            unknown_key: 'backup contains unknown data keys, rejected to protect local data',
+            invalid_value: 'backup contains an invalid data value',
+            invalid_json: 'a key in the backup is not valid JSON',
+            too_large: 'backup exceeds the 512KB size limit',
+            invalid_exported_at: 'backup exportedAt field is invalid'
+          };
+          return reasons[this.loadError] || this.loadError || 'unknown error';
+        },
+        restoreErrorText() {
+          const reasons = {
+            set_failed: 'writing to localStorage failed (storage may be full), all changes rolled back',
+            not_object: 'backup structure is invalid',
+            wrong_app: 'not a CodeCal backup',
+            unsupported_version: 'backup version not supported',
+            invalid_data: 'backup is missing a valid data field',
+            unknown_key: 'backup contains unknown data keys',
+            too_large: 'backup exceeds the size limit'
+          };
+          return reasons[this.restoreResult && this.restoreResult.reason] || 'unknown error';
+        }
+      },
+      mounted() {
+        this.refreshKeys();
+      },
+      methods: {
+        refreshKeys() {
+          const rows = [];
+          let total = 0;
+          let present = 0;
+          window.CodeCalBackup.ALLOWED_KEYS.forEach((key) => {
+            let raw = null;
+            try {
+              raw = window.localStorage.getItem(key);
+            } catch (e) {
+              raw = null;
+            }
+            const bytes = raw === null ? 0 : window.CodeCalBackup.byteLength(raw);
+            if (raw !== null) {
+              present += 1;
+              total += bytes;
+            }
+            rows.push({ key: key, present: raw !== null, bytes: bytes, bytesText: bytesText(bytes) });
+          });
+          this.keyRows = rows;
+          this.totalBytes = total;
+          this.presentCount = present;
+        },
+        exportBackup() {
+          const backup = window.CodeCalBackup.collectBackup(window.localStorage);
+          if (!Object.keys(backup.data).length) {
+            showToast('No local data to back up yet');
+            return;
+          }
+          if (backup.warnings.length) {
+            showToast(backup.warnings.length + ' corrupted item(s) skipped');
+          }
+          const json = JSON.stringify(backup, null, 2);
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          link.href = url;
+          link.download = 'codecal-backup-' + stamp + '.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Exported ' + Object.keys(backup.data).length + ' item(s)');
+        },
+        onFileSelected(event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const self = this;
+          const reader = new FileReader();
+          reader.onload = function () {
+            self.pastedJson = String(reader.result || '');
+            self.loadForPreview();
+          };
+          reader.onerror = function () {
+            self.loadError = 'parse_failed';
+          };
+          reader.readAsText(file);
+        },
+        loadForPreview() {
+          this.preview = null;
+          this.previewItems = [];
+          this.loadError = null;
+          this.restoreResult = null;
+          const source = this.pastedJson;
+          if (!source || !source.trim()) {
+            this.loadError = 'parse_failed';
+            return;
+          }
+          let parsed;
+          try {
+            parsed = JSON.parse(source);
+          } catch (e) {
+            this.loadError = 'parse_failed';
+            return;
+          }
+          const pv = window.CodeCalBackup.previewRestore(parsed, window.localStorage);
+          if (!pv.ok) {
+            this.loadError = pv.reason;
+            return;
+          }
+          this.pendingPayload = parsed;
+          this.preview = pv;
+          const items = [];
+          Object.keys(pv.toRestore).forEach((key) => {
+            items.push({ key: key, kind: 'overwrite' });
+          });
+          pv.toAdd.forEach((key) => {
+            items.push({ key: key, kind: 'add' });
+          });
+          items.sort((a, b) => a.key.localeCompare(b.key));
+          this.previewItems = items;
+          if (!items.length) {
+            showToast('Backup matches local data exactly, nothing to restore');
+          }
+        },
+        confirmRestore() {
+          if (!this.pendingPayload || !this.preview || !this.preview.ok) return;
+          if (this.preview.totalRestore === 0) {
+            showToast('Backup matches local data exactly, nothing to restore');
+            return;
+          }
+          const confirmed = window.confirm('Confirm restore? This will overwrite ' + this.preview.totalRestore + ' local data item(s) listed above and cannot be undone automatically.');
+          if (!confirmed) return;
+          const result = window.CodeCalBackup.applyRestore(this.pendingPayload, window.localStorage);
+          this.restoreResult = result;
+          if (result.ok) {
+            this.preview = null;
+            this.pendingPayload = null;
+            this.pastedJson = '';
+            showToast('Restored ' + result.applied.length + ' item(s)');
+          }
+          this.refreshKeys();
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

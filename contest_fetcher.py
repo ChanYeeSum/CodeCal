@@ -13,10 +13,29 @@ KNOWN_PLATFORMS = ("Codeforces", "LeetCode", "NowCoder", "luogu", "AtCoder")
 REQUIRED_CONTEST_FIELDS = ("platform", "name", "start_time", "duration", "url")
 
 
+def categorize_error(exc):
+    """Map an exception to a short, detail-free category for health snapshots."""
+    if isinstance(exc, requests.exceptions.Timeout):
+        return "timeout"
+    if isinstance(exc, requests.exceptions.HTTPError):
+        return "http_error"
+    if isinstance(exc, (json.JSONDecodeError, ValueError, KeyError, TypeError)):
+        return "parse_error"
+    return "network_error"
+
+
 class ContestFetcher:
     def __init__(self):
         self.output_file = str(Path(__file__).resolve().parent / "contests.json")
         self.timezone = pytz.timezone('Asia/Shanghai')
+        self.health_file = str(Path(__file__).resolve().parent / "feeds" / "health.json")
+        self._platform_error = None
+        self.last_health = []
+
+    def _fail(self, category):
+        """Record a detail-free failure category and return [] for the caller."""
+        self._platform_error = category
+        return []
 
     def _safe_fetch(self, name, func):
         try:
@@ -36,16 +55,16 @@ class ContestFetcher:
             response = requests.get(url, timeout=REQUEST_TIMEOUT)
         except Exception as e:
             print(f"Error fetching Codeforces contests: {e}")
-            return []
+            return self._fail(categorize_error(e))
         
         if response.status_code != 200:
             print(f"Error fetching Codeforces contests: {response.status_code}")
-            return []
+            return self._fail("http_error")
         
         data = response.json()
         if data.get('status') != 'OK':
             print(f"Error in Codeforces API response: {data.get('comment', 'Unknown error')}")
-            return []
+            return self._fail("api_error")
         
         contests = data.get('result', [])
         
@@ -140,7 +159,6 @@ class ContestFetcher:
             print(f"Error fetching LeetCode contests: {e}")
             # 如果GraphQL API失败，尝试备用方法
             return self._fetch_leetcode_contests_backup()
-    
     def _fetch_leetcode_contests_backup(self):
         """
         备用方法获取LeetCode比赛信息
@@ -214,7 +232,7 @@ class ContestFetcher:
             
         except Exception as e:
             print(f"Error fetching LeetCode contests with backup method: {e}")
-            return []
+            return self._fail(categorize_error(e))
     
     def fetch_nowcoder_contests(self):
         """
@@ -279,7 +297,7 @@ class ContestFetcher:
             
         except Exception as e:
             print(f"Error fetching nowcoder contests: {e}")
-            return []
+            return self._fail(categorize_error(e))
     
     def fetch_jisuanke_contests(self):
         """
@@ -371,7 +389,7 @@ class ContestFetcher:
             
         except Exception as e:
             print(f"Error fetching Jisuanke contests: {e}")
-            return []
+            return self._fail(categorize_error(e))
     
     def fetch_luogu_contests(self):
         """
@@ -395,14 +413,14 @@ class ContestFetcher:
             
             if not script_tag:
                 print("Could not find lentille-context in Luogu page")
-                return []
+                return self._fail("parse_error")
             
             try:
                 json_data = json.loads(script_tag.string)
                 contests = json_data.get('data', {}).get('contests', {}).get('result', [])
             except json.JSONDecodeError as e:
                 print(f"Failed to parse Luogu contest JSON data: {e}")
-                return []
+                return self._fail("parse_error")
             
             # 获取前15天到现在一个月后的时间
             now = datetime.datetime.now() - datetime.timedelta(days = 15)
@@ -443,7 +461,7 @@ class ContestFetcher:
             
         except Exception as e:
             print(f"Error fetching Luogu contests: {e}")
-            return []
+            return self._fail(categorize_error(e))
     def fetch_atcoder_contests(self):
         """
         获取AtCoder比赛信息
@@ -462,7 +480,7 @@ class ContestFetcher:
             contest_table = soup.select_one('#contest-table-upcoming')
             if not contest_table:
                 print("Could not find AtCoder contest table")
-                return []
+                return self._fail("parse_error")
     
             contests = contest_table.select('tbody > tr')
             future_contests = []
@@ -523,17 +541,48 @@ class ContestFetcher:
     
         except Exception as e:
             print(f"Error fetching AtCoder contests: {e}")
-            return []
+            return self._fail(categorize_error(e))
+    def _health_entry(self, platform, status, count, error=None):
+        return {
+            'platform': platform,
+            'status': status,
+            'contest_count': count,
+            'checked_at': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'error': error,
+        }
+
+    def _ordered_health(self, health):
+        order = {name: i for i, name in enumerate(KNOWN_PLATFORMS)}
+        return sorted(health, key=lambda item: order.get(item.get('platform'), len(order)))
+
     def fetch_all_contests(self):
         """
-        获取所有平台的比赛信息并合并
+        获取所有平台的比赛信息并合并；同时记录每平台健康快照到 self.last_health。
         """
-        codeforces_contests = self._safe_fetch("Codeforces", self.fetch_codeforces_contests)
-        leetcode_contests = self._safe_fetch("LeetCode", self.fetch_leetcode_contests)
-        nowcoder_contests = self._safe_fetch("NowCoder", self.fetch_nowcoder_contests)
+        health = []
+
+        def run_platform(key, func):
+            self._platform_error = None
+            try:
+                result = func()
+            except Exception as e:
+                result = []
+                if not self._platform_error:
+                    self._platform_error = categorize_error(e)
+            if self._platform_error:
+                health.append(self._health_entry(key, 'failed', 0, self._platform_error))
+            elif not result:
+                health.append(self._health_entry(key, 'empty', 0))
+            else:
+                health.append(self._health_entry(key, 'ok', len(result)))
+            return result
+
+        codeforces_contests = run_platform('Codeforces', self.fetch_codeforces_contests)
+        leetcode_contests = run_platform('LeetCode', self.fetch_leetcode_contests)
+        nowcoder_contests = run_platform('NowCoder', self.fetch_nowcoder_contests)
         #jisuanke_contests = self.fetch_jisuanke_contests()
-        luogu_contests = self._safe_fetch("Luogu", self.fetch_luogu_contests)
-        atcoder_contests = self._safe_fetch("AtCoder", self.fetch_atcoder_contests)
+        luogu_contests = run_platform('luogu', self.fetch_luogu_contests)
+        atcoder_contests = run_platform('AtCoder', self.fetch_atcoder_contests)
         
         all_contests = codeforces_contests + leetcode_contests + nowcoder_contests + luogu_contests + atcoder_contests
         
@@ -541,7 +590,8 @@ class ContestFetcher:
 
         # 按开始时间排序
         all_contests.sort(key=lambda x: x['start_time'], reverse=True)
-        
+
+        self.last_health = self._ordered_health(health)
         return all_contests
 
     def clean_contests(self, contests):
@@ -642,17 +692,58 @@ class ContestFetcher:
         print(f"Saved {len(contests)} contests to {self.output_file}")
         return True
     
-    def run(self):
+    def save_health(self, health=None, health_file=None):
+        """原子写入健康快照到 feeds/health.json，内容未变化时跳过。"""
+        health = health if health is not None else self.last_health
+        path = Path(health_file) if health_file else Path(self.health_file)
+        snapshot = {
+            'generated_at': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'platforms': health or [],
+        }
+        try:
+            if path.exists():
+                old = json.loads(path.read_text(encoding='utf-8'))
+                if old == snapshot:
+                    print("Health unchanged, skip writing")
+                    return False
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            pass
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = path.with_suffix('.json.tmp')
+        with open(tmp_path, 'w', encoding='utf-8') as f:
+            json.dump(snapshot, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+
+        print(f"Saved health snapshot ({len(snapshot['platforms'])} platforms) to {path}")
+        return True
+
+    def run(self, health_file=None):
         """
         运行获取器
         """
         fresh = self.fetch_all_contests()
         if not fresh:
             self.save_contests([])
+            # 空抓取：仍保留的旧数据平台记为 cached
+            existing = self._load_existing_contests()
+            attempted = {item['platform'] for item in self.last_health}
+            for platform in sorted({c['platform'] for c in existing} - attempted):
+                count = sum(1 for c in existing if c['platform'] == platform)
+                self.last_health.append(self._health_entry(platform, 'cached', count))
+            self.last_health = self._ordered_health(self.last_health)
+            self.save_health(health_file=health_file)
             return []
         existing = self._load_existing_contests()
         merged = self.merge_with_existing(fresh, existing)
         self.save_contests(merged)
+        # 缓存平台（本次抓取为空但保留了旧数据的平台）补记 cached 状态
+        attempted = {item['platform'] for item in self.last_health}
+        for platform in sorted({c['platform'] for c in merged} - attempted):
+            count = sum(1 for c in merged if c['platform'] == platform)
+            self.last_health.append(self._health_entry(platform, 'cached', count))
+        self.last_health = self._ordered_health(self.last_health)
+        self.save_health(health_file=health_file)
         return merged
 
 

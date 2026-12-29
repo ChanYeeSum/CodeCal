@@ -47,6 +47,12 @@
 - AI 请求、授权请求与敏感配置不进入缓存；CDN（Vue / FullCalendar / 字体）同样缓存
 - 离线 / 发现新版本时底部横幅提示，可一键刷新或关闭；中英文文案
 
+### 功能工作台
+- 新页面“工作台”（中英文）：今日聚焦（进行中置顶 + 倒计时 + 冲突摘要）、本周时间线（7 天平台着色色块、收藏描边、冲突 ⚠ 标记、只看符合可用时间过滤）
+- 账户分析（仅本地）：收藏平台分布、参赛节奏（按星期）、可用时间匹配、冲突负载；可导入参赛历史 JSON 分析参赛频率 / 平均时长 / 最常开赛时段，数据仅存本机
+- 快捷操作：导出本周 `.ics`（可选赛前提醒）、让 AI 助手预填本周规划问题
+- 分析逻辑在 `workbench-core.js`（UMD，可 Node 测试）
+
 ### 现代化界面
 - 新粗野主义设计风格
 - 支持明暗主题切换
@@ -55,6 +61,7 @@
 
 ### 多视图展示
 - **列表视图**：概览统计、时间窗口、平台与搜索筛选、实时状态
+- **工作台**：今日聚焦、本周时间线（平台着色 + 冲突标记）、账户分析（仅本地）、快捷导出与 AI 规划入口
 - **日历视图**：直观的时间安排，支持周/日/月视图切换与收藏过滤
 - **订阅视图**：多平台 `.ics` 订阅源、自定义导出
 - **关于页**：2.0 功能与使用说明
@@ -119,6 +126,7 @@
      node tests/test_contest_planner.js
      node tests/test_pwa.js
      node tests/test_calendar_insights.js
+     node tests/test_workbench_core.js
      ```
 
 ### AI 助手配置
@@ -172,16 +180,19 @@ CodeCal/
 ├── index.html              # 语言跳转入口（标注 2.0，按浏览器语言跳转至 zh-CN / en）
 ├── zh-CN/                  # 中文页面
 │   ├── index.html          # 列表视图 / 决策工作台
+│   ├── workbench.html      # 功能工作台
 │   ├── calendar-modern.html # 日历视图
 │   ├── subscribe.html      # 订阅/导出页面
 │   ├── intro.html          # 关于页面
 │   └── calendar.html       # 旧版日历页（遗留）
 ├── en/                     # 英文页面（与 zh-CN 一一对应）
 │   ├── index.html
+│   ├── workbench.html
 │   ├── calendar-modern.html
 │   ├── subscribe.html
 │   └── intro.html
 ├── index.css               # 列表样式
+├── workbench-core.js       # 工作台分析核心（UMD，可测试）
 ├── calendar-modern.css     # 日历样式
 ├── platform-tag.css        # 平台标签样式
 ├── ai-assistant.css        # AI 助手抽屉样式

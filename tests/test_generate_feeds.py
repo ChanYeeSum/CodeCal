@@ -1,4 +1,5 @@
 import sys
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta
@@ -8,9 +9,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from generate_feeds import (
     build_calendar,
+    build_status,
+    check_quality,
     filter_future_contests,
     generate_feeds,
     main,
+    write_status,
 )
 from mailer.utils import SHANGHAI_TZ
 
@@ -87,6 +91,8 @@ class TestGenerateFeeds(unittest.TestCase):
                     "leetcode.ics",
                     "luogu.ics",
                     "nowcoder.ics",
+                    "status.html",
+                    "status.json",
                 ],
             )
             cf = (out / "codeforces.ics").read_text(encoding="utf-8")
@@ -120,10 +126,75 @@ class TestGenerateFeeds(unittest.TestCase):
             out = tmp / "feeds"
             main(contests_json=str(contests_path), output_dir=str(out))
             names = sorted(p.name for p in out.iterdir())
-            self.assertEqual(len(names), 6)
+            self.assertEqual(names, ["all.ics", "atcoder.ics", "codeforces.ics", "leetcode.ics", "luogu.ics", "nowcoder.ics", "status.html", "status.json"])
             all_feed = (out / "all.ics").read_text(encoding="utf-8")
             self.assertIn("BEGIN:VCALENDAR", all_feed)
             self.assertNotIn("BEGIN:VEVENT", all_feed)
+
+    def test_check_quality_counts_issues(self):
+        now = self._now()
+        contests = [
+            self._contest(name="Good", start_time="2026-01-02 20:00:00"),
+            self._contest(name="Bad time", start_time="not-a-date"),
+            self._contest(name="Missing", url=""),
+            self._contest(name="Duplicate", start_time="2026-01-02 20:00:00", url="https://example.com/dup"),
+            self._contest(name="Duplicate again", start_time="2026-01-02 20:00:00", url="https://example.com/dup"),
+            self._contest(name="Expired", start_time="2025-12-31 20:00:00", url="https://example.com/expired"),
+        ]
+        quality = check_quality(contests, now=now)
+        self.assertEqual(quality["total"], 6)
+        self.assertEqual(quality["bad_time_format"], 1)
+        self.assertEqual(quality["missing_fields"], 1)
+        self.assertEqual(quality["duplicate_urls"], 1)
+        self.assertEqual(quality["expired_retained"], 1)
+
+    def test_build_status_without_health_is_unknown(self):
+        now = self._now()
+        status = build_status([self._contest()], health=None, now=now)
+        self.assertEqual(status["overall"], "unknown")
+        self.assertEqual(status["timezone"], "Asia/Shanghai")
+        self.assertEqual(status["feeds"]["all"], 1)
+        self.assertEqual(status["quality"]["total"], 1)
+
+    def test_build_status_degraded_with_failed_platform(self):
+        now = self._now()
+        health = [{"platform": "Codeforces", "status": "failed", "contest_count": 0, "checked_at": "2026-01-01 00:00:00", "error": "timeout"}]
+        status = build_status([self._contest()], health=health, now=now)
+        self.assertEqual(status["overall"], "degraded")
+        self.assertEqual(status["platforms"][0]["error"], "timeout")
+
+    def test_write_status_creates_json_and_html(self):
+        now = self._now()
+        status = build_status([self._contest()], health=[{"platform": "Codeforces", "status": "ok", "contest_count": 1, "checked_at": "2026-01-01 00:00:00"}], now=now)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir)
+            write_status(status, output_dir=out)
+            data = json.loads((out / "status.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["overall"], "ok")
+            page = (out / "status.html").read_text(encoding="utf-8")
+            self.assertIn("CodeCal 数据质量看板", page)
+            self.assertIn("平台健康", page)
+
+    def test_write_status_unchanged_skips(self):
+        now = self._now()
+        status = build_status([self._contest()], health=None, now=now)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir)
+            first = write_status(status, output_dir=out)
+            mtime = (out / "status.json").stat().st_mtime
+            second = write_status(status, output_dir=out)
+            self.assertEqual(first, 2)
+            self.assertEqual(second, 0)
+            self.assertEqual((out / "status.json").stat().st_mtime, mtime)
+
+    def test_generate_feeds_writes_status_artifacts(self):
+        now = self._now()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir)
+            generate_feeds([self._contest()], output_dir=out, now=now)
+            data = json.loads((out / "status.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["overall"], "unknown")
+            self.assertIn("status.html", [p.name for p in out.iterdir()])
 
 
 if __name__ == "__main__":
