@@ -30,6 +30,7 @@
   <script src="../contest-favorites.js"></script>
   <script src="../contest-core.js"></script>
   <script src="../calendar-insights.js"></script>
+  <script src="../calendar-share.js"></script>
 </head>
 
 <body>
@@ -178,6 +179,9 @@
               </select>
               <button type="button" class="calendar-export-btn" @click="exportCurrentView" :disabled="exportContests.length === 0">
                 Export current view
+              </button>
+              <button type="button" class="calendar-export-btn calendar-share-btn" @click="copyShareUrl" title="Copy link of current view">
+                Share view link
               </button>
             </div>
           </div>
@@ -391,11 +395,17 @@
 
         initCalendar() {
           const calendarEl = document.getElementById('calendar');
+          const share = window.CodeCalCalendarShare;
+          const shareState = share ? share.parseState(location.search) : null;
+          if (shareState && this.platforms.some(p => p.id === shareState.platform)) {
+            this.selectedPlatform = shareState.platform;
+          }
 
           this.calendar = new FullCalendar.Calendar(calendarEl, {
             locale: 'en',
             timeZone: 'Asia/Shanghai',
-            initialView: 'dayGridMonth',
+            initialView: (shareState && shareState.view) || 'dayGridMonth',
+            initialDate: (shareState && shareState.date) || undefined,
             headerToolbar: {
               left: 'prev,next today',
               center: 'title',
@@ -481,6 +491,63 @@
             endMs: info.end.getTime()
           };
           this.refreshInsights();
+          this.syncShareUrl();
+        },
+        currentShareState() {
+          const share = window.CodeCalCalendarShare;
+          if (!share || !this.calendar) return null;
+          const state = share.viewState(this.calendar, this.selectedPlatform);
+          if (!state) return null;
+          // keep an existing date that still falls inside the current view
+          const existing = share.parseState(location.search);
+          if (existing.date && existing.date !== state.date && this.isDateInView(existing.date)) {
+            state.date = existing.date;
+          }
+          return state;
+        },
+        syncShareUrl() {
+          const state = this.currentShareState();
+          if (!state) return;
+          try {
+            history.replaceState(null, '', window.CodeCalCalendarShare.buildShareUrl(location.href, state));
+          } catch (e) { /* silently ignore unsupported environments */ }
+        },
+        isDateInView(dateKey) {
+          if (!this.viewRange || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey || '')) return false;
+          const ms = new Date(dateKey + 'T00:00:00+08:00').getTime();
+          return ms >= this.viewRange.startMs && ms < this.viewRange.endMs;
+        },
+        async copyShareUrl() {
+          const share = window.CodeCalCalendarShare;
+          if (!share) return;
+          const state = this.currentShareState();
+          if (!state) {
+            this.showToast('Cannot build view link', 'error');
+            return;
+          }
+          const url = share.buildShareUrl(location.href, state);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(url);
+              this.showToast('View link copied (no personal favorites in link)');
+              return;
+            }
+          } catch (e) { /* fall back to manual copy */ }
+          try {
+            const helper = document.createElement('textarea');
+            helper.value = url;
+            helper.style.position = 'fixed';
+            helper.style.opacity = '0';
+            document.body.appendChild(helper);
+            helper.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(helper);
+            if (ok) {
+              this.showToast('View link copied (no personal favorites in link)');
+              return;
+            }
+          } catch (e) { /* fall back to prompt */ }
+          window.prompt('Auto-copy unavailable; copy the view link manually:', url);
         },
 
         syncViewRange() {
@@ -602,6 +669,7 @@
 
         selectPlatform(platformId) {
           this.selectedPlatform = platformId;
+          this.syncShareUrl();
           if (this.dateRangeText) {
             this.showToast(this.dateRangeText);
           }

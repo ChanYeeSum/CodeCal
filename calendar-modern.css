@@ -519,17 +519,54 @@ body {
 }
 
 .fc .fc-day-today {
-  background: rgba(255, 77, 109, 0.1) !important;
+  position: relative;
 }
 
-.fc .fc-day-today .fc-daygrid-day-number {
-  color: var(--accent-color);
-  font-weight: 700;
+.fc .fc-day-today::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid var(--accent-color);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number,
+.fc .fc-day-today .fc-timegrid-day-number {
+  color: var(--accent-color) !important;
+  font-weight: 800 !important;
+  font-size: 0.95rem !important;
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  padding: 2px 6px;
+  display: inline-block;
+  margin: 2px auto;
+}
+
+[data-theme="dark"] .fc .fc-day-today .fc-daygrid-day-number,
+[data-theme="dark"] .fc .fc-day-today .fc-timegrid-day-number {
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .fc .fc-day-other .fc-daygrid-day-number {
   color: var(--text-tertiary);
   opacity: 0.5;
+}
+
+/* 今天日期在月视图中加粗外框高亮 */
+.fc .fc-daygrid-day.fc-day-today {
+  border: 2px solid var(--accent-color) !important;
+}
+
+/* 周视图/日视图中今天的时间轴标识更明显 */
+.fc .fc-timegrid-today.fc-timegrid-axis .fc-timegrid-axis-cushion {
+  color: var(--accent-color);
+  font-weight: 800;
 }
 
 /* 周视图时间轴 */
@@ -1347,5 +1384,22 @@ body {
   .insight-jump-btn:hover {
     transition: none;
     transform: none;
+  }
+}
+
+/* 路线 V：视图分享按钮（复用导出按钮基样式，主色区分） */
+.calendar-share-btn {
+  color: var(--text-on-primary, #ffffff);
+  background: var(--primary-color, #4f46e5);
+  border-color: var(--border-color, #000);
+}
+
+.calendar-share-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 768px) {
+  .calendar-export-bar .calendar-export-controls {
+    flex-wrap: wrap;
   }
 }
