@@ -18,6 +18,8 @@
     <script src="../assets/js/contest-planner.js"></script>
     <script src="../assets/js/ai-assistant.js"></script>
     <script src="../assets/js/contest-journal.js"></script>
+    <script src="../assets/js/metrics-core.js"></script>
+    <script src="../assets/js/goals-core.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
@@ -76,6 +78,7 @@
         <nav class="view-switcher home-nav" aria-label="Pages">
             <a href="index.html" class="nav-link active">List View</a>
 <a href="workbench.html" class="nav-link">Workbench</a>
+            <a href="dashboard.html" class="nav-link">My Dashboard</a>
             <a href="calendar-modern.html" class="nav-link">Calendar View</a>
             <a href="subscribe.html" class="nav-link">Subscribe</a>
             <a href="intro.html" class="nav-link">About</a>
@@ -217,6 +220,11 @@
                         <button class="icon-btn journal-btn" :class="['journal-status', journalStatusClass(contest.url)]" @click="cycleJournalStatus(contest)" :title="journalStatusTitle(contest.url)" :aria-label="journalStatusAria(contest.url)">
                             {{ journalStatusIcon(contest.url) }}
                         </button>
+                        <button class="icon-btn metric-btn" :class="{ active: metricEditing === contest.url }"
+                                @click="metricEditing = (metricEditing === contest.url ? null : contest.url)"
+                                :title="metricOf(contest.url) ? 'Edit score' : 'Enter score'"
+                                :aria-label="metricOf(contest.url) ? 'Edit score' : 'Enter score'"
+                                :aria-expanded="metricEditing === contest.url">📊</button>
                     </div>
                 </div>
                 <div class="contest-name">{{ contest.name }}</div>
@@ -233,6 +241,36 @@
                     <div class="journal-actions">
                         <button class="action-btn" type="button" @click="saveJournalNote(contest)">Save</button>
                         <button class="action-btn" type="button" @click="journalEditing = null">Cancel</button>
+                    </div>
+                </details>
+                <details v-if="metricEditing === contest.url" class="metric-edit" :open="metricEditing === contest.url">
+                    <summary class="metric-summary">Enter Score</summary>
+                    <div class="metric-form">
+                        <label class="metric-field">
+                            <span>AC Count</span>
+                            <input type="number" min="0" max="500" class="metric-input"
+                                   :value="metricDraft(contest.url).acCount"
+                                   @input="metricDraft(contest.url).acCount = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <label class="metric-field">
+                            <span>Rank</span>
+                            <input type="number" min="0" max="100000" class="metric-input"
+                                   :value="metricDraft(contest.url).rank"
+                                   @input="metricDraft(contest.url).rank = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <label class="metric-field">
+                            <span>Time (min)</span>
+                            <input type="number" min="0" max="1440" class="metric-input"
+                                   :value="metricDraft(contest.url).timeSpentMinutes"
+                                   @input="metricDraft(contest.url).timeSpentMinutes = parseInt($event.target.value, 10) || 0"
+                                   placeholder="0">
+                        </label>
+                        <div class="metric-actions">
+                            <button class="action-btn" type="button" @click="saveMetric(contest)">Save</button>
+                            <button class="action-btn" type="button" @click="metricEditing = null">Cancel</button>
+                        </div>
                     </div>
                 </details>
                 <div v-if="conflictsOf(contest).length" class="conflict-block">
@@ -276,6 +314,13 @@
         const journalStore = (function () {
             try {
                 return window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null;
+            } catch (e) {
+                return null;
+            }
+        })();
+        const metricsStore = (function () {
+            try {
+                return window.CodeCalMetrics ? window.CodeCalMetrics.createMetricsStore(window.localStorage) : null;
             } catch (e) {
                 return null;
             }
@@ -338,6 +383,8 @@
                     journalFilter: 'all',
                     journalEditing: null,
                     journalDrafts: {},
+                    metricEditing: null,
+                    metricDrafts: {},
                     timeRanges: [
                         { value: 'all', label: 'All' },
                         { value: 'today', label: 'Today' },
@@ -410,6 +457,9 @@
                 },
                 journalEntriesMap() {
                     return journalStore ? journalStore.list() : {};
+                },
+                metricEntriesMap() {
+                    return metricsStore ? metricsStore.list() : {};
                 },
                 journalSummary() {
                     return window.CodeCalJournal ? window.CodeCalJournal.getSummary(this.journalEntriesMap) : { planned: 0, attended: 0, skipped: 0, total: 0, rate: 0 };
@@ -659,6 +709,39 @@
                     var idx = order.indexOf(this.journalFilter);
                     this.journalFilter = order[(idx + 1) % order.length];
                     showToast(this.journalFilterTitle);
+                },
+                metricOf(url) {
+                    var m = this.metricEntriesMap[url];
+                    return m ? m : null;
+                },
+                metricDraft(url) {
+                    if (!this.metricDrafts[url]) {
+                        var existing = this.metricEntriesMap[url];
+                        this.metricDrafts[url] = {
+                            acCount: existing ? existing.acCount : 0,
+                            rank: existing ? existing.rank : 0,
+                            timeSpentMinutes: existing ? existing.timeSpentMinutes : 0
+                        };
+                    }
+                    return this.metricDrafts[url];
+                },
+                saveMetric(contest) {
+                    if (!metricsStore) return;
+                    var draft = this.metricDraft(contest.url);
+                    if (draft.acCount === 0 && draft.rank === 0 && draft.timeSpentMinutes === 0) {
+                        showToast('Please enter at least one score');
+                        return;
+                    }
+                    metricsStore.set(contest.url, {
+                        acCount: draft.acCount,
+                        rank: draft.rank,
+                        timeSpentMinutes: draft.timeSpentMinutes,
+                        platform: contest.platform,
+                        contestName: contest.name
+                    });
+                    this.metricDrafts = {};
+                    this.metricEditing = null;
+                    showToast('Score saved');
                 },
                 setThemeMode(mode) {
                     this.themeMode = mode;

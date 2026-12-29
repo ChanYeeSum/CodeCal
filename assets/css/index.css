@@ -1848,6 +1848,97 @@ body {
     }
 }
 
+/* ===== Metric edit form ===== */
+.metric-edit {
+    margin: 4px 12px 12px;
+    border: 2px solid var(--border-color, #000);
+    border-radius: 10px;
+    background: var(--background-color, #F8F9FA);
+}
+
+[data-theme="dark"] .metric-edit {
+    background: var(--card-background, #fff);
+}
+
+.metric-edit > summary {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    color: var(--text-color, #2B2D42);
+}
+
+.metric-edit > summary::before {
+    content: "▸ ";
+}
+
+.metric-edit[open] > summary::before {
+    content: "▾ ";
+}
+
+.metric-edit[open] > summary {
+    border-bottom: 1px solid var(--border-color, #000);
+}
+
+.metric-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px 12px;
+}
+
+.metric-field {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 100px;
+    min-width: 80px;
+}
+
+.metric-field span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-color, #2B2D42);
+}
+
+.metric-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text-color, #2B2D42);
+    background: var(--card-background, #fff);
+    border: 2px solid var(--border-color, #000);
+    border-radius: 6px;
+}
+
+.metric-input:focus-visible {
+    outline: 3px solid var(--accent-color, #FF4D6D);
+    outline-offset: 2px;
+}
+
+.metric-actions {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 100%;
+}
+
+.metric-btn.active {
+    background: var(--accent-color, #4f46e5);
+    color: #fff;
+    border-color: var(--accent-color, #4f46e5);
+}
+
+@media (max-width: 640px) {
+    .metric-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+}
+
 /* ===== Workbench ===== */
 .wb-section {
     margin-bottom: 28px;
