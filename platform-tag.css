@@ -17,33 +17,33 @@
     background-color: #1e88e5;
     color: white;
     box-shadow: 0 2px 4px rgba(30, 136, 229, 0.3);
-    background-image: url('icons/codeforces.png');
+    background-image: url('icons/platform/codeforces.png');
 }
 
 .platform-tag.leetcode {
     background-color: #ffa726;
     color: white;
     box-shadow: 0 2px 4px rgba(255, 167, 38, 0.3);
-    background-image: url('icons/leetcode.png');
+    background-image: url('icons/platform/leetcode.png');
 }
 
 .platform-tag.nowcoder {
     background-color: #25c6fc;
     color: white;
     box-shadow: 0 2px 4px rgba(37, 198, 252, 0.3);
-    background-image: url('icons/nowcoder.png');
+    background-image: url('icons/platform/nowcoder.png');
 }
 
 .platform-tag.luogu {
     background-color: #5eb95e;
     color: white;
     box-shadow: 0 2px 4px rgba(94, 185, 94, 0.3);
-    background-image: url('icons/luogu.png');
+    background-image: url('icons/platform/luogu.png');
 }
 
 .platform-tag.atcoder {
     background-color: #9b4dca;
     color: white;
     box-shadow: 0 2px 4px rgba(155, 77, 202, 0.3);
-    background-image: url('icons/atcoder.png');
+    background-image: url('icons/platform/atcoder.png');
 }
