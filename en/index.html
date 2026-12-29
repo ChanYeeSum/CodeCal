@@ -46,7 +46,7 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>Contest Calendar <span class="version-badge">2.0</span></h1>
+                <h1>Contest Calendar</h1>
                 <p class="header-subtitle">Upcoming coding contests from Codeforces, LeetCode, NowCoder, Luogu and AtCoder in one place</p>
             </div>
             <div class="header-actions">
@@ -87,6 +87,13 @@
             <a href="subscribe.html" class="nav-link">Subscribe</a>
             <a href="intro.html" class="nav-link">About</a>
         </nav>
+
+        <div class="layout-grid">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="../icons/brand/logo.svg" alt="CodeCal icon" width="44" height="44" aria-hidden="true">
+                <span class="version-badge">2.0</span>
+            </div>
 
         <div class="stats-overview" role="group" aria-label="Schedule overview">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
@@ -185,7 +192,9 @@
                 <button class="action-btn" type="button" @click="clearAvailability">Clear</button>
             </div>
         </details>
+        </aside>
 
+        <main class="contest-main">
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
         </div>
@@ -333,7 +342,9 @@
         <div class="update-time">
             Last updated: {{ updateTime }}
         </div>
-        
+        </main>
+        </div>
+
         <div id="toast-container" aria-live="polite"></div>
 
         <footer class="footer">

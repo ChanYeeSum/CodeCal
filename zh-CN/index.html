@@ -46,7 +46,7 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>编程竞赛日历 <span class="version-badge">2.0</span></h1>
+                <h1>编程竞赛日历</h1>
                 <p class="header-subtitle">汇集 Codeforces、LeetCode、牛客、洛谷、AtCoder 等平台即将开始的比赛</p>
             </div>
             <div class="header-actions">
@@ -87,6 +87,13 @@
             <a href="subscribe.html" class="nav-link">订阅日历</a>
             <a href="intro.html" class="nav-link">关于</a>
         </nav>
+
+        <div class="layout-grid">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="../icons/brand/logo.svg" alt="CodeCal 图标" width="44" height="44" aria-hidden="true">
+                <span class="version-badge">2.0</span>
+            </div>
 
         <div class="stats-overview" role="group" aria-label="赛程概览">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
@@ -185,7 +192,9 @@
                 <button class="action-btn" type="button" @click="clearAvailability">清空</button>
             </div>
         </details>
+        </aside>
 
+        <main class="contest-main">
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
         </div>
@@ -333,7 +342,9 @@
         <div class="update-time">
             最后更新时间：{{ updateTime }}
         </div>
-        
+        </main>
+        </div>
+
         <div id="toast-container" aria-live="polite"></div>
 
         <footer class="footer">

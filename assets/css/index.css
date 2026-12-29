@@ -2427,3 +2427,66 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Two-column layout: sidebar + contest main ===== */
+.layout-grid {
+    display: grid;
+    grid-template-columns: 264px 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-top: 8px;
+}
+
+.sidebar {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--card-background);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+}
+
+.sidebar-brand img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand .version-badge {
+    margin-left: 0;
+}
+
+.sidebar .stats-overview {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.contest-main {
+    min-width: 0;
+}
+
+@media (max-width: 900px) {
+    .layout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+    }
+}
