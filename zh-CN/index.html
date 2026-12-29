@@ -89,12 +89,15 @@
         </nav>
 
         <div class="layout-grid">
-        <aside class="sidebar">
+        <aside class="sidebar" :class="{ collapsed: !sidebarOpen }">
             <div class="sidebar-brand">
                 <img src="../icons/brand/logo.svg" alt="CodeCal 图标" width="44" height="44" aria-hidden="true">
                 <span class="version-badge">2.0</span>
             </div>
-
+            <button class="sidebar-toggle" type="button" @click="sidebarOpen = !sidebarOpen" :aria-label="sidebarOpen ? '收起侧边栏' : '展开侧边栏'" :aria-expanded="sidebarOpen" title="收起/展开侧边栏">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="sidebar-content">
         <div class="stats-overview" role="group" aria-label="赛程概览">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
                 <span class="stat-number">{{ stats.ongoing }}</span>
@@ -192,6 +195,7 @@
                 <button class="action-btn" type="button" @click="clearAvailability">清空</button>
             </div>
         </details>
+            </div>
         </aside>
 
         <main class="contest-main">
