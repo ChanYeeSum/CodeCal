@@ -120,6 +120,19 @@ async function run() {
   assert.strictEqual(trimmed[1].content, 'q2');
   assert.ok(trimmed[0].content.includes('暂无可用赛程'));
 
+  // --- metrics context injection ---
+  var msgsNoMetrics = ai.buildMessages({ question: 'test', contests: [], favorites: [], now: NOW, lang: 'zh', metrics: null });
+  assert.ok(msgsNoMetrics[0].content.indexOf('用户近期参赛数据') === -1);
+
+  var metricsData = {
+    entries: { 'https://a.com': { acCount: 3, rank: 100, timeSpentMinutes: 90, platform: 'Codeforces', contestName: 'Some Round' } },
+    goals: [{ id: '1', title: '提升Rating', target: 1800, current: 1500, platform: 'Codeforces', unit: 'rating' }]
+  };
+  var msgsWithMetrics = ai.buildMessages({ question: 'test', contests: [], favorites: [], now: NOW, lang: 'zh', metrics: metricsData });
+  assert.ok(msgsWithMetrics[0].content.indexOf('用户近期参赛数据') !== -1);
+  assert.ok(msgsWithMetrics[0].content.indexOf('提升Rating') !== -1);
+  assert.ok(msgsWithMetrics[0].content.indexOf('Codeforces') !== -1);
+
   // --- extract response text ---
   assert.strictEqual(ai.extractResponseText({ choices: [{ message: { content: ' hello ' } }] }), 'hello');
   assert.strictEqual(ai.extractResponseText({ choices: [{ message: { content: [{ type: 'text', text: 'a' }, { type: 'text', text: 'b' }] } }] }), 'ab');
