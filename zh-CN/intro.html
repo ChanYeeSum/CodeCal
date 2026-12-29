@@ -21,8 +21,15 @@
   <style>
     .intro-container {
       max-width: 900px;
+      width: 100%;
+      box-sizing: border-box;
       margin: 0 auto;
       padding: 40px 20px;
+    }
+
+    .intro-container,
+    .intro-container * {
+      box-sizing: border-box;
     }
 
     .hero {
@@ -70,7 +77,7 @@
 
     .feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 20px;
     }
 
@@ -107,7 +114,7 @@
 
     .platform-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: 16px;
     }
 
@@ -147,7 +154,7 @@
 
     .view-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: 24px;
     }
 
@@ -250,6 +257,7 @@
 
     .author-links {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 16px;
       margin-top: 16px;
@@ -325,27 +333,146 @@
     }
 
     @media (max-width: 768px) {
+      .intro-container {
+        padding: 24px 12px;
+      }
+
+      .hero {
+        margin-bottom: 36px;
+      }
+
       .hero-title {
-        font-size: 2.5rem;
+        font-size: clamp(2rem, 9vw, 2.5rem);
+        text-shadow: 3px 3px 0px var(--accent-color);
       }
 
       .hero-subtitle {
-        font-size: 1.1rem;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      .section {
+        margin-bottom: 36px;
       }
 
       .section-title {
         font-size: 1.4rem;
+        margin-bottom: 18px;
+      }
+
+      .feature-grid {
+        gap: 16px;
+      }
+
+      .feature-card {
+        padding: 20px 18px;
+        box-shadow: 4px 4px 0px var(--border-color);
+      }
+
+      .feature-icon {
+        font-size: 2rem;
+        margin-bottom: 12px;
+      }
+
+      .view-cards {
+        gap: 18px;
+      }
+
+      .view-card {
+        box-shadow: 4px 4px 0px var(--border-color);
+      }
+
+      .view-card-header {
+        padding: 16px 18px;
+      }
+
+      .view-card-body {
+        padding: 18px;
+      }
+
+      .platform-grid {
+        gap: 12px;
+      }
+
+      .platform-item {
+        padding: 14px 16px;
+      }
+
+      .author-section {
+        padding: 24px 18px;
+        box-shadow: 4px 4px 0px var(--border-color);
+      }
+
+      .author-links {
+        gap: 10px;
+      }
+
+      .author-link {
+        flex: 1 1 180px;
+        justify-content: center;
       }
 
       .nav-buttons {
         flex-direction: column;
         align-items: center;
+        gap: 12px;
+        margin-top: 28px;
       }
 
       .nav-btn {
         width: 100%;
         max-width: 280px;
         justify-content: center;
+        padding: 12px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: clamp(1.85rem, 10vw, 2.25rem);
+        letter-spacing: -0.02em;
+      }
+
+      .hero-subtitle {
+        font-size: 0.95rem;
+      }
+
+      .section-title {
+        font-size: 1.25rem;
+        display: block;
+      }
+
+      .feature-grid,
+      .view-cards,
+      .platform-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card,
+      .view-card,
+      .author-section {
+        box-shadow: 3px 3px 0px var(--border-color);
+      }
+
+      .nav-btn {
+        max-width: none;
+      }
+
+      .author-links {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .author-link {
+        flex: 1 1 auto;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .theme-toggle {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
       }
     }
   </style>

@@ -15,6 +15,9 @@
     <script src="../assets/js/contest-time.js"></script>
     <script src="../assets/js/contest-favorites.js"></script>
     <script src="../assets/js/contest-core.js"></script>
+    <script src="../assets/js/subscribe-plans.js"></script>
+    <script src="../assets/js/timezone-core.js"></script>
+    <script src="../assets/js/timezone-ui.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <link rel="stylesheet" href="../assets/css/calendar.css">
     <link rel="stylesheet" href="../assets/css/index.css">
@@ -128,6 +131,34 @@
                 </button>
             </div>
 
+            <div class="subscribe-plans-panel" v-if="planStore">
+                <div class="plans-title">已保存方案</div>
+                <div class="plans-row">
+                    <select class="plan-select" v-model="activePlanId" @change="onSelectPlan" aria-label="选择已保存方案">
+                        <option value="">未选择方案</option>
+                        <option v-for="plan in planList" :key="plan.id" :value="plan.id">{{ plan.name }} ({{ plan.urls.length }})</option>
+                    </select>
+                    <input type="text" class="plan-name-input" v-model="planNameInput" placeholder="方案名称" maxlength="60" aria-label="方案名称">
+                    <button type="button" class="filter-btn" @click="saveAsNewPlan">保存为新方案</button>
+                    <button type="button" class="filter-btn" :disabled="!activePlanId" @click="overwriteActivePlan">覆盖当前方案</button>
+                    <button type="button" class="filter-btn" :disabled="!activePlanId" @click="renameActivePlan">重命名</button>
+                    <button type="button" class="filter-btn" :disabled="!activePlanId" @click="deleteActivePlan">删除</button>
+                </div>
+                <div class="plans-row plans-io-row">
+                    <button type="button" class="filter-btn" :disabled="planList.length === 0" @click="exportPlansJson">导出方案 JSON</button>
+                    <button type="button" class="filter-btn" @click="showPlanImport = !showPlanImport">导入方案 JSON</button>
+                </div>
+                <div class="plan-import-box" v-if="showPlanImport">
+                    <div class="plan-import-modes">
+                        <label><input type="radio" value="merge" v-model="importMode"> 合并到现有方案</label>
+                        <label><input type="radio" value="replace" v-model="importMode"> 替换全部方案</label>
+                        <input type="file" accept=".json,application/json" class="plan-import-file" @change="onImportFile">
+                    </div>
+                    <textarea v-model="importText" rows="3" class="plan-import-text" placeholder="或在此粘贴方案 JSON..."></textarea>
+                    <button type="button" class="filter-btn" :disabled="!importText.trim()" @click="applyPlanImport">确认导入</button>
+                </div>
+            </div>
+
             <div class="contest-list" v-if="filteredContests.length > 0">
                 <div class="contest-list-header">
                     <span>共 {{ filteredContests.length }} 场比赛</span>
@@ -147,7 +178,7 @@
                         </div>
                         <div class="contest-meta">
                             <span :class="['platform-tag', contest.platform.toLowerCase()]">{{ contest.platform }}</span>
-                            <span class="contest-time">{{ contest.start_time }}</span>
+                            <span class="contest-time">{{ tzFormat(contest.start_time) }}</span>
                         </div>
                     </div>
                 </div>
@@ -193,6 +224,13 @@
                     dateFrom: '',
                     dateTo: '',
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
+                    planStore: (window.CodeCalSubscribePlans ? window.CodeCalSubscribePlans.createPlanStore(localStorage) : null),
+                    planState: { version: 1, activeId: null, plans: [] },
+                    activePlanId: '',
+                    planNameInput: '',
+                    showPlanImport: false,
+                    importMode: 'merge',
+                    importText: '',
                     feedItems: [
                         { label: '全部平台', file: 'all.ics' },
                         { label: 'Codeforces', file: 'codeforces.ics' },
@@ -289,6 +327,9 @@
                 isAllSelected() {
                     return this.filteredContests.length > 0 && 
                            this.filteredContests.every(c => this.selectedContests.includes(c.url));
+                },
+                planList() {
+                    return this.planState.plans || [];
                 }
             },
             watch: {
@@ -300,6 +341,9 @@
                 }
             },
             methods: {
+                tzFormat(value) {
+                    return window.CodeCalTzUI ? window.CodeCalTzUI.format(value) : value;
+                },
                 isFavorite(url) {
                     return this.favorites.includes(url);
                 },
@@ -318,6 +362,142 @@
                 clearSelection() {
                     this.selectedContests = [];
                     showToast('已清空已选比赛');
+                },
+                reloadPlans() {
+                    if (!this.planStore) return;
+                    this.planState = this.planStore.load();
+                    this.activePlanId = this.planState.activeId || '';
+                    var active = this.planList.find(p => p.id === this.activePlanId);
+                    if (active) {
+                        this.planNameInput = active.name;
+                        if (this.contests.length) {
+                            this.loadPlanUrls(active);
+                        }
+                    }
+                },
+                loadPlanUrls(plan) {
+                    var available = new Set(this.contests.map(c => c.url));
+                    this.selectedContests = plan.urls.filter(url => available.has(url));
+                },
+                onSelectPlan() {
+                    if (!this.planStore) return;
+                    if (!this.activePlanId) {
+                        this.selectedContests = [];
+                        return;
+                    }
+                    var res = this.planStore.setActive(this.activePlanId);
+                    if (res.ok) {
+                        this.reloadPlans();
+                        showToast('已切换到方案「' + (this.planList.find(p => p.id === this.activePlanId) || {}).name + '」');
+                    } else {
+                        showToast('切换方案失败');
+                        this.activePlanId = this.planState.activeId || '';
+                    }
+                },
+                saveAsNewPlan() {
+                    if (!this.planStore) return;
+                    var name = this.planNameInput.trim();
+                    if (!name) {
+                        showToast('请先输入方案名称');
+                        return;
+                    }
+                    var res = this.planStore.create(name, this.selectedContests);
+                    if (!res.ok) {
+                        showToast(res.reason === 'duplicate_name' ? '方案名称已存在' :
+                            res.reason === 'limit_reached' ? '已达方案数量上限' : '保存方案失败');
+                        return;
+                    }
+                    this.reloadPlans();
+                    showToast('已保存方案「' + name + '」(' + this.selectedContests.length + ' 场)');
+                },
+                overwriteActivePlan() {
+                    if (!this.planStore) return;
+                    var plan = this.planList.find(p => p.id === this.activePlanId);
+                    if (!plan) return;
+                    if (!window.confirm('确定用当前 ' + this.selectedContests.length + ' 场已选比赛覆盖方案「' + plan.name + '」吗？')) {
+                        return;
+                    }
+                    var res = this.planStore.update(plan.id, { urls: this.selectedContests });
+                    if (!res.ok) {
+                        showToast('覆盖方案失败');
+                        return;
+                    }
+                    this.reloadPlans();
+                    showToast('已覆盖方案「' + plan.name + '」');
+                },
+                renameActivePlan() {
+                    if (!this.planStore) return;
+                    var name = this.planNameInput.trim();
+                    if (!name) {
+                        showToast('请先输入新名称');
+                        return;
+                    }
+                    var res = this.planStore.rename(this.activePlanId, name);
+                    if (!res.ok) {
+                        showToast(res.reason === 'duplicate_name' ? '方案名称已存在' : '重命名失败');
+                        return;
+                    }
+                    this.reloadPlans();
+                    showToast('已重命名为「' + name + '」');
+                },
+                deleteActivePlan() {
+                    if (!this.planStore) return;
+                    var plan = this.planList.find(p => p.id === this.activePlanId);
+                    if (!plan) return;
+                    if (!window.confirm('确定删除方案「' + plan.name + '」吗？此操作不影响收藏和已选比赛。')) {
+                        return;
+                    }
+                    var res = this.planStore.remove(plan.id);
+                    if (!res.ok) {
+                        showToast('删除方案失败');
+                        return;
+                    }
+                    this.selectedContests = [];
+                    this.planNameInput = '';
+                    this.reloadPlans();
+                    showToast('已删除方案「' + plan.name + '」');
+                },
+                exportPlansJson() {
+                    if (!this.planStore) return;
+                    var content = this.planStore.exportJson();
+                    var blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'codecal-subscribe-plans.json';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast('已导出 ' + this.planList.length + ' 个方案');
+                },
+                onImportFile(event) {
+                    var file = event.target.files && event.target.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = () => {
+                        this.importText = String(reader.result || '');
+                    };
+                    reader.readAsText(file, 'utf-8');
+                },
+                applyPlanImport() {
+                    if (!this.planStore) return;
+                    var res = this.planStore.importJson(this.importText, this.importMode);
+                    if (!res.ok) {
+                        showToast('导入失败：' + ({
+                            invalid_json: 'JSON 格式错误',
+                            wrong_app: '不是 CodeCal 方案文件',
+                            unsupported_version: '不支持的方案版本',
+                            no_plans: '缺少方案列表',
+                            empty_plans: '方案列表为空'
+                        }[res.reason] || '无法解析'));
+                        return;
+                    }
+                    this.reloadPlans();
+                    this.importText = '';
+                    this.showPlanImport = false;
+                    showToast('已导入方案（模式：' + (res.mode === 'replace' ? '替换' : '合并') +
+                        '，跳过 ' + res.skipped + ' 个同名方案）');
                 },
                 feedUrl(file) {
                     return new URL('../feeds/' + file, window.location.href).href;
@@ -471,13 +651,16 @@
                         const list = Array.isArray(data.contests) ? data.contests : [];
                         const todayKey = CodeCalTime.getDateKey(new Date());
                         this.contests = list.filter(contest => CodeCalTime.getDateKey(contest.start_time) >= todayKey);
+                        this.reloadPlans();
                     } catch (error) {
                         console.error('Error fetching contests:', error);
+                        this.reloadPlans();
                     }
                 }
             },
             created() {
                 this.applyTheme();
+                this.reloadPlans();
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
                     if (this.themeMode === 'system') {
                         this.applyTheme();

@@ -11,13 +11,15 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mailer import send_contest_email
-from mailer.send_contest_email import format_subject, generate_ics
-from mailer.templates import format_contest_html
+from mailer.send_contest_email import build_groups, format_subject, generate_ics, main
+from mailer.templates import build_html_email, format_contest_html
 from mailer.utils import (
     SHANGHAI_TZ,
     build_email_text,
+    filter_by_platforms,
     filter_next_24h,
     filter_next_hours,
+    group_by_platform,
     parse_duration,
     window_label,
 )
@@ -161,6 +163,134 @@ class MailerTests(unittest.TestCase):
             self.assertIn("周报 - ", output)
             self.assertIn("Weekly Smoke Contest", output)
             self.assertIn("未来7天内", output)
+
+
+    def test_filter_by_platforms_and_group(self):
+        contests = [
+            {"platform": "Codeforces", "name": "A"},
+            {"platform": "AtCoder", "name": "B"},
+            {"platform": "Codeforces", "name": "C"},
+        ]
+        self.assertEqual([c["name"] for c in filter_by_platforms(contests, ["Codeforces"])], ["A", "C"])
+        self.assertEqual(len(filter_by_platforms(contests, [])), 3)
+        self.assertEqual(len(filter_by_platforms(contests, None)), 3)
+        grouped = group_by_platform(contests)
+        self.assertEqual(sorted(grouped.keys()), ["AtCoder", "Codeforces"])
+        self.assertEqual([c["name"] for c in grouped["Codeforces"]], ["A", "C"])
+
+    def test_grouped_html_email(self):
+        start_dt = SHANGHAI_TZ.localize(datetime(2026, 1, 1, 20, 0))
+        contests = [
+            {"name": "CF", "platform": "Codeforces", "duration": "2小时",
+             "url": "https://codeforces.com/contest/1", "start_dt": start_dt,
+             "end_dt": start_dt + timedelta(hours=2)},
+            {"name": "AC", "platform": "AtCoder", "duration": "2小时",
+             "url": "https://atcoder.jp/contests/abc1", "start_dt": start_dt,
+             "end_dt": start_dt + timedelta(hours=2)},
+        ]
+        out = build_html_email(contests, grouped=group_by_platform(contests))
+        self.assertIn("platform-group-title", out)
+        self.assertIn("Codeforces", out)
+        self.assertIn("AtCoder", out)
+        self.assertLess(out.index("AtCoder"), out.index("Codeforces"))  # 平台分节排序
+
+    def test_build_groups_legacy_compat(self):
+        cfg = {"to": ["a@example.com"], "subject": "提醒 - {{date}}", "filters": {"platforms": []}}
+        groups, warnings = build_groups(cfg, hours=24)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["to"], ["a@example.com"])
+        self.assertIsNone(groups[0]["platforms"])
+        self.assertEqual(groups[0]["subject"], "提醒 - {{date}}")
+        self.assertEqual(warnings, [])
+
+    def test_build_groups_filters_platforms(self):
+        cfg = {
+            "to": ["a@example.com"],
+            "filters": {"platforms": ["Codeforces", "UnknownX"]},
+        }
+        groups, warnings = build_groups(cfg, hours=24)
+        self.assertEqual(groups[0]["platforms"], ["Codeforces"])
+        self.assertTrue(any("UnknownX" in w for w in warnings))
+
+    def test_build_groups_subscriptions(self):
+        cfg = {
+            "to": ["legacy@example.com"],
+            "subscriptions": [
+                {"to": ["cf@example.com"], "platforms": ["Codeforces"], "hours": 24, "subject": "CF日报"},
+                {"to": ["ac@example.com", ""], "platforms": ["AtCoder"], "hours": 168, "send_ics": False},
+                {"to": ["bad@example.com"], "hours": 48},  # 非法小时
+                {"to": [], "hours": 24},                    # 空收件人
+            ],
+        }
+        groups, warnings = build_groups(cfg, hours=24)
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(groups[0]["to"], ["cf@example.com"])
+        self.assertEqual(groups[0]["platforms"], ["Codeforces"])
+        self.assertEqual(groups[0]["hours"], 24)
+        self.assertEqual(groups[1]["to"], ["ac@example.com"])
+        self.assertEqual(groups[1]["hours"], 168)
+        self.assertFalse(groups[1]["send_ics"])
+        self.assertNotIn("legacy@example.com", [a for g in groups for a in g["to"]])
+        self.assertTrue(any("hours" in w for w in warnings))
+        self.assertTrue(any("空收件人" in w for w in warnings))
+        self.assertTrue(any("空收件人" in w for w in warnings))
+
+    def test_main_dry_run_multiple_groups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contests_path = Path(tmp) / "contests.json"
+            start_time = (datetime.now(SHANGHAI_TZ) + timedelta(hours=6)).strftime("%Y-%m-%d %H:%M:%S")
+            contests_path.write_text(json.dumps({"contests": [{
+                "name": "CF Soon", "platform": "Codeforces", "start_time": start_time,
+                "duration": "2小时", "url": "https://codeforces.com/contest/1",
+            }]}), encoding="utf-8")
+            cfg = {
+                "smtp": {"host": "smtp.example.com", "from": "a@example.com"},
+                "to": ["legacy@example.com"],
+                "subscriptions": [
+                    {"to": ["cf@example.com"], "platforms": ["Codeforces"], "hours": 24, "subject": "CF-{{date}}"},
+                    {"to": ["ac@example.com"], "platforms": ["AtCoder"], "hours": 24, "subject": "AC-{{date}}"},
+                ],
+            }
+            out = io.StringIO()
+            with patch.object(send_contest_email, "load_config", return_value=cfg), \
+                    contextlib.redirect_stdout(out):
+                main(contests_json_path=str(contests_path), dry_run=True)
+            text = out.getvalue()
+            self.assertIn("cf@example.com", text)
+            self.assertIn("ac@example.com", text)
+            self.assertIn("CF Soon", text)
+            self.assertIn("CF-", text)
+            self.assertIn("AC-", text)
+            self.assertNotIn("legacy@example.com", text)
+
+    def test_send_email_called_per_group(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contests_path = Path(tmp) / "contests.json"
+            start_time = (datetime.now(SHANGHAI_TZ) + timedelta(hours=6)).strftime("%Y-%m-%d %H:%M:%S")
+            contests_path.write_text(json.dumps({"contests": [{
+                "name": "CF Soon", "platform": "Codeforces", "start_time": start_time,
+                "duration": "2小时", "url": "https://codeforces.com/contest/1",
+            }]}), encoding="utf-8")
+            cfg = {
+                "smtp": {"host": "smtp.example.com", "from": "a@example.com"},
+                "subscriptions": [
+                    {"to": ["cf@example.com"], "platforms": ["Codeforces"], "hours": 24},
+                    {"to": ["ac@example.com"], "platforms": ["AtCoder"], "hours": 24},
+                ],
+            }
+            calls = []
+            with patch.object(send_contest_email, "load_config", return_value=cfg), \
+                    patch.object(send_contest_email, "send_email", side_effect=lambda *a, **k: calls.append((a, k))):
+                main(contests_json_path=str(contests_path), dry_run=False)
+            sent_recipients = [c[0][4] for c in calls]
+            self.assertIn(["cf@example.com"], sent_recipients)
+            self.assertIn(["ac@example.com"], sent_recipients)
+            # ICS 附件只包含过滤后比赛
+            for args, kwargs in calls:
+                ics = kwargs.get("ics_content")
+                if ics:
+                    self.assertIn("CF Soon", ics)
+                    self.assertNotIn("AtCoder", ics)
 
 
 if __name__ == "__main__":

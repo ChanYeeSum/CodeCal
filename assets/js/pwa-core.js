@@ -9,7 +9,7 @@
 
   var CACHE_PREFIX = 'codecal-pwa-';
   // 更改静态资源清单或缓存结构时递增版本号，让旧缓存随 SW 更新被清理。
-  var CACHE_NAME = 'codecal-pwa-v2';
+  var CACHE_NAME = 'codecal-pwa-v3';
   var DEFAULT_ORIGIN = 'https://example.com/CodeCal/';
 
   var CDN_HOSTS = {
@@ -54,6 +54,11 @@
     './assets/css/ai-assistant.css',
     './assets/js/backup-core.js',
     './assets/css/backup.css',
+    './assets/js/subscribe-plans.js',
+    './assets/js/timezone-core.js',
+    './assets/js/timezone-ui.js',
+    './assets/js/contest-level.js',
+    './assets/js/conflict-advisor.js',
     './icons/icon.png',
     './icons/pwa-192.png',
     './icons/pwa-512.png',

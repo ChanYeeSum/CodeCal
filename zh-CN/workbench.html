@@ -8,6 +8,8 @@
   <title>工作台 · 编程竞赛日历</title>
   <script src="../assets/js/main.js" defer></script>
   <script src="../assets/js/contest-time.js"></script>
+  <script src="../assets/js/timezone-core.js"></script>
+  <script src="../assets/js/timezone-ui.js"></script>
   <script src="../assets/js/contest-favorites.js"></script>
   <script src="../assets/js/contest-core.js"></script>
   <script src="../assets/js/contest-planner.js"></script>
@@ -110,7 +112,7 @@
                     <div class="contest-meta-row">
                         <span class="contest-status ongoing">进行中</span>
                     </div>
-                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                    <div class="contest-time">开始时间：{{ tzFormat(contest.start_time) }} <span class="tz-hint">{{ tzLabel }}</span></div>
                 </div>
                 <div class="contest-card" v-for="contest in focus.today" :key="'t-' + contest.url">
                     <div class="card-header">
@@ -124,7 +126,7 @@
                         <span class="contest-status today">今天</span>
                         <span class="contest-countdown" :class="countdown(contest).kind">{{ countdown(contest).text }}</span>
                     </div>
-                    <div class="contest-time">开始时间：{{ contest.start_time }}</div>
+                    <div class="contest-time">开始时间：{{ tzFormat(contest.start_time) }} <span class="tz-hint">{{ tzLabel }}</span></div>
                 </div>
             </div>
             <div class="empty-state home-empty wb-empty-focus" v-else role="status">
@@ -312,6 +314,7 @@
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
                     currentYear: new Date().getFullYear(),
+                    tzLabel: (window.CodeCalTzUI ? window.CodeCalTzUI.label() : ''),
                     statActive: 'week',
                     onlyFavorites: false,
                     exportReminder: null,
@@ -428,6 +431,9 @@
                 if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
+                tzFormat(value) {
+                    return window.CodeCalTzUI ? window.CodeCalTzUI.format(value) : value;
+                },
                 barWidth(count) {
                     var max = 1;
                     this.profile.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });

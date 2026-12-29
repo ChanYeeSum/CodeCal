@@ -20,7 +20,7 @@ function pngSize(relative) {
 // --- 缓存基础配置 ---
 assert.strictEqual(pwa.CACHE_PREFIX, 'codecal-pwa-');
 assert.ok(pwa.CACHE_NAME.startsWith(pwa.CACHE_PREFIX));
-assert.ok(['codecal-pwa-v1', 'codecal-pwa-v2'].includes(pwa.CACHE_NAME), 'cache version should be v1 or v2: ' + pwa.CACHE_NAME);
+assert.ok(['codecal-pwa-v1', 'codecal-pwa-v2', 'codecal-pwa-v3'].includes(pwa.CACHE_NAME), 'cache version should be v1..v3: ' + pwa.CACHE_NAME);
 assert.ok(pwa.APP_SHELL.length > 0);
 pwa.APP_SHELL.forEach(function (rel) {
   assert.ok(fs.existsSync(path.join(ROOT, rel)), 'precache asset missing: ' + rel);
@@ -105,6 +105,22 @@ pages.forEach(function ([page, prefix, assetPrefix]) {
   assert.ok(html.includes('href="' + assetPrefix + 'css/pwa.css"'), page + ' stylesheet');
   assert.ok(html.includes('src="' + assetPrefix + 'js/pwa-core.js"'), page + ' core script');
   assert.ok(html.includes('src="' + assetPrefix + 'js/pwa.js"'), page + ' pwa script');
+});
+
+// --- 新增高价值功能脚本接入与缓存清单 ---
+['subscribe-plans.js', 'timezone-core.js', 'timezone-ui.js', 'contest-level.js', 'conflict-advisor.js'].forEach(function (name) {
+  assert.ok(pwa.APP_SHELL.includes('./assets/js/' + name), 'missing from APP_SHELL: ' + name);
+});
+['zh-CN/index.html', 'en/index.html'].forEach(function (page) {
+  const html = read(page);
+  assert.ok(html.includes('js/contest-level.js'), page + ' level script');
+  assert.ok(html.includes('js/conflict-advisor.js'), page + ' conflict advisor script');
+  assert.ok(html.includes('js/timezone-core.js'), page + ' timezone script');
+});
+['zh-CN/subscribe.html', 'en/subscribe.html'].forEach(function (page) {
+  const html = read(page);
+  assert.ok(html.includes('js/subscribe-plans.js'), page + ' subscribe plans script');
+  assert.ok(html.includes('js/timezone-core.js'), page + ' timezone script');
 });
 
 console.log('pwa tests passed');

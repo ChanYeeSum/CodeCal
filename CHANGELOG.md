@@ -1,5 +1,18 @@
 # 更新日志
 
+## [未发布] 高价值功能批次（订阅多方案 / 时区 / 难度 / 冲突决策 / 邮件分组）
+
+### 新增
+- 订阅页多方案保存与导入导出（路线 T）：`subscribe-plans.js`（UMD，`codecal_subscribe_plans_v1`），支持方案切换、覆盖、重命名、删除、JSON 导入（合并/替换）与导出；中英文订阅页接入，`feeds.css` 追加样式
+- 本地时区显示切换：`timezone-core.js`（UMD，`codecal_timezone_v1`）+ `timezone-ui.js`，列表 / 订阅 / 工作台页头部按钮切换「北京时间 / 本地时间」，仅展示层转换，底层数据与 ICS 仍按北京时间；日历网格语义不变
+- 赛事难度标签与水平筛选：`contest-level.js`（UMD），按名称与链接推断入门 / 进阶 / 高阶，列表页卡片显示标签与难度筛选，并可一键应用 AI 画像水平建议
+- 冲突二选一决策助手：`conflict-advisor.js`（UMD），冲突卡片可展开并排对比得分与重叠时长，基于本机可用时间 / 参赛记录 / 时长 / 偏好平台给出本地规则参考建议并明确标注非 AI
+- 邮件平台过滤与分组订阅（路线 N）：`filters.platforms` 与 `subscriptions` 分组、周报按平台分节、旧配置兼容；`DIGEST_PLATFORMS` 与 `MAIL_GROUPS_JSON` Secrets 接入日报/周报工作流
+
+### 工程
+- 新增 `tests/test_subscribe_plans.js`、`tests/test_timezone.js`、`tests/test_contest_level.js`、`tests/test_conflict_advisor.js` 与扩展 `tests/test_mailer.py`、`tests/test_pwa.js`；`ci.yml` 接入新测试
+- `pwa-core.js` 的 `APP_SHELL` 补入新脚本并递增缓存版本至 `codecal-pwa-v3`；README 同步功能、Secrets 与测试命令
+
 ## [未发布] 移除工作台本周时间线
 
 ### 移除

@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-  <link rel="icon" type="image/png" href="../icons/icon.png">
+  <link rel="icon" type="image/svg+xml" href="../icons/brand/logo.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contest Calendar</title>
@@ -20,11 +20,15 @@
     <script src="../assets/js/contest-journal.js"></script>
     <script src="../assets/js/metrics-core.js"></script>
     <script src="../assets/js/goals-core.js"></script>
+    <script src="../assets/js/timezone-core.js"></script>
+    <script src="../assets/js/timezone-ui.js"></script>
+    <script src="../assets/js/contest-level.js"></script>
+    <script src="../assets/js/conflict-advisor.js"></script>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     <link rel="stylesheet" href="../assets/css/calendar.css">
-    <link rel="stylesheet" href="../assets/css/index.css">
+    <link rel="stylesheet" href="../assets/css/index.css?v=3">
     <link rel="stylesheet" href="../assets/css/platform-tag.css">
     <link rel="stylesheet" href="../assets/css/ai-assistant.css">
 </head>
@@ -42,7 +46,7 @@
     <div id="app" class="container">
         <div class="header home-header">
             <div class="header-title">
-                <h1>Contest Calendar <span class="version-badge">2.0</span></h1>
+                <h1>Contest Calendar</h1>
                 <p class="header-subtitle">Upcoming coding contests from Codeforces, LeetCode, NowCoder, Luogu and AtCoder in one place</p>
             </div>
             <div class="header-actions">
@@ -84,6 +88,16 @@
             <a href="intro.html" class="nav-link">About</a>
         </nav>
 
+        <div class="sidebar-overlay" v-if="sidebarOpen" :class="{ show: sidebarOpen }" @click="sidebarOpen = false" aria-hidden="true"></div>
+        <button class="sidebar-fab" type="button" v-if="!sidebarOpen" @click="sidebarOpen = true" aria-label="Open filters" :aria-expanded="sidebarOpen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg> Filters</button>
+        <div class="layout-grid">
+        <aside class="sidebar" :class="{ open: sidebarOpen }">
+            <div class="sidebar-brand">
+                <img src="../icons/brand/logo.svg" alt="CodeCal icon" width="44" height="44" aria-hidden="true">
+                <span class="version-badge">2.0</span>
+            </div>
+            <button class="sidebar-close" type="button" @click="sidebarOpen = false" :aria-label="'Close filters'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+            <div class="sidebar-content">
         <div class="stats-overview" role="group" aria-label="Schedule overview">
             <button type="button" class="stat-card" :class="{ active: timeRange === 'ongoing' }" :aria-pressed="timeRange === 'ongoing'" @click="setTimeRange('ongoing')">
                 <span class="stat-number">{{ stats.ongoing }}</span>
@@ -152,6 +166,17 @@
                     <option value="duration">Duration</option>
                 </select>
             </label>
+            <label class="sort-control level-control">
+                <span>Level</span>
+                <select v-model="levelFilter" class="sort-select" aria-label="Filter by difficulty level">
+                    <option v-for="tier in levelOptions" :key="tier.value" :value="tier.value">{{ tier.label }}</option>
+                </select>
+            </label>
+            <button v-if="profileSuggestedLevel !== 'all' && levelFilter === 'all'" type="button"
+                class="filter-btn level-suggest-btn" @click="applyProfileLevel"
+                :title="'Suggested by your profile level: ' + profileSuggestedLevelText">
+                ✨ Filter by profile level
+            </button>
         </div>
 
         <details class="availability-panel">
@@ -170,7 +195,10 @@
                 <button class="action-btn" type="button" @click="clearAvailability">Clear</button>
             </div>
         </details>
+            </div>
+        </aside>
 
+        <main class="contest-main">
         <div class="date-range-info" v-if="!loading && !loadError && filteredContests.length > 0 && dateRangeText" role="status" aria-live="polite">
             {{ dateRangeText }}
         </div>
@@ -276,8 +304,37 @@
                 <div v-if="conflictsOf(contest).length" class="conflict-block">
                     <span class="conflict-badge">⚠ Time conflict</span>
                     <span class="conflict-line">Overlaps with {{ conflictsOf(contest).length }} favorited contest(s): {{ conflictNames(contest) }}</span>
+                    <button type="button" class="conflict-decide-btn" @click="toggleConflictDecisions(contest.url)">
+                        {{ conflictDecisionsOpen[contest.url] ? 'Hide comparison' : 'Compare options' }}
+                    </button>
+                    <div v-if="conflictDecisionsOpen[contest.url]" class="conflict-decision-panel">
+                        <div v-for="other in conflictsOf(contest)" :key="other.url" class="decision-pair">
+                            <div class="decision-pair-head">
+                                <span>This vs {{ other.name }}</span>
+                                <span class="decision-overlap">{{ decisionFor(contest, other).overlapMinutes }} min overlap</span>
+                            </div>
+                            <div class="decision-scores">
+                                <span :class="['decision-score', { recommended: decisionFor(contest, other).winner === 'a' }]">
+                                    This {{ decisionFor(contest, other).scoreA }} pts
+                                </span>
+                                <span class="decision-vs">VS</span>
+                                <span :class="['decision-score', { recommended: decisionFor(contest, other).winner === 'b' }]">
+                                    {{ other.name }} {{ decisionFor(contest, other).scoreB }} pts
+                                </span>
+                            </div>
+                            <div class="decision-verdict">
+                                {{ decisionVerdict(decisionFor(contest, other)) }}
+                            </div>
+                            <ul class="decision-reasons">
+                                <li v-for="(reason, idx) in decisionFor(contest, other).reasons" :key="idx">
+                                    {{ describeDecisionFactor(reason) }}
+                                </li>
+                            </ul>
+                            <div class="decision-note">Local rule-based suggestion using availability, journal status and duration, not AI prediction</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="contest-time">Start time: {{ contest.start_time }}</div>
+                <div class="contest-time">Start time: {{ tzFormat(contest.start_time) }} <span class="tz-hint">{{ tzLabel }}</span> <span v-if="levelOf(contest).tier !== 'unknown'" class="level-tag" :class="'level-' + levelOf(contest).tier" :title="'Level inferred from contest title, for reference only'">{{ levelOf(contest).short }}</span></div>
                 <div class="contest-duration">Duration: {{ formattedDuration(contest) }}</div>
                 <div class="card-footer-actions">
                     <a :href="contest.url" target="_blank" rel="noopener noreferrer" class="contest-link">View details <span aria-hidden="true">→</span></a>
@@ -289,7 +346,9 @@
         <div class="update-time">
             Last updated: {{ updateTime }}
         </div>
-        
+        </main>
+        </div>
+
         <div id="toast-container" aria-live="polite"></div>
 
         <footer class="footer">
@@ -363,6 +422,15 @@
                     themeMode: localStorage.getItem('themeMode') || 'system',
                     showThemeMenu: false,
                     currentYear: new Date().getFullYear(),
+                tzLabel: (window.CodeCalTzUI ? window.CodeCalTzUI.label() : ''),
+                conflictDecisionsOpen: {},
+                levelFilter: 'all',
+                    levelOptions: [
+                        { value: 'all', label: 'All levels' },
+                        { value: 'introductory', label: 'Introductory' },
+                        { value: 'intermediate', label: 'Intermediate' },
+                        { value: 'advanced', label: 'Advanced' }
+                    ],
                     searchText: '',
                     onlyFavorites: false,
                     conflictOnly: false,
@@ -386,6 +454,7 @@
                     metricEditing: null,
                     metricDrafts: {},
                     metricRefreshTick: 0,
+                    sidebarOpen: false,
                     timeRanges: [
                         { value: 'all', label: 'All' },
                         { value: 'today', label: 'Today' },
@@ -439,6 +508,9 @@
                             var entry = entries[contest.url];
                             return entry && entry.status === this.journalFilter;
                         }.bind(this));
+                    }
+                    if (this.levelFilter !== 'all' && window.CodeCalLevels) {
+                        list = window.CodeCalLevels.filterByLevel(list, this.levelFilter);
                     }
                     return list;
                 },
@@ -509,8 +581,23 @@
                     }
                     return `${rangeText}${platformText}${favoriteText} · ${formatDate(earliest)} ~ ${formatDate(latest)} · ${this.filteredContests.length} contests`;
                 },
+                aiProfile() {
+                    try {
+                        const raw = localStorage.getItem('codecal_ai_profile_v1');
+                        return (raw && JSON.parse(raw)) || {};
+                    } catch (e) {
+                        return {};
+                    }
+                },
+                profileSuggestedLevel() {
+                    if (!window.CodeCalLevels) return 'all';
+                    return window.CodeCalLevels.levelFromProfile(this.aiProfile.level);
+                },
+                profileSuggestedLevelText() {
+                    return window.CodeCalLevels ? window.CodeCalLevels.getLevelLabel(this.profileSuggestedLevel, 'en') : '';
+                },
                 hasActiveFilters() {
-                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.conflictOnly || this.timeRange !== 'all' || this.sortBy !== 'time';
+                    return this.selectedPlatform !== 'all' || this.searchText.trim() !== '' || this.onlyFavorites || this.conflictOnly || this.timeRange !== 'all' || this.sortBy !== 'time' || this.levelFilter !== 'all';
                 }
             },
             watch: {
@@ -534,6 +621,7 @@
                 this.clockTimer = setInterval(() => {
                     this.nowTs = Date.now();
                 }, 30000);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.sidebarOpen) this.sidebarOpen = false; });
                 if (window.CodeCalAI) {
                     window.CodeCalAI.init({
                         lang: 'en',
@@ -547,6 +635,18 @@
                 if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
+                tzFormat(value) {
+                    return window.CodeCalTzUI ? window.CodeCalTzUI.format(value) : value;
+                },
+                levelOf(contest) {
+                    return window.CodeCalLevels ? window.CodeCalLevels.inferLevel(contest) : { tier: 'unknown', short: '' };
+                },
+                applyProfileLevel() {
+                    if (this.profileSuggestedLevel !== 'all') {
+                        this.levelFilter = this.profileSuggestedLevel;
+                        showToast('Filtered by profile level: ' + this.profileSuggestedLevelText);
+                    }
+                },
                 selectPlatform(platform) {
                     this.selectedPlatform = platform;
                     if (this.dateRangeText) {
@@ -565,6 +665,7 @@
                     this.journalFilter = 'all';
                     this.timeRange = 'all';
                     this.sortBy = 'time';
+                    this.levelFilter = 'all';
                 },
                 setTimeRange(range) {
                     this.timeRange = range;
@@ -593,7 +694,7 @@
                     return CodeCalCore.buildGoogleCalendarUrl(contest, 'en');
                 },
                 copyContestInfo(contest) {
-                    const text = `${contest.name}\nStart time: ${contest.start_time}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
+                    const text = `${contest.name}\nStart time: ${this.tzFormat(contest.start_time)}\nPlatform: ${contest.platform}\nContest link: ${contest.url}\n \n \n Source: https://chanyeesum.github.io/CodeCal/en/index.html\n© ${this.currentYear} ChanYeeSum. All rights reserved.`;
                     navigator.clipboard.writeText(text)
                         .then(() => showToast('Contest info copied'))
                         .catch(err => {
@@ -611,6 +712,32 @@
                     return this.conflictsOf(contest).map(function (item) {
                         return item.name;
                     }).join(', ');
+                },
+                toggleConflictDecisions(url) {
+                    this.conflictDecisionsOpen = Object.assign({}, this.conflictDecisionsOpen, {
+                        [url]: !this.conflictDecisionsOpen[url]
+                    });
+                },
+                decisionFor(contest, other) {
+                    if (!window.CodeCalConflictAdvisor) {
+                        return { scoreA: 0, scoreB: 0, winner: 'tie', overlapMinutes: 0, reasons: [] };
+                    }
+                    const otherContest = this.contests.find(c => c.url === other.url) || other;
+                    const profile = this.aiProfile || {};
+                    return window.CodeCalConflictAdvisor.compareConflictingContests(contest, otherContest, {
+                        availability: this.availabilityConfigured ? this.availability : null,
+                        journalEntries: this.journalEntriesMap,
+                        preferredPlatforms: Array.isArray(profile.platforms) ? profile.platforms : []
+                    });
+                },
+                decisionVerdict(decision) {
+                    if (decision.winner === 'tie') return 'Equal scores — choose by personal preference';
+                    return decision.winner === 'a' ? 'Prefer this contest' : 'Prefer the conflicting contest';
+                },
+                describeDecisionFactor(reason) {
+                    return window.CodeCalConflictAdvisor
+                        ? window.CodeCalConflictAdvisor.describeFactor(reason, 'en')
+                        : '';
                 },
                 availabilityOf(contest) {
                     return this.availabilityMap[contest.url] || 'unknown';
