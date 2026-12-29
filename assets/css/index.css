@@ -2431,7 +2431,7 @@ body {
 /* ===== Two-column layout: sidebar + contest main ===== */
 .layout-grid {
     display: grid;
-    grid-template-columns: 264px 1fr;
+    grid-template-columns: 300px 1fr;
     gap: 20px;
     align-items: start;
     margin-top: 8px;
@@ -2592,4 +2592,74 @@ body {
     width: 100%;
     justify-content: flex-start;
     margin: 0;
+}
+
+/* ===== Sidebar density polish ===== */
+.sidebar .stats-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+}
+
+.sidebar .stat-card {
+    padding: 10px 8px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.08);
+}
+
+.sidebar .stat-number {
+    font-size: 1.35rem;
+}
+
+.sidebar .stat-label {
+    font-size: 0.72rem;
+}
+
+.sidebar .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px;
+}
+
+.sidebar .filters .filter-btn {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    justify-content: center;
+}
+
+.sidebar .decision-toolbar .time-range-group {
+    flex-wrap: wrap;
+}
+
+.sidebar .decision-toolbar .filter-btn.range-btn,
+.sidebar .decision-toolbar .level-suggest-btn {
+    flex: 1 1 30%;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.sidebar .decision-toolbar .sort-control {
+    flex: 1 1 45%;
+}
+
+.sidebar .decision-toolbar .sort-control span,
+.sidebar .decision-toolbar .sort-control select {
+    font-size: 0.75rem;
+}
+
+.sidebar .favorites-toolbar {
+    gap: 6px;
+}
+
+.sidebar .favorites-toolbar .search-field {
+    flex: 1 1 100%;
+}
+
+.sidebar .favorites-toolbar .favorites-toggle,
+.sidebar .favorites-toolbar .conflict-toggle,
+.sidebar .favorites-toolbar .journal-toggle,
+.sidebar .favorites-toolbar .level-suggest-btn {
+    flex: 1 1 30%;
+    padding: 7px 6px;
+    font-size: 0.75rem;
+    text-align: center;
 }
