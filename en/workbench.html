@@ -30,7 +30,7 @@
         <div class="header home-header">
             <div class="header-title">
                 <h1>Workbench <span class="version-badge">2.0</span></h1>
-                <p class="header-subtitle">Today focus · week timeline · account analysis (all computed locally, nothing is uploaded)</p>
+                <p class="header-subtitle">Today focus · account analysis (all computed locally, nothing is uploaded)</p>
             </div>
             <div class="header-actions">
                 <button class="action-btn ai-entry-btn" type="button" data-ai-open title="AI contest assistant">✨ AI Assistant</button>
@@ -134,47 +134,6 @@
             </div>
         </section>
 
-        <!-- Week timeline -->
-        <section class="wb-section">
-            <div class="wb-section-head">
-                <h2 class="wb-section-title">Week Timeline</h2>
-                <label class="avail-filter">
-                    <input type="checkbox" v-model="onlyAvailable" v-show="availabilityConfigured">
-                    <span>Only fitting your availability</span>
-                </label>
-            </div>
-            <div class="timeline" v-if="timelineView.totalBlocks">
-                <div class="timeline-day" v-for="day in timelineView.days" :key="day.key" :class="{ today: isToday(day.key) }">
-                    <div class="timeline-day-label" :class="{ today: isToday(day.key) }">{{ dayLabel(day.key) }}</div>
-                    <div class="timeline-track">
-                        <div v-for="block in day.blocks" :key="block.url + '-' + block.startMs"
-                             class="timeline-block"
-                             :class="{ favorite: block.favorite, hidden: onlyAvailable && block.fit === 'unavailable', 'continues-before': block.continuesBefore, 'continues-after': block.continuesAfter }"
-                             :data-platform="block.platform.toLowerCase()"
-                             :style="blockStyle(block)"
-                             :title="block.name + ' · ' + block.platform">
-                            <span class="timeline-block-name">{{ block.name }}</span>
-                            <span class="timeline-conflict-dot" v-if="hasConflict(block.url)" title="Time conflict with a favorited contest">⚠</span>
-                        </div>
-                        <div v-if="isToday(day.key)" class="now-line" :style="{ top: nowLineTop + '%' }"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="empty-state home-empty" v-else role="status">
-                <div class="empty-icon" aria-hidden="true">📅</div>
-                <div class="empty-text">{{ timelineEmptyText }}</div>
-            </div>
-        </section>
-
-        <div class="platform-legend" v-if="timelineView.totalBlocks">
-            <span style="font-weight: 600; font-size: 0.78rem; color: var(--secondary-text);">Platform:</span>
-            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#1e88e5;"></span> Codeforces</span>
-            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#ffa726;"></span> LeetCode</span>
-            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#25c6fc;"></span> NowCoder</span>
-            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#5eb95e;"></span> Luogu</span>
-            <span class="platform-legend-item"><span class="platform-legend-dot" style="background:#9b4dca;"></span> AtCoder</span>
-        </div>
-
         <!-- Account analysis -->
         <section class="wb-section">
             <h2 class="wb-section-title">Account Analysis <span class="wb-local-tag">local only</span></h2>
@@ -264,7 +223,7 @@
 
         <!-- Account data overview -->
         <section class="wb-section">
-            <h2 class="wb-section-title">Platform Accounts <span class="wb-local-tag">local only</span></h2>
+            <h2 class="wb-section-title">Account data <span class="wb-local-tag">local only</span></h2>
 
             <div class="account-grid">
                 <div class="account-card">
@@ -355,7 +314,6 @@
                     currentYear: new Date().getFullYear(),
                     statActive: 'week',
                     onlyFavorites: false,
-                    onlyAvailable: false,
                     exportReminder: null,
                     availability: window.CodeCalPlanner ? window.CodeCalPlanner.createAvailabilityStore(window.localStorage).load() : null,
                     journalStore: (window.CodeCalJournal ? window.CodeCalJournal.createJournalStore(window.localStorage) : null),
@@ -393,76 +351,6 @@
                 },
                 focus() {
                     return window.CodeCalWorkbench.getTodayFocus(this.contests, this.favorites, this.nowTs);
-                },
-                timeline() {
-                    return window.CodeCalWorkbench.buildWeekTimeline(this.contests, this.favorites, this.nowTs, this.availability);
-                },
-                timelineView() {
-                    var days = this.timeline.days;
-                    var now = this.nowTs;
-                    var todayKey = CodeCalTime.getDateKey(new Date(now));
-                    var dayMs = 24 * 60 * 60 * 1000;
-                    var stat = this.statActive;
-                    var favoritesOnly = this.onlyFavorites;
-                    var total = 0;
-                    var list = days.map(function (day) {
-                        var dayStart = CodeCalCore.parseStart(day.key + ' 00:00:00').getTime();
-                        var dayEnd = dayStart + dayMs;
-                        var segments = [];
-                        day.blocks.forEach(function (block) {
-                            if (favoritesOnly && !block.favorite) return;
-                            if (stat === 'ongoing' && !(block.startMs <= now && block.endMs > now)) return;
-                            if (stat === 'today' && CodeCalCore.getDateKey(block.startMs) !== todayKey) return;
-                            if (block.startMs >= dayEnd || block.endMs <= dayStart) return;
-                            var segStart = Math.max(block.startMs, dayStart);
-                            var segEnd = Math.min(block.endMs, dayEnd);
-                            if (segEnd <= segStart) return;
-                            segments.push({
-                                url: block.url,
-                                name: block.name,
-                                platform: block.platform,
-                                favorite: block.favorite,
-                                fit: block.fit,
-                                startMs: segStart,
-                                endMs: segEnd,
-                                continuesBefore: block.startMs < dayStart,
-                                continuesAfter: block.endMs > dayEnd
-                            });
-                        });
-                        segments.sort(function (a, b) {
-                            return a.startMs - b.startMs || b.endMs - a.endMs;
-                        });
-                        var lanesEnd = [];
-                        var laneCount = 0;
-                        segments.forEach(function (seg) {
-                            var lane = -1;
-                            for (var i = 0; i < lanesEnd.length; i++) {
-                                if (lanesEnd[i] <= seg.startMs) { lane = i; break; }
-                            }
-                            if (lane === -1) {
-                                lane = lanesEnd.length;
-                                lanesEnd.push(0);
-                            }
-                            lanesEnd[lane] = seg.endMs;
-                            seg.lane = lane;
-                            if (lanesEnd.length > laneCount) laneCount = lanesEnd.length;
-                        });
-                        segments.forEach(function (seg) {
-                            var top = ((seg.startMs - dayStart) / dayMs) * 100;
-                            var bottom = ((seg.endMs - dayStart) / dayMs) * 100;
-                            var height = Math.max(4, bottom - top);
-                            if (top + height > 100) top = Math.max(0, 100 - height);
-                            seg.top = top;
-                            seg.height = height;
-                            seg.laneCount = laneCount || 1;
-                        });
-                        total += segments.length;
-                        return { key: day.key, blocks: segments };
-                    });
-                    return { days: list, totalBlocks: total };
-                },
-                timelineEmptyText() {
-                    return (this.statActive === 'week' && !this.onlyFavorites) ? 'No contests this week' : 'No contests match the current filter';
                 },
                 profile() {
                     return window.CodeCalWorkbench.analyzeProfile(this.contests, this.favorites, this.availability, this.nowTs);
@@ -540,29 +428,6 @@
                 if (this.clockTimer) clearInterval(this.clockTimer);
             },
             methods: {
-                isToday(key) {
-                    return key === CodeCalTime.getDateKey(new Date(this.nowTs));
-                },
-                nowLineTop() {
-                    var parts = CodeCalCore.getParts(this.nowTs);
-                    if (!parts) return 0;
-                    return ((parts.hour * 60 + parts.minute) / (24 * 60)) * 100;
-                },
-                dayLabel(key) {
-                    var meta = this.weekdayMeta.find(function (d) { return d.key === String(new Date(key + 'T00:00:00+08:00').getUTCDay()); });
-                    return key.slice(5) + ' ' + (meta ? meta.label : '');
-                },
-                blockStyle(block) {
-                    var lanes = block.laneCount || 1;
-                    var lane = block.lane || 0;
-                    var widthPct = 100 / lanes;
-                    return {
-                        top: block.top + '%',
-                        height: block.height + '%',
-                        left: 'calc(' + (lane * widthPct) + '% + 4px)',
-                        width: 'calc(' + widthPct + '% - 8px)'
-                    };
-                },
                 barWidth(count) {
                     var max = 1;
                     this.profile.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
@@ -570,10 +435,6 @@
                         this.historyAnalysis.platformDist.forEach(function (row) { if (row[1] > max) max = row[1]; });
                     }
                     return Math.max(6, (count / max) * 100) + '%';
-                },
-                hasConflict(url) {
-                    return this.focus.conflictUrls.indexOf(url) !== -1 ||
-                        this.timeline.conflicts.some(function (p) { return p.a === url || p.b === url; });
                 },
                 countdown(contest) {
                     return CodeCalCore.getCountdown(contest, this.nowTs, 'en');
