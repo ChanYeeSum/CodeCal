@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-29 21:50:31",
+  "generated_at": "2026-12-30 05:26:22",
   "timezone": "Asia/Shanghai",
   "overall": "ok",
-  "contests_total": 49,
+  "contests_total": 48,
   "upcoming_total": 24,
   "quality": {
-    "total": 49,
+    "total": 48,
     "bad_time_format": 0,
     "missing_fields": 0,
     "duplicate_urls": 0,
-    "expired_retained": 25
+    "expired_retained": 24
   },
   "feeds": {
     "all": 24,
@@ -24,35 +24,35 @@
       "platform": "Codeforces",
       "status": "ok",
       "contest_count": 3,
-      "checked_at": "2026-12-29 21:50:27",
+      "checked_at": "2026-12-30 05:26:17",
       "error": null
     },
     {
       "platform": "LeetCode",
       "status": "ok",
       "contest_count": 5,
-      "checked_at": "2026-12-29 21:50:28",
+      "checked_at": "2026-12-30 05:26:18",
       "error": null
     },
     {
       "platform": "NowCoder",
       "status": "ok",
-      "contest_count": 17,
-      "checked_at": "2026-12-29 21:50:29",
+      "contest_count": 16,
+      "checked_at": "2026-12-30 05:26:20",
       "error": null
     },
     {
       "platform": "luogu",
       "status": "ok",
       "contest_count": 17,
-      "checked_at": "2026-12-29 21:50:30",
+      "checked_at": "2026-12-30 05:26:22",
       "error": null
     },
     {
       "platform": "AtCoder",
       "status": "ok",
       "contest_count": 7,
-      "checked_at": "2026-12-29 21:50:31",
+      "checked_at": "2026-12-30 05:26:22",
       "error": null
     }
   ]
