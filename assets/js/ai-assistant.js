@@ -485,6 +485,7 @@
     try {
       var response = await fetchImpl(chatCompletionsUrl(cfg.baseUrl), {
         method: 'POST',
+        mode: 'cors',
         headers: headers,
         body: JSON.stringify(body),
         signal: controller ? controller.signal : undefined
@@ -1251,6 +1252,7 @@
       var fetchImpl = typeof fetch === 'function' ? fetch : null;
       try {
         var response = await fetchImpl(buildModelsUrl(cfg.baseUrl), {
+          mode: 'cors',
           headers: cfg.apiKey ? { Authorization: 'Bearer ' + cfg.apiKey } : {}
         });
         var data = null;
@@ -1271,7 +1273,8 @@
         applyModelUi();
         setNotice(t.presetApplied + fetchedModels.length + (isEnglish(lang) ? ' models fetched' : ' 个模型已拉取'), 'info');
       } catch (error) {
-        setNotice(t.fetchFailed + getErrorText('network_error', lang), 'error');
+        var errMsg = error && error.message ? error.message : String(error);
+        setNotice(t.fetchFailed + getErrorText('network_error', lang, { detail: errMsg }), 'error');
       } finally {
         setBusyAction('');
       }

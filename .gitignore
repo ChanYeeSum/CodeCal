@@ -19,3 +19,374 @@ __pycache__/
 .spec-workflow/user-templates/README.md
 .trae/rules/git-commit-message.md
 IMPROVEMENT_PLAN_ROUND3.md
+.workbuddy/cdp-check.js
+.workbuddy/cdp-shot.js
+.workbuddy/cdp-verify.js
+.workbuddy/tmp-intro-375.png
+.workbuddy/tmp-intro-zh-320.png
+.workbuddy/tmp-intro-zh-375.png
+.workbuddy/tmp-intro-zh-1280.png
+.workbuddy/tmp-intro-zh-bottom.png
+.workbuddy/chrome-profile/BrowserMetrics-spare.pma
+.workbuddy/chrome-profile/Last Browser
+.workbuddy/chrome-profile/Last Version
+.workbuddy/chrome-profile/Local State
+.workbuddy/chrome-profile/Variations
+.workbuddy/chrome-profile/VariationsSafeSeedV2
+.workbuddy/chrome-profile/VariationsSeedV2
+.workbuddy/chrome-profile/Crashpad/metadata
+.workbuddy/chrome-profile/Crashpad/settings.dat
+.workbuddy/chrome-profile/Default/Account Web Data
+.workbuddy/chrome-profile/Default/Account Web Data-journal
+.workbuddy/chrome-profile/Default/Affiliation Database
+.workbuddy/chrome-profile/Default/Affiliation Database-journal
+.workbuddy/chrome-profile/Default/BookmarkMergedSurfaceOrdering
+.workbuddy/chrome-profile/Default/declarative_performance_observer.db
+.workbuddy/chrome-profile/Default/declarative_performance_observer.db-journal
+.workbuddy/chrome-profile/Default/DIPS
+.workbuddy/chrome-profile/Default/DIPS-wal
+.workbuddy/chrome-profile/Default/Favicons
+.workbuddy/chrome-profile/Default/Favicons-journal
+.workbuddy/chrome-profile/Default/heavy_ad_intervention_opt_out.db
+.workbuddy/chrome-profile/Default/heavy_ad_intervention_opt_out.db-journal
+.workbuddy/chrome-profile/Default/History
+.workbuddy/chrome-profile/Default/History-journal
+.workbuddy/chrome-profile/Default/LOCK
+.workbuddy/chrome-profile/Default/LOG
+.workbuddy/chrome-profile/Default/Login Data
+.workbuddy/chrome-profile/Default/Login Data For Account
+.workbuddy/chrome-profile/Default/Login Data For Account-journal
+.workbuddy/chrome-profile/Default/Login Data-journal
+.workbuddy/chrome-profile/Default/Network Action Predictor
+.workbuddy/chrome-profile/Default/Network Action Predictor-journal
+.workbuddy/chrome-profile/Default/Preferences
+.workbuddy/chrome-profile/Default/PreferredApps
+.workbuddy/chrome-profile/Default/README
+.workbuddy/chrome-profile/Default/Secure Preferences
+.workbuddy/chrome-profile/Default/ServerCertificate
+.workbuddy/chrome-profile/Default/ServerCertificate-journal
+.workbuddy/chrome-profile/Default/Shortcuts
+.workbuddy/chrome-profile/Default/Shortcuts-journal
+.workbuddy/chrome-profile/Default/Top Sites
+.workbuddy/chrome-profile/Default/Top Sites-journal
+.workbuddy/chrome-profile/Default/Web Data
+.workbuddy/chrome-profile/Default/Web Data-journal
+.workbuddy/chrome-profile/Default/AutofillAiModelCache/LOCK
+.workbuddy/chrome-profile/Default/AutofillAiModelCache/LOG
+.workbuddy/chrome-profile/Default/AutofillStrikeDatabase/LOCK
+.workbuddy/chrome-profile/Default/AutofillStrikeDatabase/LOG
+.workbuddy/chrome-profile/Default/BudgetDatabase/LOCK
+.workbuddy/chrome-profile/Default/BudgetDatabase/LOG
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/data_0
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/data_1
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/data_2
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/data_3
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_00000a
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_00000b
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000002
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000003
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000004
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000005
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000006
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000007
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000008
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/f_000009
+.workbuddy/chrome-profile/Default/Cache/Cache_Data/index
+.workbuddy/chrome-profile/Default/Cache/No_Vary_Search/journal.baj
+.workbuddy/chrome-profile/Default/Cache/No_Vary_Search/snapshot.baf
+.workbuddy/chrome-profile/Default/ClientCertificates/LOCK
+.workbuddy/chrome-profile/Default/ClientCertificates/LOG
+.workbuddy/chrome-profile/Default/Code Cache/js/712c4fc5130fda7a_0
+.workbuddy/chrome-profile/Default/Code Cache/js/6603e37db9a3b13e_0
+.workbuddy/chrome-profile/Default/Code Cache/js/e82208bcbac0c9d7_0
+.workbuddy/chrome-profile/Default/Code Cache/js/index
+.workbuddy/chrome-profile/Default/Code Cache/js/index-dir/the-real-index
+.workbuddy/chrome-profile/Default/Code Cache/wasm/index
+.workbuddy/chrome-profile/Default/Code Cache/wasm/index-dir/the-real-index
+.workbuddy/chrome-profile/Default/DawnGraphiteCache/data_0
+.workbuddy/chrome-profile/Default/DawnGraphiteCache/data_1
+.workbuddy/chrome-profile/Default/DawnGraphiteCache/data_2
+.workbuddy/chrome-profile/Default/DawnGraphiteCache/data_3
+.workbuddy/chrome-profile/Default/DawnGraphiteCache/index
+.workbuddy/chrome-profile/Default/DawnWebGPUCache/data_0
+.workbuddy/chrome-profile/Default/DawnWebGPUCache/data_1
+.workbuddy/chrome-profile/Default/DawnWebGPUCache/data_2
+.workbuddy/chrome-profile/Default/DawnWebGPUCache/data_3
+.workbuddy/chrome-profile/Default/DawnWebGPUCache/index
+.workbuddy/chrome-profile/Default/Download Service/EntryDB/LOCK
+.workbuddy/chrome-profile/Default/Download Service/EntryDB/LOG
+.workbuddy/chrome-profile/Default/Extension Rules/000003.log
+.workbuddy/chrome-profile/Default/Extension Rules/CURRENT
+.workbuddy/chrome-profile/Default/Extension Rules/LOCK
+.workbuddy/chrome-profile/Default/Extension Rules/LOG
+.workbuddy/chrome-profile/Default/Extension Rules/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Extension Scripts/000003.log
+.workbuddy/chrome-profile/Default/Extension Scripts/CURRENT
+.workbuddy/chrome-profile/Default/Extension Scripts/LOCK
+.workbuddy/chrome-profile/Default/Extension Scripts/LOG
+.workbuddy/chrome-profile/Default/Extension Scripts/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Extension State/000003.log
+.workbuddy/chrome-profile/Default/Extension State/CURRENT
+.workbuddy/chrome-profile/Default/Extension State/LOCK
+.workbuddy/chrome-profile/Default/Extension State/LOG
+.workbuddy/chrome-profile/Default/Extension State/MANIFEST-000001
+.workbuddy/chrome-profile/Default/GCM Store/Encryption/000003.log
+.workbuddy/chrome-profile/Default/GCM Store/Encryption/CURRENT
+.workbuddy/chrome-profile/Default/GCM Store/Encryption/LOCK
+.workbuddy/chrome-profile/Default/GCM Store/Encryption/LOG
+.workbuddy/chrome-profile/Default/GCM Store/Encryption/MANIFEST-000001
+.workbuddy/chrome-profile/Default/GPUCache/data_0
+.workbuddy/chrome-profile/Default/GPUCache/data_1
+.workbuddy/chrome-profile/Default/GPUCache/data_2
+.workbuddy/chrome-profile/Default/GPUCache/data_3
+.workbuddy/chrome-profile/Default/GPUCache/index
+.workbuddy/chrome-profile/Default/Local Storage/leveldb/000003.log
+.workbuddy/chrome-profile/Default/Local Storage/leveldb/CURRENT
+.workbuddy/chrome-profile/Default/Local Storage/leveldb/LOCK
+.workbuddy/chrome-profile/Default/Local Storage/leveldb/LOG
+.workbuddy/chrome-profile/Default/Local Storage/leveldb/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Network/Cookies
+.workbuddy/chrome-profile/Default/Network/Cookies-journal
+.workbuddy/chrome-profile/Default/Network/Device Bound Sessions
+.workbuddy/chrome-profile/Default/Network/Device Bound Sessions-journal
+.workbuddy/chrome-profile/Default/Network/Network Persistent State
+.workbuddy/chrome-profile/Default/Network/NetworkDataMigrated
+.workbuddy/chrome-profile/Default/Network/Reporting and NEL
+.workbuddy/chrome-profile/Default/Network/Reporting and NEL-journal
+.workbuddy/chrome-profile/Default/Network/Trust Tokens
+.workbuddy/chrome-profile/Default/Network/Trust Tokens-journal
+.workbuddy/chrome-profile/Default/PersistentOriginTrials/LOCK
+.workbuddy/chrome-profile/Default/PersistentOriginTrials/LOG
+.workbuddy/chrome-profile/Default/Safe Browsing Network/NetworkDataMigrated
+.workbuddy/chrome-profile/Default/Segmentation Platform/SegmentInfoDB/LOCK
+.workbuddy/chrome-profile/Default/Segmentation Platform/SegmentInfoDB/LOG
+.workbuddy/chrome-profile/Default/Segmentation Platform/SignalDB/LOCK
+.workbuddy/chrome-profile/Default/Segmentation Platform/SignalDB/LOG
+.workbuddy/chrome-profile/Default/Segmentation Platform/SignalStorageConfigDB/LOCK
+.workbuddy/chrome-profile/Default/Segmentation Platform/SignalStorageConfigDB/LOG
+.workbuddy/chrome-profile/Default/Service Worker/CacheStorage/3f50ef806e7af8e0e2dd4fba51035ced3b915b4d/index.txt
+.workbuddy/chrome-profile/Default/Service Worker/CacheStorage/3f50ef806e7af8e0e2dd4fba51035ced3b915b4d/0838469e-441c-4be9-bc20-429549d7bc75/index
+.workbuddy/chrome-profile/Default/Service Worker/CacheStorage/3f50ef806e7af8e0e2dd4fba51035ced3b915b4d/0838469e-441c-4be9-bc20-429549d7bc75/index-dir/the-real-index
+.workbuddy/chrome-profile/Default/Service Worker/Database/000003.log
+.workbuddy/chrome-profile/Default/Service Worker/Database/CURRENT
+.workbuddy/chrome-profile/Default/Service Worker/Database/LOCK
+.workbuddy/chrome-profile/Default/Service Worker/Database/LOG
+.workbuddy/chrome-profile/Default/Service Worker/Database/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/2cc80dabc69f58b6_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/2cc80dabc69f58b6_1
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/4cb013792b196a35_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/67a473248953641b_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/67a473248953641b_1
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/ba23d8ecda68de77_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/ba23d8ecda68de77_1
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/f1cdccba37924bda_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/fa813c9ad67834ac_0
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/fa813c9ad67834ac_1
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/index
+.workbuddy/chrome-profile/Default/Service Worker/ScriptCache/index-dir/the-real-index
+.workbuddy/chrome-profile/Default/Session Storage/000003.log
+.workbuddy/chrome-profile/Default/Session Storage/CURRENT
+.workbuddy/chrome-profile/Default/Session Storage/LOCK
+.workbuddy/chrome-profile/Default/Session Storage/LOG
+.workbuddy/chrome-profile/Default/Session Storage/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Sessions/Session_13443026097257193
+.workbuddy/chrome-profile/Default/Sessions_Encrypted/Session_13443026097258185
+.workbuddy/chrome-profile/Default/Shared Dictionary/db
+.workbuddy/chrome-profile/Default/Shared Dictionary/db-journal
+.workbuddy/chrome-profile/Default/Shared Dictionary/cache/index
+.workbuddy/chrome-profile/Default/Shared Dictionary/cache/index-dir/the-real-index
+.workbuddy/chrome-profile/Default/Site Characteristics Database/000003.log
+.workbuddy/chrome-profile/Default/Site Characteristics Database/CURRENT
+.workbuddy/chrome-profile/Default/Site Characteristics Database/LOCK
+.workbuddy/chrome-profile/Default/Site Characteristics Database/LOG
+.workbuddy/chrome-profile/Default/Site Characteristics Database/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Sync Data/LevelDB/000003.log
+.workbuddy/chrome-profile/Default/Sync Data/LevelDB/CURRENT
+.workbuddy/chrome-profile/Default/Sync Data/LevelDB/LOCK
+.workbuddy/chrome-profile/Default/Sync Data/LevelDB/LOG
+.workbuddy/chrome-profile/Default/Sync Data/LevelDB/MANIFEST-000001
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/aghbiahbpaijignceidepookljebhfak/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/agimnkijcaahngcdmfeangaknmldooml/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fhihpiojkbmbpdjeoajapmgkhlnakfjf/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/fmgjjmmmlfnkbppncabfkddbjimcfncm/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/kefjledonklijopmnomlcbpllchaibag/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/mpnpojknpmmopombnjdcgaaiekajbnjb/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Icons/256.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/32.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/48.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/64.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/96.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/128.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/192.png
+.workbuddy/chrome-profile/Default/Web Applications/Manifest Resources/pommaclcbfghclhalboakcipcmmndhcj/Trusted Icons/Icons/256.png
+.workbuddy/chrome-profile/Default/WebStorage/QuotaManager
+.workbuddy/chrome-profile/Default/WebStorage/QuotaManager-journal
+.workbuddy/chrome-profile/Default/chrome_cart_db/LOCK
+.workbuddy/chrome-profile/Default/chrome_cart_db/LOG
+.workbuddy/chrome-profile/Default/commerce_subscription_db/LOCK
+.workbuddy/chrome-profile/Default/commerce_subscription_db/LOG
+.workbuddy/chrome-profile/Default/discount_infos_db/LOCK
+.workbuddy/chrome-profile/Default/discount_infos_db/LOG
+.workbuddy/chrome-profile/Default/discounts_db/LOCK
+.workbuddy/chrome-profile/Default/discounts_db/LOG
+.workbuddy/chrome-profile/Default/optimization_guide_hint_cache_store/LOCK
+.workbuddy/chrome-profile/Default/optimization_guide_hint_cache_store/LOG
+.workbuddy/chrome-profile/Default/parcel_tracking_db/LOCK
+.workbuddy/chrome-profile/Default/parcel_tracking_db/LOG
+.workbuddy/chrome-profile/Default/shared_proto_db/000003.log
+.workbuddy/chrome-profile/Default/shared_proto_db/CURRENT
+.workbuddy/chrome-profile/Default/shared_proto_db/LOCK
+.workbuddy/chrome-profile/Default/shared_proto_db/LOG
+.workbuddy/chrome-profile/Default/shared_proto_db/MANIFEST-000001
+.workbuddy/chrome-profile/Default/shared_proto_db/metadata/000003.log
+.workbuddy/chrome-profile/Default/shared_proto_db/metadata/CURRENT
+.workbuddy/chrome-profile/Default/shared_proto_db/metadata/LOCK
+.workbuddy/chrome-profile/Default/shared_proto_db/metadata/LOG
+.workbuddy/chrome-profile/Default/shared_proto_db/metadata/MANIFEST-000001
+.workbuddy/chrome-profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.db
+.workbuddy/chrome-profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.db-wal
+.workbuddy/chrome-profile/GPUPersistentCache/DawnGraphiteCache/NDWEEXLJMJ6C2FVOJVYE645YJQVCYHRX/cache.journal
+.workbuddy/chrome-profile/GrShaderCache/data_0
+.workbuddy/chrome-profile/GrShaderCache/data_1
+.workbuddy/chrome-profile/GrShaderCache/data_2
+.workbuddy/chrome-profile/GrShaderCache/data_3
+.workbuddy/chrome-profile/GrShaderCache/index
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/laya_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/manifest.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/manifest.json
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/prompt_gemma4_4b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/prompt_gemma4_12b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/prompt_gemma4_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/prompt_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/proofreader_small_expert_model_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/scam_detection_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/speech_recognition_small_expert_model_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/summarizer_gemma4_4b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/summarizer_gemma4_12b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/summarizer_gemma4_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/summarizer_nano_v3_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/summarizer_small_expert_model_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/writing_assistance_gemma4_4b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/writing_assistance_gemma4_12b_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/writing_assistance_gemma4_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/writing_assistance_solution_config.binarypb
+.workbuddy/chrome-profile/OptimizationGuideModelsManifest/1.20261108.2/_metadata/verified_contents.json
+.workbuddy/chrome-profile/Safe Browsing/ChromeExtMalware.store
+.workbuddy/chrome-profile/Safe Browsing/ChromeExtMalware.store.32_13443026305363917
+.workbuddy/chrome-profile/Safe Browsing/UrlBilling.store
+.workbuddy/chrome-profile/Safe Browsing/UrlBilling.store.4_13443026305357504
+.workbuddy/chrome-profile/Safe Browsing/UrlCsdAllowlist.store
+.workbuddy/chrome-profile/Safe Browsing/UrlCsdAllowlist.store.4_13443026305340339
+.workbuddy/chrome-profile/Safe Browsing/UrlCsdAllowlist.store.32_13443026305340553
+.workbuddy/chrome-profile/Safe Browsing/UrlCsdDownloadAllowlist.store
+.workbuddy/chrome-profile/Safe Browsing/UrlCsdDownloadAllowlist.store.32_13443026305352831
+.workbuddy/chrome-profile/Safe Browsing/UrlHighConfidenceAllowlist.store
+.workbuddy/chrome-profile/Safe Browsing/UrlHighConfidenceAllowlist.store.32_13443026305414582
+.workbuddy/chrome-profile/Safe Browsing/UrlMalBin.store
+.workbuddy/chrome-profile/Safe Browsing/UrlMalBin.store.4_13443026305382647
+.workbuddy/chrome-profile/Safe Browsing/UrlMalware.store
+.workbuddy/chrome-profile/Safe Browsing/UrlMalware.store.4_13443026305402432
+.workbuddy/chrome-profile/Safe Browsing/UrlSoceng.store
+.workbuddy/chrome-profile/Safe Browsing/UrlSoceng.store.4_13443026305428501
+.workbuddy/chrome-profile/Safe Browsing/UrlSubresourceFilter.store
+.workbuddy/chrome-profile/Safe Browsing/UrlSubresourceFilter.store.4_13443026305329185
+.workbuddy/chrome-profile/Safe Browsing/UrlSuspiciousSite.store
+.workbuddy/chrome-profile/Safe Browsing/UrlSuspiciousSite.store.4_13443026305387065
+.workbuddy/chrome-profile/Safe Browsing/UrlUws.store
+.workbuddy/chrome-profile/Safe Browsing/UrlUws.store.4_13443026305391331
+.workbuddy/chrome-profile/ShaderCache/data_0
+.workbuddy/chrome-profile/ShaderCache/data_1
+.workbuddy/chrome-profile/ShaderCache/data_2
+.workbuddy/chrome-profile/ShaderCache/data_3
+.workbuddy/chrome-profile/ShaderCache/index
+.workbuddy/chrome-profile/component_crx_cache/758b6ce8a3abf6c767d8b7f98867a86d2c745265a2adf1d2f2766799b5f31511
+.workbuddy/chrome-profile/component_crx_cache/metadata.json
+.workbuddy/chrome-profile/extensions_crx_cache/metadata.json
+.workbuddy/chrome-profile/segmentation_platform/ukm_db
+.workbuddy/chrome-profile/segmentation_platform/ukm_db-wal
+.workbuddy/memory/2026-12-29.md
+ls
