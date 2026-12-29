@@ -32,6 +32,7 @@
 
 .acct-input {
     width: 100%;
+    box-sizing: border-box;
     padding: 8px 10px;
     font-size: 0.95rem;
     border: 2px solid var(--border-color, #000);
@@ -52,6 +53,7 @@
 
 .acct-textarea {
     width: 100%;
+    box-sizing: border-box;
     resize: vertical;
     padding: 8px 10px;
     font-size: 0.9rem;
