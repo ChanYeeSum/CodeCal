@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const pwa = require('../pwa-core.js');
+const pwa = require('../assets/js/pwa-core.js');
 
 const ROOT = path.join(__dirname, '..');
 const ORIGIN = 'https://chanyeesum.github.io/CodeCal/';
@@ -80,31 +80,31 @@ manifest.icons.forEach(icon => assert.ok(fs.existsSync(path.join(ROOT, icon.src)
 assert.deepStrictEqual(pngSize('icons/pwa-192.png'), [192, 192]);
 assert.deepStrictEqual(pngSize('icons/pwa-512.png'), [512, 512]);
 
-const sw = read('sw.js');
+const sw = read('assets/js/sw.js');
 assert.ok(sw.includes("importScripts('pwa-core.js')"));
 assert.ok(sw.includes('SKIP_WAITING'));
 new vm.Script(sw, { filename: 'sw.js' });
-new vm.Script(read('pwa.js'), { filename: 'pwa.js' });
+new vm.Script(read('assets/js/pwa.js'), { filename: 'pwa.js' });
 
 const pages = [
-  ['index.html', ''],
-  ['zh-CN/index.html', '../'],
-  ['zh-CN/subscribe.html', '../'],
-  ['zh-CN/calendar-modern.html', '../'],
-  ['zh-CN/intro.html', '../'],
-  ['zh-CN/backup.html', '../'],
-  ['en/index.html', '../'],
-  ['en/subscribe.html', '../'],
-  ['en/calendar-modern.html', '../'],
-  ['en/intro.html', '../'],
-  ['en/backup.html', '../']
+  ['index.html', '', 'assets/'],
+  ['zh-CN/index.html', '../', '../../assets/'],
+  ['zh-CN/subscribe.html', '../', '../../assets/'],
+  ['zh-CN/calendar-modern.html', '../', '../../assets/'],
+  ['zh-CN/intro.html', '../', '../../assets/'],
+  ['zh-CN/backup.html', '../', '../../assets/'],
+  ['en/index.html', '../', '../../assets/'],
+  ['en/subscribe.html', '../', '../../assets/'],
+  ['en/calendar-modern.html', '../', '../../assets/'],
+  ['en/intro.html', '../', '../../assets/'],
+  ['en/backup.html', '../', '../../assets/']
 ];
-pages.forEach(function ([page, prefix]) {
+pages.forEach(function ([page, prefix, assetPrefix]) {
   const html = read(page);
   assert.ok(html.includes('href="' + prefix + 'manifest.webmanifest"'), page + ' manifest');
-  assert.ok(html.includes('href="' + prefix + 'pwa.css"'), page + ' stylesheet');
-  assert.ok(html.includes('src="' + prefix + 'pwa-core.js"'), page + ' core script');
-  assert.ok(html.includes('src="' + prefix + 'pwa.js"'), page + ' pwa script');
+  assert.ok(html.includes('href="' + assetPrefix + 'css/pwa.css"'), page + ' stylesheet');
+  assert.ok(html.includes('src="' + assetPrefix + 'js/pwa-core.js"'), page + ' core script');
+  assert.ok(html.includes('src="' + assetPrefix + 'js/pwa.js"'), page + ' pwa script');
 });
 
 console.log('pwa tests passed');

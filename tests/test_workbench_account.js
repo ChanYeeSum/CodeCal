@@ -1,6 +1,6 @@
 const assert = require('assert');
-const core = require('../contest-core.js');
-const wb = require('../workbench-core.js');
+const core = require('../assets/js/contest-core.js');
+const wb = require('../assets/js/workbench-core.js');
 
 const NOW = '2026-01-01T00:00:00+08:00'; // Thursday
 const NOW_MS = core.parseStart(NOW).getTime();

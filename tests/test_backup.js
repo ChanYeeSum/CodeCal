@@ -1,5 +1,5 @@
 const assert = require('assert');
-const backup = require('../backup-core.js');
+const backup = require('../assets/js/backup-core.js');
 
 function mockStorage(initial) {
   var map = Object.assign({}, initial || {});

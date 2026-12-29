@@ -1,6 +1,6 @@
 const assert = require('assert');
-const core = require('../contest-core.js');
-const planner = require('../contest-planner.js');
+const core = require('../assets/js/contest-core.js');
+const planner = require('../assets/js/contest-planner.js');
 
 function c(name, start, duration, url) {
   return { name, start_time: start, duration, url: url || ('https://example.com/' + name), platform: 'Codeforces' };

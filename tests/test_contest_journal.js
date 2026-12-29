@@ -1,5 +1,5 @@
 const assert = require('assert');
-const journal = require('../contest-journal.js');
+const journal = require('../assets/js/contest-journal.js');
 
 function fakeStorage(initial) {
   const store = Object.assign({}, initial || {});

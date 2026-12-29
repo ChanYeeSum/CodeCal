@@ -1,5 +1,5 @@
 const assert = require('assert');
-const accounts = require('../account-core.js');
+const accounts = require('../assets/js/account-core.js');
 
 const NOW = Date.now();
 

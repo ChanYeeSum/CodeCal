@@ -1,6 +1,6 @@
 const assert = require('assert');
-const ai = require('../ai-assistant.js');
-const core = require('../contest-core.js');
+const ai = require('../assets/js/ai-assistant.js');
+const core = require('../assets/js/contest-core.js');
 
 const NOW = '2026-01-01T00:00:00+08:00';
 

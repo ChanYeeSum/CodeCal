@@ -1,5 +1,5 @@
 const assert = require('assert');
-const share = require('../calendar-share.js');
+const share = require('../assets/js/calendar-share.js');
 
 const NOW_KEY = '2026-01-01';
 

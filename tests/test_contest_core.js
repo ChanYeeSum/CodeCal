@@ -1,5 +1,5 @@
 const assert = require('assert');
-const core = require('../contest-core.js');
+const core = require('../assets/js/contest-core.js');
 
 // 固定时间：2026-01-01 00:00:00 北京时间（UTC 2025-12-31 16:00）
 const NOW = '2026-01-01T00:00:00+08:00';

@@ -1,5 +1,5 @@
 const assert = require('assert');
-const insights = require('../calendar-insights.js');
+const insights = require('../assets/js/calendar-insights.js');
 
 const START = '2026-01-01T00:00:00+08:00';
 const END = '2026-01-03T00:00:00+08:00';
