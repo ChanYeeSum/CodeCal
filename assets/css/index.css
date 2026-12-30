@@ -444,29 +444,34 @@ body {
     white-space: nowrap;
 }
 
-.favorite-btn,
-.copy-btn {
+/* 竞赛卡片右上角图标按钮：统一新粗野主义基样式（硬边框 + 偏移阴影） */
+.card-actions .icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 36px;
     height: 36px;
     padding: 0;
-    background: var(--card-background);
-    color: var(--text-color);
-    border: 2px solid var(--border-color);
-    border-radius: 6px;
+    background: var(--card-background, #fff);
+    color: var(--text-color, #2B2D42);
+    border: 2px solid var(--border-color, #000);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0 var(--border-color, #000);
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 1rem;
     line-height: 1;
+    font-weight: 700;
 }
 
-.favorite-btn:hover,
-.copy-btn:hover {
+.card-actions .icon-btn:hover:not(:disabled) {
     transform: translate(-1px, -1px);
-    background: var(--background-color);
-    box-shadow: 2px 2px 0 var(--border-color);
+    box-shadow: 4px 4px 0 var(--border-color, #000);
+}
+
+.card-actions .icon-btn:focus-visible {
+    outline: 3px solid var(--accent-color, #FF4D6D);
+    outline-offset: 2px;
 }
 
 .favorite-btn.active {
@@ -490,6 +495,14 @@ body {
     display: flex;
     gap: 6px;
     flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+    .card-actions .icon-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
 }
 
 .status-banner {
@@ -1124,8 +1137,6 @@ body {
 
 .filter-btn:focus-visible,
 .action-btn:focus-visible,
-.favorite-btn:focus-visible,
-.copy-btn:focus-visible,
 .search-clear:focus-visible,
 .theme-toggle:focus-visible,
 .contest-link:focus-visible,
@@ -1282,8 +1293,7 @@ body {
     .filter-btn,
     .action-btn,
     .contest-link,
-    .favorite-btn,
-    .copy-btn {
+    .card-actions .icon-btn {
         transition: none;
         transform: none;
     }
@@ -1747,6 +1757,36 @@ body {
     font-weight: 700;
 }
 
+.availability-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px 0;
+}
+
+.availability-chip {
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-color);
+    background: var(--background-color);
+    border: 2px solid var(--border-color);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--border-color);
+    cursor: pointer;
+}
+
+.availability-chip:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.availability-chip:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
 .availability-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -1823,29 +1863,6 @@ body {
    路线 R：参赛记录与赛后回顾
    新粗野主义：硬边框 + 偏移阴影
    ============================================ */
-
-.journal-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 1.1rem;
-    line-height: 1;
-    font-weight: 700;
-    color: var(--text-color, #2B2D42);
-    background: var(--card-background, #fff);
-    border: 2px solid var(--border-color, #000);
-    border-radius: 8px;
-    box-shadow: 3px 3px 0 var(--border-color, #000);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-}
-
-.journal-btn:hover:not(:disabled) {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--border-color, #000);
-}
 
 .journal-status-planned {
     background: #FEF3C7;
@@ -1982,7 +1999,6 @@ body {
     display: none;
 }
 
-.journal-btn:focus-visible,
 .journal-note-input:focus-visible,
 .journal-edit > summary:focus-visible {
     outline: 3px solid var(--accent-color, #FF4D6D);
@@ -1990,12 +2006,6 @@ body {
 }
 
 @media (max-width: 640px) {
-    .journal-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 1rem;
-    }
-
     .journal-note-display {
         font-size: 0.78rem;
         margin: 6px 10px 4px;
@@ -2094,14 +2104,6 @@ body {
     background: var(--accent-color, #4f46e5);
     color: #fff;
     border-color: var(--accent-color, #4f46e5);
-}
-
-@media (max-width: 640px) {
-    .metric-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 1rem;
-    }
 }
 
 /* ===== Workbench ===== */

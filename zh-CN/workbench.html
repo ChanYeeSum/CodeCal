@@ -303,6 +303,7 @@
         createApp({
             data() {
                 return {
+                    aiPanel: null,
                     contests: [],
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                     updateTime: '',
@@ -419,7 +420,7 @@
                 this.fetchContests();
                 this.clockTimer = setInterval(() => { this.nowTs = Date.now(); }, 30000);
                 if (window.CodeCalAI) {
-                    window.CodeCalAI.init({
+                    this.aiPanel = window.CodeCalAI.init({
                         lang: 'zh',
                         getContests: () => this.contests,
                         getFavorites: () => this.favorites,
@@ -595,8 +596,8 @@
                     showToast('已导出 ' + list.length + ' 场比赛');
                 },
                 openAIPlan() {
-                    if (!window.CodeCalAI) return;
-                    window.CodeCalAI.open();
+                    if (!this.aiPanel) return;
+                    this.aiPanel.open();
                     setTimeout(function () {
                         var input = document.querySelector('#ai-input');
                         if (input) input.value = '根据我的收藏和可用时间，推荐本周参赛安排';

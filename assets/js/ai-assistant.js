@@ -1090,6 +1090,7 @@
 
     function syncForm() {
       el.base.value = memoryConfig.baseUrl;
+      el.modelCustom.value = memoryConfig.model;
       applyModelUi();
       el.key.value = memoryKey;
     }
