@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31 01:53:13",
+  "generated_at": "2026-12-31 07:53:34",
   "timezone": "Asia/Shanghai",
   "overall": "ok",
   "contests_total": 46,
@@ -24,35 +24,35 @@
       "platform": "Codeforces",
       "status": "ok",
       "contest_count": 3,
-      "checked_at": "2026-12-31 01:53:10",
+      "checked_at": "2026-12-31 07:53:30",
       "error": null
     },
     {
       "platform": "LeetCode",
       "status": "ok",
       "contest_count": 5,
-      "checked_at": "2026-12-31 01:53:10",
+      "checked_at": "2026-12-31 07:53:30",
       "error": null
     },
     {
       "platform": "NowCoder",
       "status": "ok",
       "contest_count": 14,
-      "checked_at": "2026-12-31 01:53:11",
+      "checked_at": "2026-12-31 07:53:32",
       "error": null
     },
     {
       "platform": "luogu",
       "status": "ok",
       "contest_count": 17,
-      "checked_at": "2026-12-31 01:53:13",
+      "checked_at": "2026-12-31 07:53:33",
       "error": null
     },
     {
       "platform": "AtCoder",
       "status": "ok",
       "contest_count": 7,
-      "checked_at": "2026-12-31 01:53:13",
+      "checked_at": "2026-12-31 07:53:34",
       "error": null
     }
   ]
