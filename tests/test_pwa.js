@@ -20,7 +20,7 @@ function pngSize(relative) {
 // --- 缓存基础配置 ---
 assert.strictEqual(pwa.CACHE_PREFIX, 'codecal-pwa-');
 assert.ok(pwa.CACHE_NAME.startsWith(pwa.CACHE_PREFIX));
-assert.ok(['codecal-pwa-v1', 'codecal-pwa-v2', 'codecal-pwa-v3'].includes(pwa.CACHE_NAME), 'cache version should be v1..v3: ' + pwa.CACHE_NAME);
+assert.ok(['codecal-pwa-v1', 'codecal-pwa-v2', 'codecal-pwa-v3', 'codecal-pwa-v4'].includes(pwa.CACHE_NAME), 'cache version should be bumped when the app shell changes: ' + pwa.CACHE_NAME);
 assert.ok(pwa.APP_SHELL.length > 0);
 pwa.APP_SHELL.forEach(function (rel) {
   assert.ok(fs.existsSync(path.join(ROOT, rel)), 'precache asset missing: ' + rel);

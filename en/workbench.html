@@ -303,6 +303,7 @@
         createApp({
             data() {
                 return {
+                    aiPanel: null,
                     contests: [],
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                     updateTime: '',
@@ -419,7 +420,7 @@
                 this.fetchContests();
                 this.clockTimer = setInterval(() => { this.nowTs = Date.now(); }, 30000);
                 if (window.CodeCalAI) {
-                    window.CodeCalAI.init({
+                    this.aiPanel = window.CodeCalAI.init({
                         lang: 'en',
                         getContests: () => this.contests,
                         getFavorites: () => this.favorites,
@@ -595,8 +596,8 @@
                     showToast('Exported ' + list.length + ' contests');
                 },
                 openAIPlan() {
-                    if (!window.CodeCalAI) return;
-                    window.CodeCalAI.open();
+                    if (!this.aiPanel) return;
+                    this.aiPanel.open();
                     setTimeout(function () {
                         var input = document.querySelector('#ai-input');
                         if (input) input.value = 'Recommend this week plan based on my favorites and availability';

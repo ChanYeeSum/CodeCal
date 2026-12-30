@@ -28,7 +28,7 @@
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     <link rel="stylesheet" href="../assets/css/calendar.css">
-    <link rel="stylesheet" href="../assets/css/index.css?v=3">
+    <link rel="stylesheet" href="../assets/css/index.css?v=4">
     <link rel="stylesheet" href="../assets/css/platform-tag.css">
     <link rel="stylesheet" href="../assets/css/ai-assistant.css">
 </head>
@@ -181,6 +181,9 @@
 
         <details class="availability-panel">
             <summary class="availability-summary">🗓 每周可参赛时间 <span class="availability-configured" v-if="availabilityConfigured">已配置</span></summary>
+            <div class="availability-presets">
+                <button class="availability-chip" type="button" v-for="preset in availabilityPresets" :key="preset.id" @click="applyAvailabilityPreset(preset)">{{ preset.label }}</button>
+            </div>
             <div class="availability-grid">
                 <div class="availability-row" v-for="day in availabilityDays" :key="day.key">
                     <span class="availability-day-label">{{ day.label }}</span>
@@ -437,6 +440,12 @@
                     favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
                     plannerStore: plannerStore,
                     availability: plannerStore ? draftOfAvailability(plannerStore.load()) : emptyAvailabilityDraft(),
+                    availabilityPresets: [
+                        { id: 'all-day', label: '全天', start: '00:00', end: '23:59' },
+                        { id: 'morning', label: '上午', start: '08:00', end: '12:00' },
+                        { id: 'afternoon', label: '下午', start: '13:00', end: '18:00' },
+                        { id: 'evening', label: '晚上', start: '19:00', end: '23:59' }
+                    ],
                     availabilityDays: [
                         { key: 'monday', label: '周一' },
                         { key: 'tuesday', label: '周二' },
@@ -451,6 +460,7 @@
                     journalFilter: 'all',
                     journalEditing: null,
                     journalDrafts: {},
+                    journalRefreshTick: 0,
                     metricEditing: null,
                     metricDrafts: {},
                     metricRefreshTick: 0,
@@ -529,6 +539,8 @@
                     return this.conflictList.length;
                 },
                 journalEntriesMap() {
+                    // journalRefreshTick 由 setJournalStatus / saveJournalNote 递增，使此 computed 在保存后重新求值
+                    void this.journalRefreshTick;
                     return journalStore ? journalStore.list() : {};
                 },
                 metricEntriesMap() {
@@ -742,6 +754,14 @@
                 availabilityOf(contest) {
                     return this.availabilityMap[contest.url] || 'unknown';
                 },
+                applyAvailabilityPreset(preset) {
+                    this.availability = emptyAvailabilityDraft();
+                    this.availabilityDays.forEach(function (day) {
+                        this.availability.days[day.key].start = preset.start;
+                        this.availability.days[day.key].end = preset.end;
+                    }, this);
+                    showToast('已按「' + preset.label + '」填充，可再逐日微调后保存');
+                },
                 saveAvailability() {
                     if (!this.plannerStore) return;
                     const normalized = window.CodeCalPlanner.normalizeAvailability(this.availability);
@@ -822,6 +842,7 @@
                     var entry = this.journalEntriesMap[url] || { status: 'planned', note: '', updatedAt: '' };
                     journalStore.set(url, { status: status, note: entry.note });
                     this.journalDrafts[url] = { note: entry.note };
+                    this.journalRefreshTick++;
                     showToast(status === 'attended' ? '已标记为参加' : status === 'skipped' ? '已标记为跳过' : '已标记为计划参加');
                 },
                 saveJournalNote(contest) {
@@ -832,6 +853,7 @@
                     if (note.length > 500) note = note.slice(0, 500);
                     journalStore.set(url, { status: entry.status, note: note });
                     this.journalEditing = null;
+                    this.journalRefreshTick++;
                     showToast('备注已保存');
                 },
                 cycleJournalFilter() {

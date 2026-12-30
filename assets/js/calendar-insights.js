@@ -58,16 +58,9 @@
     (contests || []).forEach(function (contest) {
       var window = getContestWindow(contest);
       if (!window) return;
-      var overlapStart = Math.max(window.startMs, range.fromMs);
-      var overlapEnd = Math.min(window.endMs, range.toMs);
-      if (overlapStart >= overlapEnd) return;
-      var current = dayStartMs(overlapStart);
-      while (current !== null && current < overlapEnd) {
-        var dayKey = core.getDateKey(current);
-        if (Object.prototype.hasOwnProperty.call(counts, dayKey)) {
-          counts[dayKey] += 1;
-        }
-        current += core.DAY_MS;
+      var dayKey = core.getDateKey(window.startMs);
+      if (Object.prototype.hasOwnProperty.call(counts, dayKey)) {
+        counts[dayKey] += 1;
       }
     });
 

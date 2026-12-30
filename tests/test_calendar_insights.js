@@ -20,17 +20,17 @@ const CONTESTS = [
   null
 ];
 
-// --- 按日密度（北京时间自然日，跨日与半开区间） ---
+// --- 按日密度（北京时间自然日，按开赛日归属，半开区间） ---
 const density = insights.buildDayDensity(CONTESTS, START, END);
 assert.deepStrictEqual(density, [
   { dateKey: '2026-01-01', count: 4, level: 3 },
-  { dateKey: '2026-01-02', count: 2, level: 2 }
+  { dateKey: '2026-01-02', count: 1, level: 1 }
 ]);
 assert.deepStrictEqual(insights.buildDayDensity(CONTESTS, 'bad', END), []);
 assert.deepStrictEqual(insights.buildDayDensity(CONTESTS, END, START), []);
 assert.deepStrictEqual(insights.buildDayDensity(CONTESTS, undefined, END), []);
 
-// 端点相接不重复计数：结束于 2026-01-01 00:00 的比赛不计入当天
+// 跨日比赛只计入开赛当天：2025-12-31 开赛、2026-01-01 00:00 结束的不计入范围内任何一天
 const edge = insights.buildDayDensity(
   [contest('Edge', '2025-12-31 22:00:00', '2小时0分钟', 'https://example.com/edge')],
   START, END
