@@ -7,13 +7,4 @@ X-WR-CALNAME:CodeCal NowCoder 比赛
 X-WR-TIMEZONE:Asia/Shanghai
 REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
-BEGIN:VEVENT
-UID:https___ac_nowcoder_com_acm_contest_144751_from_acm_calendar@codecal
-DTSTAMP:20261231T070400Z
-DTSTART:20261231T130000Z
-DTEND:20261231T160500Z
-SUMMARY:牛客2026跨年场
-DESCRIPTION:平台：NowCoder\n比赛链接：https://ac.nowcoder.com/acm/contest/144751?from=acm_calendar
-URL:https://ac.nowcoder.com/acm/contest/144751?from=acm_calendar
-END:VEVENT
 END:VCALENDAR
