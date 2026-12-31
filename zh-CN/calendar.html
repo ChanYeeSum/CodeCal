@@ -9,6 +9,9 @@
     <meta name="theme-color" content="#4f46e5">
     <title>近15天到未来一个月的比赛日历</title>
     <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/timezone-core.js"></script>
+    <script src="../assets/js/timezone-ui.js"></script>
+    <script src="../assets/js/contest-core.js"></script>
     <script src="../assets/js/pwa-core.js" defer></script>
     <script src="../assets/js/pwa.js" defer></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -73,7 +76,10 @@
                     }
                 },
                 initCalendar() {
+                    const tzUI = window.CodeCalTzUI;
+                    const calendarTz = tzUI ? tzUI.fullCalendarTimeZone() : 'Asia/Shanghai';
                     this.calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+                        timeZone: calendarTz,
                         initialView: 'timeGridWeek',
                         nowIndicator: true,
                         nowIndicatorClassNames: ['fc-timegrid-now'],
@@ -94,15 +100,19 @@
                                 }, 5 * 60 * 1000); // 每5分钟更新一次
                             }
                         },
-                        events: this.contests.map(contest => ({
-                            title: contest.name,
-                            start: new Date(contest.start_time),
-                            end: new Date(new Date(contest.start_time).getTime() + contest.duration * 60000),
-                            extendedProps: {
-                                platform: contest.platform,
-                                url: contest.url
-                            }
-                        })),
+                        events: this.contests.map(contest => {
+                            const start = window.CodeCalCore ? window.CodeCalCore.parseStart(contest.start_time) : new Date(contest.start_time);
+                            const end = start ? new Date(start.getTime() + (window.CodeCalCore ? window.CodeCalCore.parseDurationMs(contest.duration) : 0)) : null;
+                            return {
+                                title: contest.name,
+                                start: start,
+                                end: end,
+                                extendedProps: {
+                                    platform: contest.platform,
+                                    url: contest.url
+                                }
+                            };
+                        }),
                         eventContent: this.renderEventContent,
                         headerToolbar: {
                             left: 'prev,next today',

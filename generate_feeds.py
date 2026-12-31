@@ -44,17 +44,28 @@ def _to_utc_ics(dt):
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
+def _parse_utc_start(raw_start):
+    """解析 contests.json 中的 UTC ISO 8601 字符串，返回带时区的 datetime。"""
+    try:
+        # 格式: 2027-01-24T20:00:00Z
+        dt = datetime.strptime(raw_start, "%Y-%m-%dT%H:%M:%SZ")
+        return dt.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def filter_future_contests(contests, now=None):
     """Return future contests with start_dt/end_dt, sorted by start time."""
-    now = now or datetime.now(SHANGHAI_TZ)
+    now = now or datetime.now(timezone.utc)
     result = []
     for contest in contests or []:
         if not isinstance(contest, dict):
             continue
         try:
             raw_start = str(contest.get("start_time", "")).strip()
-            start = datetime.strptime(raw_start, "%Y-%m-%d %H:%M:%S")
-            start = SHANGHAI_TZ.localize(start)
+            start = _parse_utc_start(raw_start)
+            if start is None:
+                continue
         except (TypeError, ValueError):
             continue
         if start < now:
@@ -117,8 +128,10 @@ def check_quality(contests, now=None):
             missing += 1
             continue
         try:
-            start = datetime.strptime(str(contest["start_time"]).strip(), "%Y-%m-%d %H:%M:%S")
-            start = SHANGHAI_TZ.localize(start)
+            start = _parse_utc_start(str(contest["start_time"]).strip())
+            if start is None:
+                bad_time += 1
+                continue
         except (TypeError, ValueError):
             bad_time += 1
             continue
@@ -159,7 +172,7 @@ def build_status(contests, health=None, now=None):
         feeds[key] = len(selected)
     platforms = list(health or [])
     return {
-        "generated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "timezone": STATUS_TIMEZONE,
         "overall": overall_status(platforms),
         "contests_total": len(contests or []),

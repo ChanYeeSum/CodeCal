@@ -82,10 +82,11 @@ class ContestFetcher:
                 start_time = contest['startTimeSeconds']
                 if start_time >= now_timestamp and start_time <= one_month_later_timestamp:
                     contest_time = datetime.datetime.fromtimestamp(contest['startTimeSeconds'], self.timezone)
+                    utc_time = contest_time.astimezone(pytz.UTC)
                     future_contests.append({
                         'platform': 'Codeforces',
                         'name': contest['name'],
-                        'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                         'duration': f"{contest['durationSeconds'] // 3600}小时{(contest['durationSeconds'] % 3600) // 60}分钟",
                         'url': f"https://codeforces.com/contest/{contest['id']}"
                     })
@@ -137,6 +138,7 @@ class ContestFetcher:
                 start_timestamp = contest.get('startTime')
                 if start_timestamp and int(start_timestamp) >= now_timestamp and int(start_timestamp) <= one_month_later_timestamp:
                     contest_time = datetime.datetime.fromtimestamp(int(start_timestamp), self.timezone)
+                    utc_time = contest_time.astimezone(pytz.UTC)
                     # LeetCode的duration字段是以分钟为单位的
                     duration_mins = int(contest.get('duration', 90))  # 默认90分钟
                     
@@ -147,7 +149,7 @@ class ContestFetcher:
                     future_contests.append({
                         'platform': 'LeetCode',
                         'name': contest.get('title', 'Unknown Contest'),
-                        'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                         'duration': f"{duration_mins // 60}小时{duration_mins % 60}分钟",
                         'url': f"https://leetcode.com/contest/{contest.get('titleSlug', '')}"
                     })
@@ -273,6 +275,7 @@ class ContestFetcher:
                     # 将时间戳转换为带时区的 datetime 对象
                     contest_time = datetime.datetime.fromtimestamp(int(start_time_str) / 1000, self.timezone)
                     end_time = datetime.datetime.fromtimestamp(int(end_time_str) / 1000, self.timezone)
+                    utc_time = contest_time.astimezone(pytz.UTC)
                     
                     # 计算持续时间
                     duration_seconds = (end_time - contest_time).total_seconds()
@@ -284,7 +287,7 @@ class ContestFetcher:
                         future_contests.append({
                             'platform': 'NowCoder',
                             'name': contest.get('contestName', 'Unknown Contest'),
-                            'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                            'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                             'duration': f"{hours}小时{minutes}分钟",
                             'url': contest.get('link','https://ac.nowcoder.com/acm/contest/vip-index')
                         })
@@ -350,12 +353,15 @@ class ContestFetcher:
                             
                         start_time_str = start_time_match.group(1)
                         contest_time = datetime.datetime.strptime(start_time_str, "%Y-%m-%d %H:%M")
+                        contest_time = self.timezone.localize(contest_time)
+                        utc_time = contest_time.astimezone(pytz.UTC)
                         
                         # 提取结束时间以计算持续时间
                         end_time_match = re.search(r'-\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})', time_text)
                         if end_time_match:
                             end_time_str = end_time_match.group(1)
                             end_time = datetime.datetime.strptime(end_time_str, "%Y-%m-%d %H:%M")
+                            end_time = self.timezone.localize(end_time)
                             duration_seconds = (end_time - contest_time).total_seconds()
                             hours = int(duration_seconds // 3600)
                             minutes = int((duration_seconds % 3600) // 60)
@@ -372,7 +378,7 @@ class ContestFetcher:
                             future_contests.append({
                                 'platform': '计蒜客',
                                 'name': title,
-                                'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                                'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                                 'duration': duration,
                                 'url': url
                             })
@@ -441,6 +447,7 @@ class ContestFetcher:
                     # 洛谷的时间戳是秒级的
                     if start_time >= now_timestamp and start_time <= one_month_later_timestamp:
                         contest_time = datetime.datetime.fromtimestamp(start_time, self.timezone)
+                        utc_time = contest_time.astimezone(pytz.UTC)
                         duration_seconds = end_time - start_time
                         hours = duration_seconds // 3600
                         minutes = (duration_seconds % 3600) // 60
@@ -448,7 +455,7 @@ class ContestFetcher:
                         future_contests.append({
                             'platform': 'luogu',
                             'name': contest.get('name', 'Unknown Contest'),
-                            'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                            'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                             'duration': f"{hours}小时{minutes}分钟",
                             'url': f"https://www.luogu.com.cn/contest/{contest.get('id')}"
                         })
@@ -509,25 +516,26 @@ class ContestFetcher:
     
                     title = title_elem.text.strip()
                     contest_url = f"https://atcoder.jp{title_elem['href']}"
-    
+
                     # 获取比赛时长
                     duration_elem = contest.select_one('td:nth-child(3)')
                     if not duration_elem:
                         continue
-    
+
                     duration_str = duration_elem.text.strip()
                     duration_parts = duration_str.split(':')
                     if len(duration_parts) != 2:
                         continue
-    
+
                     hours = int(duration_parts[0])
                     minutes = int(duration_parts[1])
                     duration = f"{hours}小时{minutes}分钟"
-    
+
+                    utc_time = contest_time.astimezone(pytz.UTC)
                     future_contests.append({
                         'platform': 'AtCoder',
                         'name': title,
-                        'start_time': contest_time.strftime('%Y-%m-%d %H:%M:%S'),
+                        'start_time': utc_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                         'duration': duration,
                         'url': contest_url
                     })
@@ -547,7 +555,7 @@ class ContestFetcher:
             'platform': platform,
             'status': status,
             'contest_count': count,
-            'checked_at': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'checked_at': datetime.datetime.now(pytz.UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'error': error,
         }
 
@@ -613,7 +621,7 @@ class ContestFetcher:
 
             start_time = contest["start_time"].strip()
             try:
-                datetime.datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+                datetime.datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%SZ")
             except ValueError:
                 continue
 
@@ -652,7 +660,7 @@ class ContestFetcher:
         fresh_cleaned = self.clean_contests(fresh)
         existing_cleaned = self.clean_contests(existing)
         fresh_platforms = {c["platform"] for c in fresh_cleaned}
-        now_str = datetime.datetime.now(self.timezone).strftime("%Y-%m-%d %H:%M:%S")
+        now_str = datetime.datetime.now(pytz.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         retained = [
             c for c in existing_cleaned
             if c["platform"] not in fresh_platforms and c["start_time"] >= now_str
@@ -680,7 +688,7 @@ class ContestFetcher:
                 pass
 
         out = {
-            'last_updated': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'last_updated': datetime.datetime.now(pytz.UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'contests': contests
         }
 
@@ -697,7 +705,7 @@ class ContestFetcher:
         health = health if health is not None else self.last_health
         path = Path(health_file) if health_file else Path(self.health_file)
         snapshot = {
-            'generated_at': datetime.datetime.now(self.timezone).strftime('%Y-%m-%d %H:%M:%S'),
+            'generated_at': datetime.datetime.now(pytz.UTC).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'platforms': health or [],
         }
         try:

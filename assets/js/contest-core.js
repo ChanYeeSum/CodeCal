@@ -7,13 +7,17 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  var BEIJING_OFFSET = '+08:00';
+  var tz = (typeof window !== 'undefined' && window.CodeCalTimezone) ? window.CodeCalTimezone : null;
   var DAY_MS = 24 * 60 * 60 * 1000;
   var DEFAULT_DURATION_MS = 2 * 60 * 60 * 1000;
   var DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-  var START_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
+  // 统一时间解析：优先使用 timezone-core（支持 UTC ISO 8601 与 legacy naive 北京时间）
   function parseStart(value) {
+    if (tz && tz.parseStart) {
+      return tz.parseStart(value);
+    }
+    // 降级：无 timezone-core 时的兜底解析
     if (value instanceof Date) {
       return isNaN(value.getTime()) ? null : new Date(value.getTime());
     }
@@ -23,9 +27,6 @@
     if (typeof value !== 'string') return null;
     var trimmed = value.trim();
     if (!trimmed) return null;
-    if (START_PATTERN.test(trimmed)) {
-      return new Date(trimmed.replace(' ', 'T') + BEIJING_OFFSET);
-    }
     var parsed = new Date(trimmed);
     return isNaN(parsed.getTime()) ? null : parsed;
   }
@@ -36,11 +37,15 @@
     return date ? date.getTime() : null;
   }
 
-  function getParts(value) {
+  function getParts(value, timeZone) {
     var date = parseStart(value);
     if (!date) return null;
+    var zone = timeZone || (tz ? tz.BEIJING_ZONE : 'Asia/Shanghai');
+    if (tz && tz.getParts) {
+      return tz.getParts(value, zone);
+    }
     var parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Shanghai',
+      timeZone: zone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -54,43 +59,56 @@
       map[part.type] = Number(part.value);
     });
     return {
-      year: map.year,
-      month: map.month,
-      day: map.day,
-      hour: map.hour,
-      minute: map.minute,
-      second: map.second
+      year: map.year, month: map.month, day: map.day,
+      hour: map.hour, minute: map.minute, second: map.second
     };
   }
 
-  function getDateKey(value) {
-    var p = getParts(value);
+  function getDateKey(value, timeZone) {
+    var p = getParts(value, timeZone);
     if (!p) return '';
     return p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
   }
 
-  function dateKeyToTimestamp(key) {
+  /**
+   * 把 "YYYY-MM-DD" 日期键转换为指定时区的午夜时间戳。
+   * 若未传入 timeZone，默认按北京时间（保持与 legacy naive 数据兼容）。
+   */
+  function dateKeyToTimestamp(key, timeZone) {
     if (typeof key !== 'string') return null;
     var match = DATE_KEY_PATTERN.exec(key.trim());
     if (!match) return null;
     var year = Number(match[1]);
     var month = Number(match[2]);
     var day = Number(match[3]);
-    var utc = Date.UTC(year, month - 1, day);
-    var check = new Date(utc);
-    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    var zone = timeZone || (tz ? tz.BEIJING_ZONE : 'Asia/Shanghai');
+    // 在目标时区构造午夜时间，再转回 UTC 时间戳
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(new Date(Date.UTC(year, month - 1, day, 12)));
+    var map = {};
+    parts.forEach(function (p) { map[p.type] = Number(p.value); });
+    var localMidnight = new Date(
+      map.year, map.month - 1, map.day, 0, 0, 0, 0
+    );
+    // 校验
+    if (localMidnight.getFullYear() !== year || localMidnight.getMonth() !== month - 1 || localMidnight.getDate() !== day) {
       return null;
     }
-    return new Date(key.trim() + 'T00:00:00' + BEIJING_OFFSET).getTime();
+    return localMidnight.getTime();
   }
 
-  function diffDateKeys(targetKey, baseKey) {
+  function diffDateKeys(targetKey, baseKey, timeZone) {
     var targetMatch = DATE_KEY_PATTERN.exec(targetKey || '');
     var baseMatch = DATE_KEY_PATTERN.exec(baseKey || '');
     if (!targetMatch || !baseMatch) return null;
-    var target = Date.UTC(Number(targetMatch[1]), Number(targetMatch[2]) - 1, Number(targetMatch[3]));
-    var base = Date.UTC(Number(baseMatch[1]), Number(baseMatch[2]) - 1, Number(baseMatch[3]));
-    return Math.round((target - base) / DAY_MS);
+    var targetMs = dateKeyToTimestamp(targetMatch[0], timeZone);
+    var baseMs = dateKeyToTimestamp(baseMatch[0], timeZone);
+    if (targetMs === null || baseMs === null) return null;
+    return Math.round((targetMs - baseMs) / DAY_MS);
   }
 
   function parseDurationMs(duration) {
@@ -123,7 +141,7 @@
     return zhParts.join(' ') || '2 小时';
   }
 
-  function getStatus(contest, now) {
+  function getStatus(contest, now, timeZone) {
     var nowMs = toTimestamp(now);
     var start = contest && parseStart(contest.start_time);
     if (!start || nowMs === null) {
@@ -137,7 +155,7 @@
     if (nowMs >= endMs) {
       return { kind: 'ended', daysUntil: null, startMs: startMs, endMs: endMs };
     }
-    var diff = diffDateKeys(getDateKey(startMs), getDateKey(nowMs));
+    var diff = diffDateKeys(getDateKey(startMs, timeZone), getDateKey(nowMs, timeZone), timeZone);
     var kind = 'upcoming';
     if (diff !== null && diff <= 0) kind = 'today';
     else if (diff === 1) kind = 'tomorrow';
@@ -162,7 +180,7 @@
     return '';
   }
 
-  function getCountdown(contest, now, lang) {
+  function getCountdown(contest, now, lang, timeZone) {
     var nowMs = toTimestamp(now);
     var start = contest && parseStart(contest.start_time);
     if (!start || nowMs === null) return { kind: 'unknown', text: '' };
@@ -232,12 +250,14 @@
   function filterByDateRange(contests, options) {
     options = options || {};
     var preset = options.preset || 'all';
+    var storage = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    var timeZone = options.timeZone || (tz ? tz.resolveTimeZone(tz.getMode(storage), null) : 'Asia/Shanghai');
     var nowMs = toTimestamp(options.now);
     if (nowMs === null) nowMs = Date.now();
     var list = (contests || []).filter(function (contest) {
       return contest && typeof contest === 'object';
     });
-    var todayStart = dateKeyToTimestamp(getDateKey(nowMs));
+    var todayStart = dateKeyToTimestamp(getDateKey(nowMs, timeZone), timeZone);
     var fromMs = null;
     var toMs = null;
     var upperExclusive = null;
@@ -252,8 +272,8 @@
       fromMs = todayStart;
       upperExclusive = todayStart + 30 * DAY_MS;
     } else if (preset === 'custom') {
-      fromMs = dateKeyToTimestamp(options.from);
-      toMs = dateKeyToTimestamp(options.to);
+      fromMs = dateKeyToTimestamp(options.from, timeZone);
+      toMs = dateKeyToTimestamp(options.to, timeZone);
       if (toMs !== null) toMs += DAY_MS - 1;
     }
 
@@ -287,6 +307,8 @@
 
   function filterContests(contests, options) {
     options = options || {};
+    var storage = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    var timeZone = options.timeZone || (tz ? tz.resolveTimeZone(tz.getMode(storage), null) : 'Asia/Shanghai');
     var nowMs = toTimestamp(options.now);
     if (nowMs === null) nowMs = Date.now();
     var platform = options.platform || 'all';
@@ -312,34 +334,37 @@
 
     if (options.timeRange === 'ongoing') {
       list = list.filter(function (contest) {
-        return getStatus(contest, nowMs).kind === 'ongoing';
+        return getStatus(contest, nowMs, timeZone).kind === 'ongoing';
       });
     } else {
       list = filterByDateRange(list, {
         preset: options.timeRange || 'all',
         from: options.from,
         to: options.to,
-        now: nowMs
+        now: nowMs,
+        timeZone: timeZone
       });
     }
 
     return sortContests(list, options.sortBy || 'time');
   }
 
-  function getStats(contests, now) {
+  function getStats(contests, now, timeZone) {
     var nowMs = toTimestamp(now);
     if (nowMs === null) nowMs = Date.now();
-    var todayKey = getDateKey(nowMs);
-    var todayStart = dateKeyToTimestamp(todayKey);
+    var storage = (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null;
+    var zone = timeZone || (tz ? tz.resolveTimeZone(tz.getMode(storage), null) : 'Asia/Shanghai');
+    var todayKey = getDateKey(nowMs, zone);
+    var todayStart = dateKeyToTimestamp(todayKey, zone);
     var weekEnd = todayStart + 7 * DAY_MS;
     var stats = { total: 0, ongoing: 0, today: 0, next7Days: 0 };
     (contests || []).forEach(function (contest) {
       if (!contest || typeof contest !== 'object') return;
       stats.total++;
       var startMs = startMsOf(contest);
-      var status = getStatus(contest, nowMs);
+      var status = getStatus(contest, nowMs, zone);
       if (status.kind === 'ongoing') stats.ongoing++;
-      if (startMs !== null && getDateKey(startMs) === todayKey) stats.today++;
+      if (startMs !== null && getDateKey(startMs, zone) === todayKey) stats.today++;
       if (startMs !== null && startMs >= todayStart && startMs < weekEnd && status.kind !== 'ended') {
         stats.next7Days++;
       }
@@ -462,6 +487,7 @@
     parseStart: parseStart,
     getParts: getParts,
     getDateKey: getDateKey,
+    dateKeyToTimestamp: dateKeyToTimestamp,
     diffDateKeys: diffDateKeys,
     parseDurationMs: parseDurationMs,
     formatDuration: formatDuration,

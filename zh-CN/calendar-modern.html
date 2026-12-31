@@ -26,6 +26,8 @@
   <!-- 样式 -->
   <link rel="stylesheet" href="../assets/css/calendar-modern.css">
   <link rel="stylesheet" href="../assets/css/platform-tag-modern.css">
+  <script src="../assets/js/timezone-core.js"></script>
+  <script src="../assets/js/timezone-ui.js"></script>
   <script src="../assets/js/contest-time.js"></script>
   <script src="../assets/js/contest-favorites.js"></script>
   <script src="../assets/js/contest-core.js"></script>
@@ -267,6 +269,7 @@
           favorites: (window.CodeCalFavorites ? window.CodeCalFavorites.list() : []),
           sidebarExpanded: window.innerWidth > 1024,
           currentYear: new Date().getFullYear(),
+          timeZone: (window.CodeCalTzUI ? window.CodeCalTzUI.fullCalendarTimeZone() : 'Asia/Shanghai'),
           platforms: [
             { id: 'all', name: '全部平台', color: '#4f46e5' },
             { id: 'Codeforces', name: 'Codeforces', color: '#3b82f6' },
@@ -311,7 +314,7 @@
           if (!range || !window.CodeCalInsights) {
             return { todayCount: 0, total: 0, busiestDay: null, busiestCount: 0, overlapCount: 0, density: [] };
           }
-          return window.CodeCalInsights.summarizeRange(this.filteredContests, Date.now(), range.startMs, range.endMs);
+          return window.CodeCalInsights.summarizeRange(this.filteredContests, Date.now(), range.startMs, range.endMs, this.timeZone);
         },
         densityMap() {
           const map = {};
@@ -396,14 +399,14 @@
         initCalendar() {
           const calendarEl = document.getElementById('calendar');
           const share = window.CodeCalCalendarShare;
-          const shareState = share ? share.parseState(location.search) : null;
+          const shareState = share ? share.parseState(location.search, { timeZone: this.timeZone }) : null;
           if (shareState && this.platforms.some(p => p.id === shareState.platform)) {
             this.selectedPlatform = shareState.platform;
           }
 
           this.calendar = new FullCalendar.Calendar(calendarEl, {
             locale: 'zh-cn',
-            timeZone: 'Asia/Shanghai',
+            timeZone: (window.CodeCalTzUI ? window.CodeCalTzUI.fullCalendarTimeZone() : 'Asia/Shanghai'),
             initialView: (shareState && shareState.view) || 'dayGridMonth',
             initialDate: (shareState && shareState.date) || undefined,
             headerToolbar: {
@@ -471,7 +474,20 @@
 
         jumpToBusiestDay() {
           const day = this.insightSummary.busiestDay;
-          if (day && this.calendar) this.calendar.gotoDate(day + 'T00:00:00+08:00');
+          if (day && this.calendar) {
+            const tz = window.CodeCalTzUI ? window.CodeCalTzUI.fullCalendarTimeZone() : 'Asia/Shanghai';
+            // 在目标时区构造午夜，再转 ISO 字符串给 FullCalendar
+            const parts = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hourCycle: 'h23'
+            }).formatToParts(new Date(day + 'T12:00:00Z'));
+            const map = {};
+            parts.forEach(p => { map[p.type] = Number(p.value); });
+            const localMidnight = new Date(map.year, map.month - 1, map.day, 0, 0, 0, 0);
+            this.calendar.gotoDate(localMidnight.toISOString());
+          }
         },
 
         getCurrentViewRange() {
@@ -496,7 +512,7 @@
         currentShareState() {
           const share = window.CodeCalCalendarShare;
           if (!share || !this.calendar) return null;
-          const state = share.viewState(this.calendar, this.selectedPlatform);
+          const state = share.viewState(this.calendar, this.selectedPlatform, this.timeZone);
           if (!state) return null;
           // 已有日期仍落在当前视图内时保留原值，避免周/月视图把聚焦日期改写成视图起始日
           const existing = share.parseState(location.search);
@@ -514,7 +530,17 @@
         },
         isDateInView(dateKey) {
           if (!this.viewRange || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey || '')) return false;
-          const ms = new Date(dateKey + 'T00:00:00+08:00').getTime();
+          const tz = window.CodeCalTzUI ? window.CodeCalTzUI.fullCalendarTimeZone() : 'Asia/Shanghai';
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hourCycle: 'h23'
+          }).formatToParts(new Date(dateKey + 'T12:00:00Z'));
+          const map = {};
+          parts.forEach(p => { map[p.type] = Number(p.value); });
+          const localMidnight = new Date(map.year, map.month - 1, map.day, 0, 0, 0, 0);
+          const ms = localMidnight.getTime();
           return ms >= this.viewRange.startMs && ms < this.viewRange.endMs;
         },
         async copyShareUrl() {
