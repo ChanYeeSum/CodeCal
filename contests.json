@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-31T07:04:00Z",
+  "last_updated": "2026-12-31T15:36:45Z",
   "contests": [
     {
       "platform": "AtCoder",
@@ -35,6 +35,13 @@
       "start_time": "2027-01-10T12:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://atcoder.jp/contests/arc235"
+    },
+    {
+      "platform": "luogu",
+      "name": "『LYROI』Round 2",
+      "start_time": "2027-01-10T05:30:00Z",
+      "duration": "4小时30分钟",
+      "url": "https://www.luogu.com.cn/contest/342948"
     },
     {
       "platform": "LeetCode",
@@ -94,7 +101,7 @@
     },
     {
       "platform": "luogu",
-      "name": "中国矿业大学(北京)第十一届程序设计公开赛重现赛",
+      "name": "中国矿业大学（北京）第十一届程序设计公开赛重现赛",
       "start_time": "2027-01-03T05:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379130"
@@ -275,25 +282,11 @@
       "url": "https://ac.nowcoder.com/acm/contest/146161?from=acm_calendar"
     },
     {
-      "platform": "luogu",
-      "name": "Aboi Round 4 / 1225 欢乐赛！",
-      "start_time": "2026-12-25T09:00:00Z",
-      "duration": "45小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/377095"
-    },
-    {
       "platform": "NowCoder",
       "name": "Codeforces Round 1143 (Div. 3)",
       "start_time": "2026-12-24T14:45:00Z",
       "duration": "2小时30分钟",
       "url": "https://codeforces.com/contest/2305"
-    },
-    {
-      "platform": "luogu",
-      "name": "【咕值赛】想获得红名作为圣诞礼物吗？",
-      "start_time": "2026-12-24T10:00:00Z",
-      "duration": "6小时0分钟",
-      "url": "https://www.luogu.com.cn/contest/376318"
     },
     {
       "platform": "NowCoder",
