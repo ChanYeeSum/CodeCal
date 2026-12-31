@@ -15,9 +15,9 @@
   var DEFAULT_PLATFORM = 'all';
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-  function beijingDateKey(nowMs) {
+  function beijingDateKey(nowMs, timeZone) {
     try {
-      return new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
+      return new Date(nowMs).toLocaleDateString('en-CA', { timeZone: timeZone || 'Asia/Shanghai' });
     } catch (e) {
       return '';
     }
@@ -41,7 +41,7 @@
     options = options || {};
     return {
       view: DEFAULT_VIEW,
-      date: options.date || beijingDateKey(Date.now()) || '',
+      date: options.date || beijingDateKey(Date.now(), options.timeZone) || '',
       platform: DEFAULT_PLATFORM
     };
   }
@@ -99,13 +99,13 @@
     return url.replace(/^http:\/\/share\.local\//, '');
   }
 
-  function viewState(calendar, platform) {
+  function viewState(calendar, platform, timeZone) {
     if (!calendar || !calendar.view || typeof calendar.view.type !== 'string') return null;
     var type = calendar.view.type;
     if (SHARE_VIEWS.indexOf(type) === -1) return null;
     var date;
     try {
-      date = new Date(calendar.view.currentStart.getTime()).toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
+      date = new Date(calendar.view.currentStart.getTime()).toLocaleDateString('en-CA', { timeZone: timeZone || 'Asia/Shanghai' });
     } catch (e) {
       return null;
     }

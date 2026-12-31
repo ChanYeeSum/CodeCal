@@ -11,6 +11,8 @@
   var BEIJING_ZONE = 'Asia/Shanghai';
   var BEIJING_OFFSET = '+08:00';
   var START_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+  // ISO 8601 with optional seconds fraction and timezone (Z or +HH:MM / +HHMM)
+  var ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
 
   function safeGet(storage) {
     try {
@@ -69,6 +71,16 @@
     return BEIJING_ZONE;
   }
 
+  /**
+   * 统一时间解析入口。返回 UTC 时间的 Date 对象，或 null。
+   *
+   * 支持输入：
+   * 1. Date 对象 → 直接克隆
+   * 2. number（时间戳）→ new Date(ts)
+   * 3. ISO 8601 字符串（2027-01-24T20:00:00Z / ...+08:00）→ 按其自带时区解析为 UTC
+   * 4. naive 字符串（2027-01-24 20:00:00）→ 向后兼容，按北京时间(+08:00)解析
+   * 5. 其他 → new Date(trimmed) 交给浏览器解析
+   */
   function parseStart(value) {
     if (value instanceof Date) {
       return isNaN(value.getTime()) ? null : new Date(value.getTime());
@@ -79,10 +91,18 @@
     if (typeof value !== 'string') return null;
     var trimmed = value.trim();
     if (!trimmed) return null;
+
+    if (ISO_PATTERN.test(trimmed)) {
+      var parsed = new Date(trimmed);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
     if (START_PATTERN.test(trimmed)) {
+      // 向后兼容：legacy naive 字符串按北京时间解析
       var parsed = new Date(trimmed.replace(' ', 'T') + BEIJING_OFFSET);
       return isNaN(parsed.getTime()) ? null : parsed;
     }
+
     var fallback = new Date(trimmed);
     return isNaN(fallback.getTime()) ? null : fallback;
   }
@@ -181,7 +201,7 @@
     return en ? 'Beijing time (UTC+8)' : '北京时间 (UTC+8)';
   }
 
-  // 展示层入口：把原始赛程时间（北京时间字符串）格式化为当前所选时区的显示文本
+  // 展示层入口：把原始赛程时间（UTC 字符串或 legacy naive 北京时间）格式化为当前所选时区的显示文本
   function formatDisplay(value, mode, localZone) {
     return formatDateTime(value, resolveTimeZone(mode, localZone));
   }

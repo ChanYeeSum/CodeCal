@@ -1,325 +1,367 @@
 {
-  "last_updated": "2026-12-31 01:53:13",
+  "last_updated": "2026-12-31T07:04:00Z",
   "contests": [
     {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 083",
-      "start_time": "2027-01-24 20:00:00",
+      "start_time": "2027-01-24T12:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc083"
     },
     {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 082",
-      "start_time": "2027-01-17 20:00:00",
+      "start_time": "2027-01-17T12:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc082"
     },
     {
       "platform": "Codeforces",
       "name": "Educational Codeforces Round 198 (Rated for Div. 2)",
-      "start_time": "2027-01-12 22:35:00",
+      "start_time": "2027-01-12T14:35:00Z",
       "duration": "2小时0分钟",
       "url": "https://codeforces.com/contest/2308"
     },
     {
       "platform": "AtCoder",
       "name": "AAL Contest 002: Interactive 24",
-      "start_time": "2027-01-11 12:00:00",
+      "start_time": "2027-01-11T04:00:00Z",
       "duration": "6小时0分钟",
       "url": "https://atcoder.jp/contests/aalc002"
     },
     {
       "platform": "AtCoder",
       "name": "ALGO ARTIS Programming Contest 2027 January（AtCoder Regular Contest-- 235）",
-      "start_time": "2027-01-10 20:00:00",
+      "start_time": "2027-01-10T12:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://atcoder.jp/contests/arc235"
     },
     {
+      "platform": "LeetCode",
+      "name": "Weekly Contest 536",
+      "start_time": "2027-01-10T02:30:00Z",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/weekly-contest-536"
+    },
+    {
       "platform": "luogu",
       "name": "TBOI Round 4 & STPC 2026",
-      "start_time": "2027-01-10 08:00:00",
+      "start_time": "2027-01-10T00:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/368685"
     },
     {
       "platform": "AtCoder",
       "name": "AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)",
-      "start_time": "2027-01-09 20:00:00",
+      "start_time": "2027-01-09T12:00:00Z",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc492"
     },
     {
       "platform": "luogu",
       "name": "【LGR-325-Div.2】洛谷 1 月月赛 II &「LAOI」Round 7",
-      "start_time": "2027-01-09 14:00:00",
+      "start_time": "2027-01-09T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/380132"
     },
     {
       "platform": "luogu",
       "name": "【LGR-325-Div.1】洛谷 1 月月赛 II &「LAOI」Round 7",
-      "start_time": "2027-01-09 14:00:00",
+      "start_time": "2027-01-09T06:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/242442"
     },
     {
       "platform": "AtCoder",
       "name": "AtCoder Heuristic Contest 077",
-      "start_time": "2027-01-09 14:00:00",
+      "start_time": "2027-01-09T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://atcoder.jp/contests/ahc077"
     },
     {
       "platform": "Codeforces",
       "name": "Codeforces Round 1145 (Div. 2)",
-      "start_time": "2027-01-07 22:35:00",
+      "start_time": "2027-01-07T14:35:00Z",
       "duration": "2小时0分钟",
       "url": "https://codeforces.com/contest/2307"
     },
     {
       "platform": "Codeforces",
       "name": "Hello 2027",
-      "start_time": "2027-01-05 22:35:00",
+      "start_time": "2027-01-05T14:35:00Z",
       "duration": "3小时0分钟",
       "url": "https://codeforces.com/contest/2306"
     },
     {
       "platform": "luogu",
       "name": "中国矿业大学(北京)第十一届程序设计公开赛重现赛",
-      "start_time": "2027-01-03 13:00:00",
+      "start_time": "2027-01-03T05:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/379130"
     },
     {
       "platform": "LeetCode",
       "name": "Weekly Contest 535",
-      "start_time": "2027-01-03 10:30:00",
+      "start_time": "2027-01-03T02:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-535"
     },
     {
       "platform": "luogu",
       "name": "lkrqwq's Birthday Round",
-      "start_time": "2027-01-03 08:00:00",
+      "start_time": "2027-01-03T00:00:00Z",
       "duration": "8小时0分钟",
       "url": "https://www.luogu.com.cn/contest/381529"
     },
     {
       "platform": "LeetCode",
       "name": "Biweekly Contest 199",
-      "start_time": "2027-01-02 22:30:00",
+      "start_time": "2027-01-02T14:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-199"
     },
     {
       "platform": "AtCoder",
       "name": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
-      "start_time": "2027-01-02 20:00:00",
+      "start_time": "2027-01-02T12:00:00Z",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc491"
     },
     {
       "platform": "luogu",
       "name": "【LGR-322-Div.2】洛谷 1 月月赛 I & WAOI R14",
-      "start_time": "2027-01-02 14:00:00",
+      "start_time": "2027-01-02T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/381039"
     },
     {
       "platform": "luogu",
       "name": "【LGR-322-Div.1】洛谷 1 月月赛 I & WAOI R14",
-      "start_time": "2027-01-02 14:00:00",
+      "start_time": "2027-01-02T06:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/319868"
     },
     {
       "platform": "luogu",
       "name": "「DBOI」Round 9：Happy 18th Birthday, Shunpower!",
-      "start_time": "2027-01-01 18:30:00",
+      "start_time": "2027-01-01T10:30:00Z",
       "duration": "2小时30分钟",
       "url": "https://www.luogu.com.cn/contest/376386"
     },
     {
       "platform": "luogu",
       "name": "ケロシ生誕祭 2027（KBPC2027）",
-      "start_time": "2027-01-01 08:00:00",
+      "start_time": "2027-01-01T00:00:00Z",
       "duration": "84小时0分钟",
       "url": "https://www.luogu.com.cn/contest/358657"
     },
     {
       "platform": "NowCoder",
       "name": "牛客2026跨年场",
-      "start_time": "2026-12-31 21:00:00",
+      "start_time": "2026-12-31T13:00:00Z",
       "duration": "3小时5分钟",
       "url": "https://ac.nowcoder.com/acm/contest/144751?from=acm_calendar"
     },
     {
       "platform": "luogu",
       "name": "【LGR-328-Div.1+2】洛谷 12 月月赛 V & FAOI Round 17：2026-2027 跨年赛",
-      "start_time": "2026-12-31 19:00:00",
+      "start_time": "2026-12-31T11:00:00Z",
       "duration": "5小时30分钟",
       "url": "https://www.luogu.com.cn/contest/296481"
     },
     {
       "platform": "luogu",
       "name": "Math×Girl³ Goodbye 2026!",
-      "start_time": "2026-12-31 12:00:00",
+      "start_time": "2026-12-31T04:00:00Z",
       "duration": "130小时0分钟",
       "url": "https://www.luogu.com.cn/contest/363450"
     },
     {
       "platform": "NowCoder",
       "name": "2026北京印刷学院新生赛（同步赛）",
-      "start_time": "2026-12-29 14:00:00",
+      "start_time": "2026-12-29T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/146177?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
       "name": "AtCoder Grand Contest 081",
-      "start_time": "2026-12-27 20:00:00",
+      "start_time": "2026-12-27T12:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc081"
     },
     {
       "platform": "NowCoder",
       "name": "牛客周赛 Round 176",
-      "start_time": "2026-12-27 19:00:00",
+      "start_time": "2026-12-27T11:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/146164?from=acm_calendar"
     },
     {
       "platform": "luogu",
       "name": "【LGR-324-Div.2】洛谷 12 月月赛 IV & AOI Round 1",
-      "start_time": "2026-12-27 14:00:00",
+      "start_time": "2026-12-27T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/380424"
     },
     {
       "platform": "luogu",
       "name": "【LGR-324-Div.1】洛谷 12 月月赛 IV & AOI Round 1",
-      "start_time": "2026-12-27 14:00:00",
+      "start_time": "2026-12-27T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/150897"
     },
     {
       "platform": "NowCoder",
       "name": "2026湖南大学新生赛（同步赛）",
-      "start_time": "2026-12-27 12:30:00",
+      "start_time": "2026-12-27T04:30:00Z",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145932?from=acm_calendar"
     },
     {
       "platform": "LeetCode",
       "name": "Weekly Contest 534",
-      "start_time": "2026-12-27 10:30:00",
+      "start_time": "2026-12-27T02:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-534"
     },
     {
       "platform": "NowCoder",
+      "name": "Codeforces Round 1144 (Div. 2)",
+      "start_time": "2026-12-26T14:45:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2300"
+    },
+    {
+      "platform": "NowCoder",
       "name": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
-      "start_time": "2026-12-26 20:00:00",
+      "start_time": "2026-12-26T12:00:00Z",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc490"
     },
     {
       "platform": "luogu",
       "name": "「MROI」Round 2",
-      "start_time": "2026-12-26 14:00:00",
+      "start_time": "2026-12-26T06:00:00Z",
       "duration": "4小时0分钟",
       "url": "https://www.luogu.com.cn/contest/344674"
     },
     {
       "platform": "NowCoder",
       "name": "浙大城市学院第二十三届大学生程序设计竞赛（同步赛）",
-      "start_time": "2026-12-26 13:30:00",
+      "start_time": "2026-12-26T05:30:00Z",
       "duration": "4小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/146060?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
       "name": "浙江机电职业技术大学第十一届程序设计竞赛",
-      "start_time": "2026-12-26 12:00:00",
+      "start_time": "2026-12-26T04:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145877?from=acm_calendar"
     },
     {
       "platform": "luogu",
       "name": "2026 年中山大学程序设计竞赛（SYSUPC 2026）同步赛",
-      "start_time": "2026-12-26 10:00:00",
+      "start_time": "2026-12-26T02:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/378886"
     },
     {
       "platform": "NowCoder",
       "name": "牛客挑战赛95",
-      "start_time": "2026-12-25 19:00:00",
+      "start_time": "2026-12-25T11:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/146161?from=acm_calendar"
     },
     {
       "platform": "luogu",
       "name": "Aboi Round 4 / 1225 欢乐赛！",
-      "start_time": "2026-12-25 17:00:00",
+      "start_time": "2026-12-25T09:00:00Z",
       "duration": "45小时0分钟",
       "url": "https://www.luogu.com.cn/contest/377095"
     },
     {
+      "platform": "NowCoder",
+      "name": "Codeforces Round 1143 (Div. 3)",
+      "start_time": "2026-12-24T14:45:00Z",
+      "duration": "2小时30分钟",
+      "url": "https://codeforces.com/contest/2305"
+    },
+    {
       "platform": "luogu",
       "name": "【咕值赛】想获得红名作为圣诞礼物吗？",
-      "start_time": "2026-12-24 18:00:00",
+      "start_time": "2026-12-24T10:00:00Z",
       "duration": "6小时0分钟",
       "url": "https://www.luogu.com.cn/contest/376318"
     },
     {
       "platform": "NowCoder",
+      "name": "Codeforces Round 1142 (Div. 1)",
+      "start_time": "2026-12-22T14:35:00Z",
+      "duration": "3小时0分钟",
+      "url": "https://codeforces.com/contest/2302"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "Codeforces Round 1142 (Div. 2)",
+      "start_time": "2026-12-22T14:35:00Z",
+      "duration": "3小时0分钟",
+      "url": "https://codeforces.com/contest/2303"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "Codeforces Round 1142 (Div. 3)",
+      "start_time": "2026-12-22T14:35:00Z",
+      "duration": "3小时0分钟",
+      "url": "https://codeforces.com/contest/2304"
+    },
+    {
+      "platform": "NowCoder",
       "name": "ユニークビジョンプログラミングコンテスト2026 クリスマス（AtCoder Beginner Contest 489）",
-      "start_time": "2026-12-20 20:00:00",
+      "start_time": "2026-12-20T12:00:00Z",
       "duration": "1小时40分钟",
       "url": "https://atcoder.jp/contests/abc489"
     },
     {
       "platform": "NowCoder",
       "name": "牛客周赛 Round 175",
-      "start_time": "2026-12-20 19:00:00",
+      "start_time": "2026-12-20T11:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145627?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
       "name": "第二届环海岸线程序设计竞赛（同步赛）",
-      "start_time": "2026-12-20 13:00:00",
+      "start_time": "2026-12-20T05:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145607?from=acm_calendar"
     },
     {
       "platform": "LeetCode",
       "name": "Weekly Contest 533",
-      "start_time": "2026-12-20 10:30:00",
+      "start_time": "2026-12-20T02:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/weekly-contest-533"
     },
     {
       "platform": "LeetCode",
       "name": "Biweekly Contest 198",
-      "start_time": "2026-12-19 22:30:00",
+      "start_time": "2026-12-19T14:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-198"
     },
     {
       "platform": "NowCoder",
       "name": "2026 河海大学程序设计竞赛（同步赛）",
-      "start_time": "2026-12-19 13:00:00",
+      "start_time": "2026-12-19T05:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145751?from=acm_calendar"
     },
     {
       "platform": "NowCoder",
       "name": "牛客小白月赛142",
-      "start_time": "2026-12-18 19:00:00",
+      "start_time": "2026-12-18T11:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://ac.nowcoder.com/acm/contest/145170?from=acm_calendar"
     }

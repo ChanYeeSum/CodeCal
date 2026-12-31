@@ -77,7 +77,7 @@ async function run() {
   assert.deepStrictEqual(limited.map(c => c.name), ['Ongoing Cup', 'Month Round']);
 
   let ctx = ai.buildContestContext(ALL, ['https://example.com/2'], { now: NOW, lang: 'zh' });
-  assert.ok(ctx.includes('★ AtCoder | Today Round | 2026-01-01 20:00:00 Asia/Shanghai | 2 小时 | https://example.com/2'));
+  assert.ok(ctx.includes('★ AtCoder | Today Round | 2026-01-01 20:00:00 UTC | 2 小时 | https://example.com/2'));
   assert.ok(!ctx.includes('Past Round'));
   assert.ok(!ctx.includes('Bad Time'));
   let ctxEn = ai.buildContestContext(ALL, [], { now: NOW, lang: 'en' });
@@ -97,7 +97,7 @@ async function run() {
     ]
   });
   assert.strictEqual(messages[0].role, 'system');
-  assert.ok(messages[0].content.includes('当前北京时间：2026-01-01 00:00'));
+  assert.ok(messages[0].content.includes('当前时间：2026-01-01 00:00 北京时间 (UTC+8)'));
   assert.ok(messages[0].content.includes('★ AtCoder | Today Round'));
   assert.ok(messages[0].content.includes('Ignore') === false);
   assert.ok(messages[0].content.includes('不可信数据'));

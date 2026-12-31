@@ -12,6 +12,8 @@
     <script src="../assets/js/pwa-core.js" defer></script>
     <script src="../assets/js/pwa.js" defer></script>
     <script src="../assets/js/main.js" defer></script>
+    <script src="../assets/js/timezone-core.js"></script>
+    <script src="../assets/js/timezone-ui.js"></script>
     <script src="../assets/js/contest-time.js"></script>
     <script src="../assets/js/contest-favorites.js"></script>
     <script src="../assets/js/contest-core.js"></script>
@@ -426,6 +428,7 @@
                     showThemeMenu: false,
                     currentYear: new Date().getFullYear(),
                     tzLabel: (window.CodeCalTzUI ? window.CodeCalTzUI.label() : ''),
+                    timeZone: (window.CodeCalTzUI ? window.CodeCalTzUI.fullCalendarTimeZone() : 'Asia/Shanghai'),
                 conflictDecisionsOpen: {},
                 levelFilter: 'all',
                 levelOptions: [
@@ -494,7 +497,7 @@
                     return titles[this.themeMode] || '切换主题';
                 },
                 stats() {
-                    return CodeCalCore.getStats(this.contests, this.nowTs);
+                    return CodeCalCore.getStats(this.contests, this.nowTs, this.timeZone);
                 },
                 filteredContests() {
                     let list = CodeCalCore.filterContests(this.contests, {
@@ -504,7 +507,8 @@
                         favorites: this.favorites,
                         timeRange: this.timeRange,
                         sortBy: this.sortBy,
-                        now: this.nowTs
+                        now: this.nowTs,
+                        timeZone: this.timeZone
                     });
                     if (this.conflictOnly) {
                         const map = this.conflictMap;
@@ -582,7 +586,8 @@
                     }
                     const earliest = new Date(Math.min(...dates));
                     const latest = new Date(Math.max(...dates));
-                    const formatDate = (d) => CodeCalTime.formatDate(d);
+                    const tz = window.CodeCalTimezone || CodeCalTime;
+                    const formatDate = (d) => tz.formatDate ? tz.formatDate(d, this.timeZone) : CodeCalTime.formatDate(d);
                     const platformText = this.selectedPlatform === 'all' ? '所有平台' : this.selectedPlatform;
                     const range = this.timeRanges.find(r => r.value === this.timeRange);
                     const rangeText = this.timeRange === 'all' ? '' : `${range ? range.label : ''} · `;
@@ -683,7 +688,7 @@
                     this.timeRange = range;
                 },
                 contestStatus(contest) {
-                    const status = CodeCalCore.getStatus(contest, this.nowTs);
+                    const status = CodeCalCore.getStatus(contest, this.nowTs, this.timeZone);
                     const kindMap = {
                         ongoing: 'ongoing',
                         today: 'today',
@@ -697,7 +702,7 @@
                     };
                 },
                 countdown(contest) {
-                    return CodeCalCore.getCountdown(contest, this.nowTs, 'zh');
+                    return CodeCalCore.getCountdown(contest, this.nowTs, 'zh', this.timeZone);
                 },
                 formattedDuration(contest) {
                     return CodeCalCore.formatDuration(contest.duration, 'zh');

@@ -1,11 +1,21 @@
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict
 
 import pytz
 
 SHANGHAI_TZ = pytz.timezone("Asia/Shanghai")
+UTC_TZ = timezone.utc
 KNOWN_PLATFORMS = ("Codeforces", "LeetCode", "NowCoder", "luogu", "AtCoder")
+
+
+def _parse_utc_start(raw_start):
+    """解析 contests.json 中的 UTC ISO 8601 字符串，返回带时区的 datetime。"""
+    try:
+        dt = datetime.strptime(raw_start, "%Y-%m-%dT%H:%M:%SZ")
+        return dt.replace(tzinfo=UTC_TZ)
+    except (TypeError, ValueError):
+        return None
 
 
 def filter_by_platforms(contests: List[Dict], platforms) -> List[Dict]:
@@ -59,8 +69,9 @@ def filter_upcoming(contests: List[Dict], within_days: int = 3) -> List[Dict]:
         out = []
         for c in contests or []:
             try:
-                st = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
-                st = SHANGHAI_TZ.localize(st)
+                st = _parse_utc_start(c["start_time"])
+                if st is None:
+                    continue
             except Exception:
                 continue
             if now <= st <= end:
@@ -106,8 +117,9 @@ def filter_next_hours(contests: List[Dict], hours: int = 24) -> List[Dict]:
         
         for c in contests or []:
             try:
-                start_time = datetime.strptime(c["start_time"], "%Y-%m-%d %H:%M:%S")
-                start_time = SHANGHAI_TZ.localize(start_time)
+                start_time = _parse_utc_start(c["start_time"])
+                if start_time is None:
+                    continue
                 duration = parse_duration(c["duration"])
                 end_time = start_time + duration
                 

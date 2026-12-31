@@ -25,11 +25,10 @@
     return { fromMs: fromMs, toMs: toMs };
   }
 
-  function dayStartMs(ms) {
-    var key = core.getDateKey(ms);
+  function dayStartMs(ms, timeZone) {
+    var key = core.getDateKey(ms, timeZone);
     if (!key) return null;
-    var date = core.parseStart(key + 'T00:00:00+08:00');
-    return date ? date.getTime() : null;
+    return core.dateKeyToTimestamp(key, timeZone);
   }
 
   function getContestWindow(contest) {
@@ -44,13 +43,13 @@
     };
   }
 
-  function buildDayDensity(contests, rangeStart, rangeEnd) {
+  function buildDayDensity(contests, rangeStart, rangeEnd, timeZone) {
     var range = parseRange(rangeStart, rangeEnd);
     if (!range) return [];
     var counts = {};
-    var dayMs = dayStartMs(range.fromMs);
+    var dayMs = dayStartMs(range.fromMs, timeZone);
     while (dayMs !== null && dayMs < range.toMs) {
-      var key = core.getDateKey(dayMs);
+      var key = core.getDateKey(dayMs, timeZone);
       counts[key] = 0;
       dayMs += core.DAY_MS;
     }
@@ -58,7 +57,7 @@
     (contests || []).forEach(function (contest) {
       var window = getContestWindow(contest);
       if (!window) return;
-      var dayKey = core.getDateKey(window.startMs);
+      var dayKey = core.getDateKey(window.startMs, timeZone);
       if (Object.prototype.hasOwnProperty.call(counts, dayKey)) {
         counts[dayKey] += 1;
       }
@@ -104,12 +103,12 @@
     return Object.keys(involved).length;
   }
 
-  function summarizeRange(contests, now, rangeStart, rangeEnd) {
+  function summarizeRange(contests, now, rangeStart, rangeEnd, timeZone) {
     var range = parseRange(rangeStart, rangeEnd);
-    var density = range ? buildDayDensity(contests, rangeStart, rangeEnd) : [];
+    var density = range ? buildDayDensity(contests, rangeStart, rangeEnd, timeZone) : [];
     var nowDate = core.parseStart(now);
-    var todayStart = nowDate ? dayStartMs(nowDate.getTime()) : null;
-    var todayCount = todayStart === null ? 0 : buildDayDensity(contests, todayStart, todayStart + core.DAY_MS)
+    var todayStart = nowDate ? dayStartMs(nowDate.getTime(), timeZone) : null;
+    var todayCount = todayStart === null ? 0 : buildDayDensity(contests, todayStart, todayStart + core.DAY_MS, timeZone)
       .reduce(function (sum, day) { return sum + day.count; }, 0);
     var busiest = findBusiestDay(density);
     var total = 0;
