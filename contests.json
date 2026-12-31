@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "last_updated": "2026-12-31T05:28:01Z",
+=======
+  "last_updated": "2026-12-31 01:53:13",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
   "contests": [
     {
       "platform": "AtCoder",

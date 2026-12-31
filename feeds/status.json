@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "generated_at": "2026-12-31T13:28:05Z",
   "timezone": "Asia/Shanghai",
   "overall": "ok",
@@ -10,6 +11,19 @@
     "missing_fields": 0,
     "duplicate_urls": 0,
     "expired_retained": 28
+=======
+  "generated_at": "2026-12-31 07:53:34",
+  "timezone": "Asia/Shanghai",
+  "overall": "ok",
+  "contests_total": 46,
+  "upcoming_total": 24,
+  "quality": {
+    "total": 46,
+    "bad_time_format": 0,
+    "missing_fields": 0,
+    "duplicate_urls": 0,
+    "expired_retained": 22
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
   },
   "feeds": {
     "all": 24,
@@ -24,35 +38,57 @@
       "platform": "Codeforces",
       "status": "ok",
       "contest_count": 3,
+<<<<<<< HEAD
       "checked_at": "2026-12-31T05:27:57Z",
+=======
+      "checked_at": "2026-12-31 07:53:30",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
       "error": null
     },
     {
       "platform": "LeetCode",
       "status": "ok",
+<<<<<<< HEAD
       "contest_count": 6,
       "checked_at": "2026-12-31T05:27:59Z",
+=======
+      "contest_count": 5,
+      "checked_at": "2026-12-31 07:53:30",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
       "error": null
     },
     {
       "platform": "NowCoder",
       "status": "ok",
+<<<<<<< HEAD
       "contest_count": 19,
       "checked_at": "2026-12-31T05:28:00Z",
+=======
+      "contest_count": 14,
+      "checked_at": "2026-12-31 07:53:32",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
       "error": null
     },
     {
       "platform": "luogu",
       "status": "ok",
       "contest_count": 17,
+<<<<<<< HEAD
       "checked_at": "2026-12-31T05:28:00Z",
+=======
+      "checked_at": "2026-12-31 07:53:33",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
       "error": null
     },
     {
       "platform": "AtCoder",
       "status": "ok",
       "contest_count": 7,
+<<<<<<< HEAD
       "checked_at": "2026-12-31T05:28:01Z",
+=======
+      "checked_at": "2026-12-31 07:53:34",
+>>>>>>> fe3965341b71825729fc5ac341e92fee061cb20e
       "error": null
     }
   ]
