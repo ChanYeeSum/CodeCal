@@ -1,39 +1,39 @@
 {
-  "generated_at": "2027-01-01T11:42:14Z",
+  "generated_at": "2027-01-01T20:16:07Z",
   "platforms": [
     {
       "platform": "Codeforces",
       "status": "ok",
       "contest_count": 3,
-      "checked_at": "2027-01-01T11:40:41Z",
+      "checked_at": "2027-01-01T20:16:03Z",
       "error": null
     },
     {
       "platform": "LeetCode",
       "status": "ok",
-      "contest_count": 6,
-      "checked_at": "2027-01-01T11:40:41Z",
+      "contest_count": 7,
+      "checked_at": "2027-01-01T20:16:03Z",
       "error": null
     },
     {
       "platform": "NowCoder",
-      "status": "failed",
-      "contest_count": 0,
-      "checked_at": "2027-01-01T11:42:12Z",
-      "error": "timeout"
+      "status": "ok",
+      "contest_count": 10,
+      "checked_at": "2027-01-01T20:16:05Z",
+      "error": null
     },
     {
       "platform": "luogu",
       "status": "ok",
       "contest_count": 17,
-      "checked_at": "2027-01-01T11:42:13Z",
+      "checked_at": "2027-01-01T20:16:06Z",
       "error": null
     },
     {
       "platform": "AtCoder",
       "status": "ok",
       "contest_count": 7,
-      "checked_at": "2027-01-01T11:42:14Z",
+      "checked_at": "2027-01-01T20:16:07Z",
       "error": null
     }
   ]

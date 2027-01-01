@@ -1,6 +1,13 @@
 {
-  "last_updated": "2027-01-01T11:42:14Z",
+  "last_updated": "2027-01-01T20:16:07Z",
   "contests": [
+    {
+      "platform": "NowCoder",
+      "name": "2027牛客寒假算法基础集训营1",
+      "start_time": "2027-01-27T06:00:00Z",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/143814?from=acm_calendar"
+    },
     {
       "platform": "AtCoder",
       "name": "AtCoder Grand Contest 083",
@@ -16,6 +23,13 @@
       "url": "https://atcoder.jp/contests/agc082"
     },
     {
+      "platform": "LeetCode",
+      "name": "Biweekly Contest 200",
+      "start_time": "2027-01-16T14:30:00Z",
+      "duration": "1小时30分钟",
+      "url": "https://leetcode.com/contest/biweekly-contest-200"
+    },
+    {
       "platform": "luogu",
       "name": "World Link Episode I: \"Solivault\"",
       "start_time": "2027-01-16T00:00:00Z",
@@ -24,6 +38,13 @@
     },
     {
       "platform": "Codeforces",
+      "name": "Educational Codeforces Round 198 (Rated for Div. 2)",
+      "start_time": "2027-01-12T14:35:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2308"
+    },
+    {
+      "platform": "NowCoder",
       "name": "Educational Codeforces Round 198 (Rated for Div. 2)",
       "start_time": "2027-01-12T14:35:00Z",
       "duration": "2小时0分钟",
@@ -42,6 +63,13 @@
       "start_time": "2027-01-10T12:00:00Z",
       "duration": "2小时0分钟",
       "url": "https://atcoder.jp/contests/arc235"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客周赛 Round 178",
+      "start_time": "2027-01-10T11:00:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146425?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -93,6 +121,20 @@
       "url": "https://atcoder.jp/contests/ahc077"
     },
     {
+      "platform": "NowCoder",
+      "name": "西安理工大学2026级程序设计新生赛（同步赛）",
+      "start_time": "2027-01-09T05:00:00Z",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146395?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客小白月赛143",
+      "start_time": "2027-01-08T11:00:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146299?from=acm_calendar"
+    },
+    {
       "platform": "Codeforces",
       "name": "Codeforces Round 1145 (Div. 2)",
       "start_time": "2027-01-07T14:35:00Z",
@@ -100,11 +142,32 @@
       "url": "https://codeforces.com/contest/2307"
     },
     {
+      "platform": "NowCoder",
+      "name": "Codeforces Round 1145 (Div. 2)",
+      "start_time": "2027-01-07T14:35:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://codeforces.com/contest/2307"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "温州大学第八届新生程序设计大赛（同步赛）",
+      "start_time": "2027-01-06T05:30:00Z",
+      "duration": "4小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146061?from=acm_calendar"
+    },
+    {
       "platform": "Codeforces",
       "name": "Hello 2027",
       "start_time": "2027-01-05T14:35:00Z",
       "duration": "3小时0分钟",
       "url": "https://codeforces.com/contest/2306"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客周赛 Round 177",
+      "start_time": "2027-01-03T11:00:00Z",
+      "duration": "2小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146194?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -154,6 +217,20 @@
       "start_time": "2027-01-02T06:00:00Z",
       "duration": "5小时0分钟",
       "url": "https://www.luogu.com.cn/contest/319868"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "第一届「舞萌杯」Round 2 旅行的意义",
+      "start_time": "2027-01-02T05:00:00Z",
+      "duration": "5小时0分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146268?from=acm_calendar"
+    },
+    {
+      "platform": "NowCoder",
+      "name": "牛客练习赛162",
+      "start_time": "2027-01-01T11:00:00Z",
+      "duration": "2小时30分钟",
+      "url": "https://ac.nowcoder.com/acm/contest/146190?from=acm_calendar"
     },
     {
       "platform": "luogu",
@@ -231,69 +308,6 @@
       "start_time": "2026-12-19T14:30:00Z",
       "duration": "1小时30分钟",
       "url": "https://leetcode.com/contest/biweekly-contest-198"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "2027牛客寒假算法基础集训营1",
-      "start_time": "2027-01-27T06:00:00Z",
-      "duration": "4小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/143814?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "Educational Codeforces Round 198 (Rated for Div. 2)",
-      "start_time": "2027-01-12T14:35:00Z",
-      "duration": "2小时0分钟",
-      "url": "https://codeforces.com/contest/2308"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 178",
-      "start_time": "2027-01-10T11:00:00Z",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146425?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "西安理工大学2026级程序设计新生赛（同步赛）",
-      "start_time": "2027-01-09T05:00:00Z",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146395?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客小白月赛143",
-      "start_time": "2027-01-08T11:00:00Z",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146299?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "Codeforces Round 1145 (Div. 2)",
-      "start_time": "2027-01-07T14:35:00Z",
-      "duration": "2小时0分钟",
-      "url": "https://codeforces.com/contest/2307"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "温州大学第八届新生程序设计大赛（同步赛）",
-      "start_time": "2027-01-06T05:30:00Z",
-      "duration": "4小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146061?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "牛客周赛 Round 177",
-      "start_time": "2027-01-03T11:00:00Z",
-      "duration": "2小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146194?from=acm_calendar"
-    },
-    {
-      "platform": "NowCoder",
-      "name": "第一届「舞萌杯」Round 2 旅行的意义",
-      "start_time": "2027-01-02T05:00:00Z",
-      "duration": "5小时0分钟",
-      "url": "https://ac.nowcoder.com/acm/contest/146268?from=acm_calendar"
     }
   ]
 }
