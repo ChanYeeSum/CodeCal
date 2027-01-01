@@ -8,17 +8,8 @@ X-WR-TIMEZONE:Asia/Shanghai
 REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
-UID:https___ac_nowcoder_com_acm_contest_146190_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
-DTSTART:20270101T110000Z
-DTEND:20270101T133000Z
-SUMMARY:牛客练习赛162
-DESCRIPTION:平台：NowCoder\n比赛链接：https://ac.nowcoder.com/acm/contest/146190?from=acm_calendar
-URL:https://ac.nowcoder.com/acm/contest/146190?from=acm_calendar
-END:VEVENT
-BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146268_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270102T050000Z
 DTEND:20270102T100000Z
 SUMMARY:第一届「舞萌杯」Round 2 旅行的意义
@@ -27,7 +18,7 @@ URL:https://ac.nowcoder.com/acm/contest/146268?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146194_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270103T110000Z
 DTEND:20270103T130000Z
 SUMMARY:牛客周赛 Round 177
@@ -36,7 +27,7 @@ URL:https://ac.nowcoder.com/acm/contest/146194?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146061_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270106T053000Z
 DTEND:20270106T093000Z
 SUMMARY:温州大学第八届新生程序设计大赛（同步赛）
@@ -45,7 +36,7 @@ URL:https://ac.nowcoder.com/acm/contest/146061?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2307@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270107T143500Z
 DTEND:20270107T163500Z
 SUMMARY:Codeforces Round 1145 (Div. 2)
@@ -54,7 +45,7 @@ URL:https://codeforces.com/contest/2307
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146299_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270108T110000Z
 DTEND:20270108T130000Z
 SUMMARY:牛客小白月赛143
@@ -63,7 +54,7 @@ URL:https://ac.nowcoder.com/acm/contest/146299?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146395_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270109T050000Z
 DTEND:20270109T100000Z
 SUMMARY:西安理工大学2026级程序设计新生赛（同步赛）
@@ -72,7 +63,7 @@ URL:https://ac.nowcoder.com/acm/contest/146395?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146425_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270110T110000Z
 DTEND:20270110T130000Z
 SUMMARY:牛客周赛 Round 178
@@ -81,7 +72,7 @@ URL:https://ac.nowcoder.com/acm/contest/146425?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2308@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270112T143500Z
 DTEND:20270112T163500Z
 SUMMARY:Educational Codeforces Round 198 (Rated for Div. 2)
@@ -90,7 +81,7 @@ URL:https://codeforces.com/contest/2308
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_143814_from_acm_calendar@codecal
-DTSTAMP:20270101T030054Z
+DTSTAMP:20270101T114214Z
 DTSTART:20270127T060000Z
 DTEND:20270127T100000Z
 SUMMARY:2027牛客寒假算法基础集训营1

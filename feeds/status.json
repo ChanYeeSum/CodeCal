@@ -1,22 +1,22 @@
 {
-  "generated_at": "2027-01-01T11:00:54Z",
+  "generated_at": "2027-01-01T19:42:14Z",
   "timezone": "Asia/Shanghai",
-  "overall": "ok",
-  "contests_total": 43,
-  "upcoming_total": 33,
+  "overall": "degraded",
+  "contests_total": 42,
+  "upcoming_total": 31,
   "quality": {
-    "total": 43,
+    "total": 42,
     "bad_time_format": 0,
     "missing_fields": 0,
     "duplicate_urls": 0,
-    "expired_retained": 10
+    "expired_retained": 11
   },
   "feeds": {
-    "all": 33,
+    "all": 31,
     "Codeforces": 3,
     "LeetCode": 3,
-    "NowCoder": 10,
-    "luogu": 10,
+    "NowCoder": 9,
+    "luogu": 9,
     "AtCoder": 7
   },
   "platforms": [
@@ -24,35 +24,35 @@
       "platform": "Codeforces",
       "status": "ok",
       "contest_count": 3,
-      "checked_at": "2027-01-01T03:00:50Z",
+      "checked_at": "2027-01-01T11:40:41Z",
       "error": null
     },
     {
       "platform": "LeetCode",
       "status": "ok",
       "contest_count": 6,
-      "checked_at": "2027-01-01T03:00:51Z",
+      "checked_at": "2027-01-01T11:40:41Z",
       "error": null
     },
     {
       "platform": "NowCoder",
-      "status": "ok",
-      "contest_count": 10,
-      "checked_at": "2027-01-01T03:00:52Z",
-      "error": null
+      "status": "failed",
+      "contest_count": 0,
+      "checked_at": "2027-01-01T11:42:12Z",
+      "error": "timeout"
     },
     {
       "platform": "luogu",
       "status": "ok",
       "contest_count": 17,
-      "checked_at": "2027-01-01T03:00:53Z",
+      "checked_at": "2027-01-01T11:42:13Z",
       "error": null
     },
     {
       "platform": "AtCoder",
       "status": "ok",
       "contest_count": 7,
-      "checked_at": "2027-01-01T03:00:54Z",
+      "checked_at": "2027-01-01T11:42:14Z",
       "error": null
     }
   ]
