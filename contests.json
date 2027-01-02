@@ -1,5 +1,5 @@
 {
-  "last_updated": "2027-01-02T01:27:09Z",
+  "last_updated": "2027-01-02T08:17:52Z",
   "contests": [
     {
       "platform": "NowCoder",
@@ -21,6 +21,13 @@
       "start_time": "2027-01-17T12:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc082"
+    },
+    {
+      "platform": "luogu",
+      "name": "『Cyrene OI』Round 1",
+      "start_time": "2027-01-17T06:00:00Z",
+      "duration": "4小时30分钟",
+      "url": "https://www.luogu.com.cn/contest/336953"
     },
     {
       "platform": "luogu",

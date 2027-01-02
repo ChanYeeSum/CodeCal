@@ -8,35 +8,8 @@ X-WR-TIMEZONE:Asia/Shanghai
 REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
-UID:https___ac_nowcoder_com_acm_contest_146268_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
-DTSTART:20270102T050000Z
-DTEND:20270102T100000Z
-SUMMARY:第一届「舞萌杯」Round 2 旅行的意义
-DESCRIPTION:平台：NowCoder\n比赛链接：https://ac.nowcoder.com/acm/contest/146268?from=acm_calendar
-URL:https://ac.nowcoder.com/acm/contest/146268?from=acm_calendar
-END:VEVENT
-BEGIN:VEVENT
-UID:https___www_luogu_com_cn_contest_381039@codecal
-DTSTAMP:20270102T012709Z
-DTSTART:20270102T060000Z
-DTEND:20270102T100000Z
-SUMMARY:【LGR-322-Div.2】洛谷 1 月月赛 I & WAOI R14
-DESCRIPTION:平台：luogu\n比赛链接：https://www.luogu.com.cn/contest/381039
-URL:https://www.luogu.com.cn/contest/381039
-END:VEVENT
-BEGIN:VEVENT
-UID:https___www_luogu_com_cn_contest_319868@codecal
-DTSTAMP:20270102T012709Z
-DTSTART:20270102T060000Z
-DTEND:20270102T110000Z
-SUMMARY:【LGR-322-Div.1】洛谷 1 月月赛 I & WAOI R14
-DESCRIPTION:平台：luogu\n比赛链接：https://www.luogu.com.cn/contest/319868
-URL:https://www.luogu.com.cn/contest/319868
-END:VEVENT
-BEGIN:VEVENT
 UID:https___atcoder_jp_contests_abc491@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270102T120000Z
 DTEND:20270102T134000Z
 SUMMARY:AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)
@@ -45,7 +18,7 @@ URL:https://atcoder.jp/contests/abc491
 END:VEVENT
 BEGIN:VEVENT
 UID:https___leetcode_com_contest_biweekly_contest_199@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270102T143000Z
 DTEND:20270102T160000Z
 SUMMARY:Biweekly Contest 199
@@ -54,7 +27,7 @@ URL:https://leetcode.com/contest/biweekly-contest-199
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_381529@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270103T000000Z
 DTEND:20270103T080000Z
 SUMMARY:lkrqwq's Birthday Round
@@ -63,7 +36,7 @@ URL:https://www.luogu.com.cn/contest/381529
 END:VEVENT
 BEGIN:VEVENT
 UID:https___leetcode_com_contest_weekly_contest_535@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270103T023000Z
 DTEND:20270103T040000Z
 SUMMARY:Weekly Contest 535
@@ -72,7 +45,7 @@ URL:https://leetcode.com/contest/weekly-contest-535
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_379130@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270103T050000Z
 DTEND:20270103T090000Z
 SUMMARY:中国矿业大学（北京）第十一届程序设计公开赛重现赛
@@ -81,7 +54,7 @@ URL:https://www.luogu.com.cn/contest/379130
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146194_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270103T110000Z
 DTEND:20270103T130000Z
 SUMMARY:牛客周赛 Round 177
@@ -90,7 +63,7 @@ URL:https://ac.nowcoder.com/acm/contest/146194?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2306@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270105T143500Z
 DTEND:20270105T173500Z
 SUMMARY:Hello 2027
@@ -99,7 +72,7 @@ URL:https://codeforces.com/contest/2306
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146061_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270106T053000Z
 DTEND:20270106T093000Z
 SUMMARY:温州大学第八届新生程序设计大赛（同步赛）
@@ -108,7 +81,7 @@ URL:https://ac.nowcoder.com/acm/contest/146061?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2307@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270107T143500Z
 DTEND:20270107T163500Z
 SUMMARY:Codeforces Round 1145 (Div. 2)
@@ -117,7 +90,7 @@ URL:https://codeforces.com/contest/2307
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2307@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270107T143500Z
 DTEND:20270107T163500Z
 SUMMARY:Codeforces Round 1145 (Div. 2)
@@ -126,7 +99,7 @@ URL:https://codeforces.com/contest/2307
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146299_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270108T110000Z
 DTEND:20270108T130000Z
 SUMMARY:牛客小白月赛143
@@ -135,7 +108,7 @@ URL:https://ac.nowcoder.com/acm/contest/146299?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146395_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270109T050000Z
 DTEND:20270109T100000Z
 SUMMARY:西安理工大学2026级程序设计新生赛（同步赛）
@@ -144,7 +117,7 @@ URL:https://ac.nowcoder.com/acm/contest/146395?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_380132@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270109T060000Z
 DTEND:20270109T100000Z
 SUMMARY:【LGR-325-Div.2】洛谷 1 月月赛 II &「LAOI」Round 7
@@ -153,7 +126,7 @@ URL:https://www.luogu.com.cn/contest/380132
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_242442@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270109T060000Z
 DTEND:20270109T110000Z
 SUMMARY:【LGR-325-Div.1】洛谷 1 月月赛 II &「LAOI」Round 7
@@ -162,7 +135,7 @@ URL:https://www.luogu.com.cn/contest/242442
 END:VEVENT
 BEGIN:VEVENT
 UID:https___atcoder_jp_contests_ahc077@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270109T060000Z
 DTEND:20270109T100000Z
 SUMMARY:AtCoder Heuristic Contest 077
@@ -171,7 +144,7 @@ URL:https://atcoder.jp/contests/ahc077
 END:VEVENT
 BEGIN:VEVENT
 UID:https___atcoder_jp_contests_abc492@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270109T120000Z
 DTEND:20270109T134000Z
 SUMMARY:AtCoder Beginner Contest 492 (Promotion of Engineer Guild Fes)
@@ -180,7 +153,7 @@ URL:https://atcoder.jp/contests/abc492
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_368685@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270110T000000Z
 DTEND:20270110T050000Z
 SUMMARY:TBOI Round 4 & STPC 2026
@@ -189,7 +162,7 @@ URL:https://www.luogu.com.cn/contest/368685
 END:VEVENT
 BEGIN:VEVENT
 UID:https___leetcode_com_contest_weekly_contest_536@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270110T023000Z
 DTEND:20270110T040000Z
 SUMMARY:Weekly Contest 536
@@ -198,7 +171,7 @@ URL:https://leetcode.com/contest/weekly-contest-536
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_342948@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270110T053000Z
 DTEND:20270110T100000Z
 SUMMARY:『LYROI』Round 2
@@ -207,7 +180,7 @@ URL:https://www.luogu.com.cn/contest/342948
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_146425_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270110T110000Z
 DTEND:20270110T130000Z
 SUMMARY:牛客周赛 Round 178
@@ -216,7 +189,7 @@ URL:https://ac.nowcoder.com/acm/contest/146425?from=acm_calendar
 END:VEVENT
 BEGIN:VEVENT
 UID:https___atcoder_jp_contests_arc235@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270110T120000Z
 DTEND:20270110T140000Z
 SUMMARY:ALGO ARTIS Programming Contest 2027 January（AtCoder Regular Contest-- 235）
@@ -225,7 +198,7 @@ URL:https://atcoder.jp/contests/arc235
 END:VEVENT
 BEGIN:VEVENT
 UID:https___atcoder_jp_contests_aalc002@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270111T040000Z
 DTEND:20270111T100000Z
 SUMMARY:AAL Contest 002: Interactive 24
@@ -234,7 +207,7 @@ URL:https://atcoder.jp/contests/aalc002
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2308@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270112T143500Z
 DTEND:20270112T163500Z
 SUMMARY:Educational Codeforces Round 198 (Rated for Div. 2)
@@ -243,7 +216,7 @@ URL:https://codeforces.com/contest/2308
 END:VEVENT
 BEGIN:VEVENT
 UID:https___codeforces_com_contest_2308@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270112T143500Z
 DTEND:20270112T163500Z
 SUMMARY:Educational Codeforces Round 198 (Rated for Div. 2)
@@ -252,7 +225,7 @@ URL:https://codeforces.com/contest/2308
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_380324@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270116T000000Z
 DTEND:20270117T120000Z
 SUMMARY:World Link Episode I: "Solivault"
@@ -261,7 +234,7 @@ URL:https://www.luogu.com.cn/contest/380324
 END:VEVENT
 BEGIN:VEVENT
 UID:https___leetcode_com_contest_biweekly_contest_200@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270116T143000Z
 DTEND:20270116T160000Z
 SUMMARY:Biweekly Contest 200
@@ -270,7 +243,7 @@ URL:https://leetcode.com/contest/biweekly-contest-200
 END:VEVENT
 BEGIN:VEVENT
 UID:https___www_luogu_com_cn_contest_380213@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270117T003000Z
 DTEND:20270117T053000Z
 SUMMARY:『ANIME』Round 3
@@ -278,8 +251,17 @@ DESCRIPTION:平台：luogu\n比赛链接：https://www.luogu.com.cn/contest/3802
 URL:https://www.luogu.com.cn/contest/380213
 END:VEVENT
 BEGIN:VEVENT
+UID:https___www_luogu_com_cn_contest_336953@codecal
+DTSTAMP:20270102T081752Z
+DTSTART:20270117T060000Z
+DTEND:20270117T103000Z
+SUMMARY:『Cyrene OI』Round 1
+DESCRIPTION:平台：luogu\n比赛链接：https://www.luogu.com.cn/contest/336953
+URL:https://www.luogu.com.cn/contest/336953
+END:VEVENT
+BEGIN:VEVENT
 UID:https___atcoder_jp_contests_agc082@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270117T120000Z
 DTEND:20270117T150000Z
 SUMMARY:AtCoder Grand Contest 082
@@ -288,7 +270,7 @@ URL:https://atcoder.jp/contests/agc082
 END:VEVENT
 BEGIN:VEVENT
 UID:https___atcoder_jp_contests_agc083@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270124T120000Z
 DTEND:20270124T150000Z
 SUMMARY:AtCoder Grand Contest 083
@@ -297,7 +279,7 @@ URL:https://atcoder.jp/contests/agc083
 END:VEVENT
 BEGIN:VEVENT
 UID:https___ac_nowcoder_com_acm_contest_143814_from_acm_calendar@codecal
-DTSTAMP:20270102T012709Z
+DTSTAMP:20270102T081752Z
 DTSTART:20270127T060000Z
 DTEND:20270127T100000Z
 SUMMARY:2027牛客寒假算法基础集训营1
