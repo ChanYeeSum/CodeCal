@@ -1,5 +1,5 @@
 {
-  "last_updated": "2027-01-01T20:16:07Z",
+  "last_updated": "2027-01-02T01:27:09Z",
   "contests": [
     {
       "platform": "NowCoder",
@@ -21,6 +21,13 @@
       "start_time": "2027-01-17T12:00:00Z",
       "duration": "3小时0分钟",
       "url": "https://atcoder.jp/contests/agc082"
+    },
+    {
+      "platform": "luogu",
+      "name": "『ANIME』Round 3",
+      "start_time": "2027-01-17T00:30:00Z",
+      "duration": "5小时0分钟",
+      "url": "https://www.luogu.com.cn/contest/380213"
     },
     {
       "platform": "LeetCode",
